@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夜歸路線亮不亮｜幾點走回家，這條路有多暗？</title>
+<meta name="description" content="選捷運出口、點你家、拉到你回家的時間，看路上哪裡有路燈、哪裡靠還開著的店家照亮、哪裡真的暗。資料：臺北市路燈位置分布圖、OpenStreetMap。">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#070908;--panel:#0b0e0d;--rule:#1b211f;--ink:#dcd6c3;--dim:#8a918c;--lamp:#f1dc9c;--shop:#bfe6d0;--beam:#fff4d6;--dark:#d0704f;
+  --serif:"Noto Serif TC","Songti TC",serif;--sans:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:14px/1.65 var(--sans)}
+body{display:grid;grid-template-columns:360px 1fr;height:100vh;height:100dvh}
+#panel{background:var(--panel);border-right:1px solid var(--rule);overflow-y:auto;padding:28px 26px 22px;display:flex;flex-direction:column;gap:22px}
+h1{font:700 30px/1.2 var(--serif);margin:0;letter-spacing:.04em}
+.sub{margin:6px 0 0;color:var(--dim)}
+.step{margin:0 0 8px;font-weight:600;display:block}
+.step b{font:500 13px var(--serif);color:var(--dim);margin-right:8px}
+select,button{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px;cursor:pointer}
+select{width:100%;background:var(--panel);appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+button:hover,select:hover{border-bottom-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,#map:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.hint{color:var(--dim);margin:4px 0 0;font-size:13px}
+.clock{display:flex;align-items:baseline;justify-content:space-between}
+#tOut{font:700 28px/1 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--lamp);margin:10px 0 2px}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:11px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 6px}
+.opts button{border:1px solid var(--rule);padding:10px 0}
+.opts button:hover{border-color:var(--ink)}
+.link{border:0;color:var(--dim);text-decoration:underline;padding:4px 0}
+.card{background:#000;border:1px solid var(--rule);padding:22px 20px 18px;text-align:center}
+.card .n{font:700 64px/1 var(--serif);color:var(--beam)}
+.card .n.d{color:var(--dark)}
+.card .u{font:500 20px var(--serif);margin-left:6px}
+.card p{margin:12px 0 0;color:var(--ink)}
+.bar{display:flex;height:8px;margin:14px 0 6px;background:var(--rule)}
+.bar i{display:block;height:100%}
+.legend{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:0;background:var(--c)}
+#rGuess{color:var(--dim);margin:8px 0 0}
+#rNote{color:var(--dim);font-size:13px;margin:6px 0 0}
+#rList{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+#rList li button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:10px;padding:10px 2px}
+#rList .m{color:var(--dark);font-variant-numeric:tabular-nums;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:4px 18px}
+#bLine{margin:6px 0 0;color:var(--ink)}
+.method{margin-top:auto;border-top:1px solid var(--rule);padding-top:14px;color:var(--dim);font-size:12px;line-height:1.7}
+.method a{color:var(--dim)}
+.method p{margin:0 0 6px}
+[hidden]{display:none!important}
+#map{background:var(--ground);height:100%;cursor:crosshair}
+.leaflet-container{background:var(--ground);font:inherit}
+.leaflet-control-attribution{background:rgba(7,9,8,.8)!important;color:var(--dim)!important;font-size:11px}
+.leaflet-control-attribution a{color:var(--dim)!important}
+.leaflet-bar a{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--rule)!important}
+#night{position:absolute;inset:0;z-index:450;pointer-events:none}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:900;background:#000;border:1px solid var(--rule);padding:8px 14px;color:var(--ink);pointer-events:none;max-width:90%}
+@media (max-width:760px){
+  body{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto;min-height:100dvh}
+  #map{grid-row:1;height:56vh;position:sticky;top:0}
+  #panel{grid-row:2;border-right:0;border-top:1px solid var(--rule);padding:20px 18px 18px;gap:18px;overflow:visible}
+  h1{font-size:24px}
+  .card .n{font-size:52px}
+}
+</style>
+</head>
+<body>
+<aside id="panel">
+  <header>
+    <h1>夜歸路線亮不亮</h1>
+    <p class="sub">幾點走回家，這條路有多暗？<br>範圍：士林・劍潭・芝山・明德一帶</p>
+  </header>
+
+  <section>
+    <label class="step" for="exit"><b>一</b>從哪個出口出站</label>
+    <select id="exit"></select>
+  </section>
+
+  <section>
+    <div class="clock"><label class="step" for="time"><b>二</b>幾點走回家</label><output id="tOut" for="time">23:00</output></div>
+    <input id="time" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
+    <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
+    <p class="hint">越晚，關門的店越多，靠招牌照亮的路就越暗。</p>
+  </section>
+
+  <section id="s2">
+    <p class="step"><b>三</b>在地圖上點你家</p>
+    <p class="hint" id="s2hint">大概的位置就好。也可以把家移到地圖正中央，再按下面這個鈕。</p>
+    <button id="center" type="button">用地圖正中央當作我家</button>
+  </section>
+
+  <section id="guess" hidden>
+    <p class="step"><b>四</b>先猜猜看</p>
+    <p style="margin:0">這個時間走這段路，有幾段<strong>連續 30 公尺以上沒有路燈、也沒有開著的店</strong>？</p>
+    <div class="opts" role="group" aria-label="猜幾段暗路">
+      <button type="button" data-g="0">0 段</button><button type="button" data-g="1">1 段</button>
+      <button type="button" data-g="2">2 段</button><button type="button" data-g="3">3 段以上</button>
+    </div>
+    <button class="link" type="button" data-g="-1">不猜，直接看</button>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <span class="n" id="rNum">0</span><span class="u">段暗路</span>
+      <p id="rLine"></p>
+      <div class="bar" aria-hidden="true"><i id="bL" style="background:var(--lamp)"></i><i id="bS" style="background:var(--shop)"></i><i id="bD" style="background:var(--dark)"></i></div>
+      <div class="legend"><span id="lL" style="--c:var(--lamp)"></span><span id="lS" style="--c:var(--shop)"></span><span id="lD" style="--c:var(--dark)"></span></div>
+    </div>
+    <p id="rGuess"></p>
+    <p id="rNote"></p>
+    <ol id="rList" aria-label="暗路清單"></ol>
+    <div style="margin-top:14px">
+      <button id="bright" type="button">改走比較亮的路</button>
+      <p id="bLine" aria-live="polite"></p>
+    </div>
+    <div class="acts" style="margin-top:10px">
+      <button id="copy" type="button">複製這條路的連結</button>
+      <button id="csv" type="button">下載暗路清單 CSV</button>
+    </div>
+  </section>
+
+  <footer class="method">
+    <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；兩者都沒有，就是暗。連續 30 公尺以上都暗，算一段「暗路」。走路速度以每分鐘 80 公尺估算。</p>
+    <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的店家照實際時間；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。推估不分平日假日。</p>
+    <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉（政府資料開放授權條款第 1 版）；道路、捷運出口與店家為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。</p>
+    <p><strong>限制：</strong>OpenStreetMap 沒收錄的店家、住家門燈、大樓與捷運站體的燈不在資料裡；店家今天有沒有開、路燈有沒有壞，也看不出來。</p>
+  </footer>
+</aside>
+<main id="map" tabindex="0" aria-label="夜間地圖：點一下設定你家的位置"></main>
+<div id="status" role="status" aria-live="polite" style="position:absolute;left:-9999px"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const LAMP_R=20, SHOP_R=15, DARK_MIN=30, STEP=5, WALK=80, BRIGHT_W=4;
+const LIT_LAMP=2, LIT_SHOP=1, DARK=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---- geometry: metres on a local plane, plus Web-Mercator unit coords for drawing
+const LAT0=(AREA.bbox[0]+AREA.bbox[2])/2, KX=111320*Math.cos(LAT0*Math.PI/180), KY=110540;
+const merc=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+function pts(flat,stride){const n=flat.length/stride,o={n,x:new Float64Array(n),y:new Float64Array(n),lat:new Float64Array(n),lon:new Float64Array(n),mx:new Float64Array(n),my:new Float64Array(n)};
+  for(let i=0;i<n;i++){const la=flat[i*stride]/1e5,lo=flat[i*stride+1]/1e5;o.lat[i]=la;o.lon[i]=lo;o.x[i]=lo*KX;o.y[i]=la*KY;[o.mx[i],o.my[i]]=merc(la,lo)}return o}
+const ND=pts(NODES,2), LP=pts(LAMPS,2), SH=pts(SHOPS,6), nN=ND.n;
+const shKind=i=>SHOPS[i*6+2], shOpen=i=>SHOPS[i*6+3], shClose=i=>SHOPS[i*6+4], shKnown=i=>SHOPS[i*6+5];
+const openAt=(i,t)=>{const o=shOpen(i),c=shClose(i);for(const k of [-1440,0,1440])if(o<=t+k&&t+k<c)return true;return false};
+
+// spatial grids
+const key=(gx,gy)=>gx*100003+gy;
+function mkGrid(P,cell){const g=new Map();for(let i=0;i<P.n;i++){const k=key(Math.floor(P.x[i]/cell),Math.floor(P.y[i]/cell));(g.get(k)||g.set(k,[]).get(k)).push(i)}return g}
+function near(g,P,cell,R,x,y,f){const gx=Math.floor(x/cell),gy=Math.floor(y/cell);
+  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=g.get(key(gx+a,gy+b));if(c)for(const i of c){const dx=P.x[i]-x,dy=P.y[i]-y;if(dx*dx+dy*dy<=R*R&&f(i))return true}}
+  return false}
+const LG=mkGrid(LP,LAMP_R), SG=mkGrid(SH,SHOP_R);
+const lampLit=(x,y)=>near(LG,LP,LAMP_R,LAMP_R,x,y,()=>true);
+const shopsNear=(x,y)=>{const r=[];near(SG,SH,SHOP_R,SHOP_R,x,y,i=>{r.push(i);return false});return r};
+let T=1380, OPEN=new Uint8Array(SH.n);
+const setOpen=()=>{for(let i=0;i<SH.n;i++)OPEN[i]=openAt(i,T)?1:0};
+function stateAt(x,y){if(lampLit(x,y))return LIT_LAMP;return shopsNear(x,y).some(i=>OPEN[i])?LIT_SHOP:DARK}
+
+// ---- graph. Each edge keeps its unlit-by-lamp samples and the shops that could light them,
+// so changing the hour only re-sums lengths instead of re-scanning the city.
+const adj=Array.from({length:nN},()=>[]), EL=[], ED=[], eSamp=[];
+for(const w of WAYS)for(let k=1;k<w.length;k++){const a=w[k-1],b=w[k];if(a===b)continue;
+  const L=Math.hypot(ND.x[b]-ND.x[a],ND.y[b]-ND.y[a]),n=Math.max(1,Math.ceil(L/STEP)),un=[];
+  for(let s=0;s<n;s++){const t=(s+.5)/n,x=ND.x[a]+(ND.x[b]-ND.x[a])*t,y=ND.y[a]+(ND.y[b]-ND.y[a])*t;if(!lampLit(x,y))un.push([L/n,shopsNear(x,y)])}
+  const e=EL.length;EL.push(L);ED.push(0);eSamp.push(un);adj[a].push(b,e);adj[b].push(a,e)}
+function setDark(){for(let e=0;e<EL.length;e++){let d=0;for(const [l,s] of eSamp[e])if(!s.some(i=>OPEN[i]))d+=l;ED[e]=d}}
+
+// keep the largest connected piece so every tap can be reached
+const comp=new Int32Array(nN).fill(-1);let best=-1,bestN=0;
+for(let s=0,c=0;s<nN;s++){if(comp[s]>=0||!adj[s].length)continue;let st=[s],cnt=0;comp[s]=c;
+  while(st.length){const u=st.pop();cnt++;const A=adj[u];for(let j=0;j<A.length;j+=2)if(comp[A[j]]<0){comp[A[j]]=c;st.push(A[j])}}
+  if(cnt>bestN){bestN=cnt;best=c}c++}
+function nearest(x,y){let bi=-1,bd=1e18;for(let i=0;i<nN;i++){if(comp[i]!==best)continue;const d=(ND.x[i]-x)**2+(ND.y[i]-y)**2;if(d<bd){bd=d;bi=i}}return bi}
+
+function dijkstra(src,dst,w){ // w = extra cost per dark metre
+  const dist=new Float64Array(nN).fill(Infinity),prev=new Int32Array(nN).fill(-1),h=[];dist[src]=0;h.push([0,src]);
+  const up=i=>{while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}};
+  const down=i=>{for(;;){let l=2*i+1,r=l+1,m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}};
+  while(h.length){const [d,u]=h[0];const last=h.pop();if(h.length){h[0]=last;down(0)}
+    if(d>dist[u])continue;if(u===dst)break;const A=adj[u];
+    for(let j=0;j<A.length;j+=2){const v=A[j],e=A[j+1],nd=d+EL[e]+w*ED[e];if(nd<dist[v]){dist[v]=nd;prev[v]=u;h.push([nd,v]);up(h.length-1)}}}
+  if(!isFinite(dist[dst]))return null;const p=[];for(let v=dst;v>=0;v=prev[v])p.push(v);return p.reverse()}
+
+// route → 5 m samples with light state → dark stretches
+function analyse(path){
+  const S=[],used=new Set();let acc=0;
+  for(let k=1;k<path.length;k++){const a=path[k-1],b=path[k],L=Math.hypot(ND.x[b]-ND.x[a],ND.y[b]-ND.y[a]),n=Math.max(1,Math.ceil(L/STEP));
+    for(let s=0;s<n;s++){const t=(s+.5)/n,x=ND.x[a]+(ND.x[b]-ND.x[a])*t,y=ND.y[a]+(ND.y[b]-ND.y[a])*t;let v=LIT_LAMP;
+      if(!lampLit(x,y)){const o=shopsNear(x,y).filter(i=>OPEN[i]);o.forEach(i=>used.add(i));v=o.length?LIT_SHOP:DARK}
+      S.push({x,y,lat:y/KY,lon:x/KX,at:acc+L*t,len:L/n,v})}acc+=L}
+  const runs=[];let cur=null;
+  for(const s of S){if(s.v===DARK){if(!cur)cur={from:s.at-s.len/2,len:0,pts:[]};cur.len+=s.len;cur.pts.push(s)}else if(cur){runs.push(cur);cur=null}}
+  if(cur)runs.push(cur);
+  const dark=runs.filter(r=>r.len>=DARK_MIN),sum=v=>S.reduce((t,s)=>t+(s.v===v?s.len:0),0);
+  // 24h convenience stores within 50 m of the route: places with people to duck into
+  const cv=[];for(let i=0;i<SH.n;i++)if(shKind(i)&&OPEN[i]&&S.some(s=>(SH.x[i]-s.x)**2+(SH.y[i]-s.y)**2<2500))cv.push(i);
+  return{path,S,total:acc,dark,darkLen:dark.reduce((t,r)=>t+r.len,0),lamp:sum(LIT_LAMP),shop:sum(LIT_SHOP),unlit:sum(DARK),
+    used:[...used],cv}}
+
+// ---- map
+const B=AREA.bbox, bounds=L.latLngBounds([B[0],B[1]],[B[2],B[3]]);
+const map=L.map('map',{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,minZoom:14,maxZoom:19,
+  maxBounds:bounds.pad(.15),zoomSnap:.5}).fitBounds(bounds);
+map.attributionControl.setPrefix('').addAttribution('路燈：臺北市公園處｜© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>');
+const cv=document.createElement('canvas');cv.id='night';map.getContainer().appendChild(cv);
+const ctx=cv.getContext('2d');
+function glow(rgb){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
+  r.addColorStop(0,`rgba(${rgb},.9)`);r.addColorStop(.12,`rgba(${rgb},.5)`);r.addColorStop(.5,`rgba(${rgb},.12)`);r.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=r;g.fillRect(0,0,64,64);return c}
+const lampSprite=glow('241,220,156'), shopSprite=glow('191,230,208');
+
+const st={exit:0,home:null,route:null,alt:null,useAlt:false,phase:'idle',beam:1,lamps:0,guess:null,focus:null,fromHash:false};
+let raf=0;const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+map.on('move zoom resize',redraw);
+
+function draw(){
+  const sz=map.getSize(),dpr=devicePixelRatio||1;
+  if(cv.width!==sz.x*dpr||cv.height!==sz.y*dpr){cv.width=sz.x*dpr;cv.height=sz.y*dpr;cv.style.width=sz.x+'px';cv.style.height=sz.y+'px'}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,sz.x,sz.y);
+  const z=map.getZoom(),W=256*2**z,o=map.getPixelBounds().min,px=(mx,my)=>[mx*W-o.x,my*W-o.y];
+  const mpp=156543.03*Math.cos(LAT0*Math.PI/180)/2**z;
+  // roads
+  ctx.strokeStyle=`rgba(150,165,158,${z<15?.14:.2})`;ctx.lineWidth=z<16?.7:1.2;ctx.beginPath();
+  for(const w of WAYS){let [x,y]=px(ND.mx[w[0]],ND.my[w[0]]);ctx.moveTo(x,y);for(let k=1;k<w.length;k++){[x,y]=px(ND.mx[w[k]],ND.my[w[k]]);ctx.lineTo(x,y)}}
+  ctx.stroke();
+  // practical light only: street lamps (warm) and shops open at this hour (fluorescent)
+  if(st.lamps>0){ctx.globalCompositeOperation='lighter';
+    const pool=(P,spr,R,a,f)=>{const r=Math.max(2,R/mpp);ctx.globalAlpha=st.lamps*a;
+      for(let i=0;i<P.n;i++){if(f&&!f(i))continue;const [x,y]=px(P.mx[i],P.my[i]);if(x<-r||y<-r||x>sz.x+r||y>sz.y+r)continue;ctx.drawImage(spr,x-r,y-r,2*r,2*r)}};
+    pool(LP,lampSprite,LAMP_R,z<15?.35:.42);
+    pool(SH,shopSprite,SHOP_R*1.2,z<15?.5:.6,i=>OPEN[i]);
+    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    if(z>=16){ctx.fillStyle='#bfe6d0';for(let i=0;i<SH.n;i++){if(!OPEN[i])continue;const [x,y]=px(SH.mx[i],SH.my[i]),s=shKind(i)?4:2;ctx.fillRect(x-s/2,y-s/2,s,s)}}}
+  // street names
+  if(z>=15){ctx.font='11px system-ui,sans-serif';ctx.fillStyle='rgba(138,145,140,.6)';ctx.textAlign='center';
+    for(const [la,lo,n] of NAMES){const [x,y]=px(...merc(la,lo));halo(n,x,y-4);ctx.fillText(n,x,y-4)}}
+  // route
+  const R=st.useAlt&&st.alt?st.alt:st.route;
+  if(R){
+    if(st.useAlt&&st.route)line(st.route.S,()=>true,'rgba(220,214,195,.5)',1.5,[2,4]);
+    if(st.phase==='guess')line(R.S,()=>true,'rgba(255,244,214,.55)',2,[1,5]);
+    else{const lim=R.total*st.beam;
+      line(R.S,s=>s.at<=lim,'rgba(0,0,0,.85)',8);
+      ctx.shadowColor='rgba(255,244,214,.8)';ctx.shadowBlur=8;line(R.S,s=>s.at<=lim&&s.v===LIT_LAMP,'#fff4d6',3);
+      ctx.shadowColor='rgba(191,230,208,.8)';line(R.S,s=>s.at<=lim&&s.v===LIT_SHOP,'#bfe6d0',3);ctx.shadowBlur=0;
+      line(R.S,s=>s.at<=lim&&s.v===DARK,'rgba(208,112,79,.5)',2,[3,3]);
+      for(const d of R.dark)line(d.pts,s=>s.at<=lim,'#d0704f',3.5,[6,4]);
+      if(st.focus)line(st.focus.pts,()=>true,'#fff4d6',7,null,.35);
+      if(st.beam<1){const s=R.S.find(s=>s.at>=lim)||R.S[R.S.length-1];const [x,y]=px(...merc(s.lat,s.lon)),r=Math.max(30,45/mpp);
+        const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,244,214,.9)');g.addColorStop(.3,'rgba(255,244,214,.25)');g.addColorStop(1,'rgba(255,244,214,0)');
+        ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.globalCompositeOperation='source-over'}
+      if(st.phase==='done'){ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='left';
+        for(const i of R.cv){const [x,y]=px(SH.mx[i],SH.my[i]);ctx.strokeStyle='#bfe6d0';ctx.lineWidth=1.5;ctx.strokeRect(x-6,y-6,12,12);
+          if(z>=15){halo('24h',x+9,y+4);ctx.fillStyle='#bfe6d0';ctx.fillText('24h',x+9,y+4)}}}}}
+  // exits: station plates
+  ctx.textAlign='left';
+  EXITS.forEach(([la,lo,n],i)=>{const [x,y]=px(...merc(la,lo)),on=i===st.exit,label=on?n:n.replace(/站 (\d+) 號出口/,' $1');
+    ctx.fillStyle=on?'#dcd6c3':'rgba(220,214,195,.45)';ctx.fillRect(x-4,y-4,8,8);
+    if(on||z>=16){ctx.font=(on?'600 13px':'11px')+' system-ui,sans-serif';halo(label,x+8,y+4);ctx.fillStyle=on?'#dcd6c3':'rgba(220,214,195,.6)';ctx.fillText(label,x+8,y+4)}});
+  // home: one window light
+  if(st.home){const [x,y]=px(...merc(st.home.lat,st.home.lng));ctx.fillStyle='#f1dc9c';ctx.fillRect(x-5,y-5,10,10);
+    ctx.font='600 13px system-ui,sans-serif';halo('家',x+9,y+5);ctx.fillStyle='#f1dc9c';ctx.fillText('家',x+9,y+5)}
+  function halo(t,x,y){ctx.save();ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.restore()}
+  function line(arr,f,col,w,dash,alpha){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.setLineDash(dash||[]);if(alpha)ctx.globalAlpha=alpha;
+    ctx.beginPath();let on=false,prev=null;
+    for(const s of arr){const ok=f(s);if(ok){const [x,y]=px(...merc(s.lat,s.lon));
+        if(!on){if(prev){const [a,b]=px(...merc(prev.lat,prev.lon));ctx.moveTo(a,b);ctx.lineTo(x,y)}else ctx.moveTo(x,y)}else ctx.lineTo(x,y)}
+      on=ok;prev=s}
+    ctx.stroke();ctx.restore()}
+}
+
+// ---- UI
+const sel=$('exit');EXITS.forEach(([,,n],i)=>sel.add(new Option(n,i)));
+st.exit=Math.max(0,EXITS.findIndex(e=>e[2]==='士林站 1 號出口'));sel.value=st.exit;
+$('dDate').textContent=AREA.date;
+const say=t=>{$('status').textContent=t};
+let toastT;function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';map.getContainer().appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+// phone: the map is sticky on top, so scroll the panel until the new section sits just below it
+const show=el=>{if(innerWidth<=760&&!st.fromHash){const top=el.getBoundingClientRect().top+scrollY-$('map').offsetHeight-12;scrollTo({top,behavior:reduced?'auto':'smooth'})}};
+const m=x=>Math.round(x), pct=(a,t)=>Math.round(a/t*100), where=d=>d.from<10?'一出站就是':`出站後 ${m(d.from)} 公尺`;
+const hhmm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+
+function setTime(t,replan){T=t;$('time').value=t;$('tOut').textContent=hhmm(t);$('time').setAttribute('aria-valuetext',hhmm(t));
+  setOpen();setDark();if(replan&&st.home)plan(true);else redraw()}
+$('time').oninput=e=>setTime(+e.target.value,true);
+
+sel.onchange=()=>{st.exit=+sel.value;if(st.home)plan(true);else{map.panTo(EXITS[st.exit].slice(0,2));redraw()}};
+map.on('click',e=>{
+  const p=map.latLngToContainerPoint(e.latlng);
+  const hit=EXITS.findIndex(([la,lo])=>map.latLngToContainerPoint([la,lo]).distanceTo(p)<14);
+  if(hit>=0){st.exit=hit;sel.value=hit;if(st.home)plan(true);else redraw();return}
+  st.home=e.latlng;plan(false)});
+$('center').onclick=()=>{st.home=map.getCenter();plan(false)};
+
+function plan(again){
+  const e=EXITS[st.exit],src=nearest(e[1]*KX,e[0]*KY),dst=nearest(st.home.lng*KX,st.home.lat*KY);
+  const keepAlt=again&&st.useAlt;st.focus=null;st.useAlt=false;
+  const p=dijkstra(src,dst,0);
+  if(!p||p.length<2){toast('這個位置太靠近出口或找不到路，換個地方點點看。');st.route=null;redraw();return}
+  st.route=analyse(p);const q=dijkstra(src,dst,BRIGHT_W);st.alt=q?analyse(q):null;
+  if(keepAlt&&st.alt)st.useAlt=true;
+  saveHash();
+  if(!again)map.fitBounds(L.latLngBounds(st.route.S.map(s=>[s.lat,s.lon])).extend([e[0],e[1]]),{paddingTopLeft:[50,50],paddingBottomRight:[80,50],maxZoom:18});
+  if(st.lamps<1&&!again&&st.guess===null){st.phase='guess';$('guess').hidden=false;$('result').hidden=true;
+    $('s2hint').textContent='家的位置可以再點一次修改。';say('路線已畫好，先猜猜有幾段暗路。');
+    document.querySelector('#guess [data-g="1"]').focus({preventScroll:true});show($('guess'));redraw()}
+  else reveal(false)}
+
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.guess=+b.dataset.g;reveal(true)});
+
+function reveal(walk){
+  if(!st.route)return;
+  $('guess').hidden=true;st.phase='walk';
+  const R=st.route,done=()=>{st.beam=1;st.phase='done';fill();show($('result'));redraw()};
+  if(!walk||reduced){st.lamps=1;done();return}
+  const D=Math.min(3200,Math.max(1600,R.total*2.2)),t0=performance.now();
+  (function tick(t){const k=Math.min(1,(t-t0)/D);st.beam=k;redraw();
+    if(k<1)requestAnimationFrame(tick);else{done();const t1=performance.now();
+      (function on(t){st.lamps=Math.min(1,(t-t1)/900);redraw();if(st.lamps<1)requestAnimationFrame(on)})(t1)}})(t0)}
+
+function fill(){
+  const R=st.useAlt&&st.alt?st.alt:st.route,n=R.dark.length,lng=R.dark.reduce((a,d)=>d.len>a.len?d:a,{len:0});
+  $('result').hidden=false;const N=$('rNum');N.textContent=n;N.classList.toggle('d',n>0);
+  $('rLine').textContent=`${hhmm(T)} 出站，全長 ${m(R.total)} 公尺，走路約 ${Math.max(1,Math.round(R.total/WALK))} 分鐘。`+
+    (n?`最長一段暗路 ${m(lng.len)} 公尺，${lng.from<10?'一出站就是':'在出站後 '+m(lng.from)+' 公尺處'}。`:'沿路沒有連續 30 公尺以上的暗路。');
+  const a=pct(R.lamp,R.total),b=pct(R.shop,R.total),c=Math.max(0,100-a-b);
+  $('bL').style.width=a+'%';$('bS').style.width=b+'%';$('bD').style.width=c+'%';
+  $('lL').textContent=`路燈 ${a}%`;$('lS').textContent=`店家 ${b}%`;$('lD').textContent=`暗 ${c}%`;
+  const g=st.guess,G=$('rGuess');
+  if(g===null||g<0||st.useAlt)G.textContent='';
+  else{const ng=Math.min(n,3);G.textContent=g===ng?`你猜 ${g===3?'3 段以上':g+' 段'}，猜對了。`:
+    `你猜 ${g===3?'3 段以上':g+' 段'}，實際是 ${n} 段：${ng>g?'比你想的暗。':'比你想的亮一點。'}`}
+  const k=R.used.filter(shKnown).length;
+  $('rNote').textContent=(R.used.length?`靠 ${R.used.length} 家還開著的店照亮的路段，其中 ${k} 家有標營業時間，${R.used.length-k} 家是依類型推估。`:'')+
+    (R.cv.length?`沿路 50 公尺內有 ${R.cv.length} 家 24 小時便利商店，地圖上以「24h」標示，需要時可以進去躲一下。`:'沿路 50 公尺內沒有 24 小時便利商店。');
+  const ol=$('rList');ol.innerHTML='';
+  R.dark.forEach((d,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';
+    b.innerHTML=`<span>第 ${i+1} 段｜${where(d)}</span><span class="m">暗 ${m(d.len)} 公尺</span>`;
+    b.onclick=()=>{st.focus=d;map.fitBounds(L.latLngBounds(d.pts.map(s=>[s.lat,s.lon])),{padding:[80,80],maxZoom:19});redraw()};
+    li.appendChild(b);ol.appendChild(li)});
+  const A=st.alt,same=!A||A.path.length===st.route.path.length&&A.path.every((v,i)=>v===st.route.path[i]);
+  $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路':'改走比較亮的路';
+  if(same)$('bLine').textContent='這個時間附近找不到更亮的走法，這條已經是最亮的路。';
+  else if(st.useAlt)$('bLine').textContent=`比最短的路多走 ${m(A.total-st.route.total)} 公尺，暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。虛線是原本最短的路。`;
+  else $('bLine').textContent='';
+  say(`${hhmm(T)}，${n} 段暗路，全長 ${m(R.total)} 公尺。`)}
+
+$('bright').onclick=()=>{st.useAlt=!st.useAlt;st.focus=null;fill();saveHash();redraw()};
+
+function saveHash(){if(!st.home)return;history.replaceState(null,'',`#e=${st.exit}&t=${T}&h=${st.home.lat.toFixed(5)},${st.home.lng.toFixed(5)}${st.useAlt?'&b=1':''}`)}
+function loadHash(){const h=new URLSearchParams(location.hash.slice(1)),e=+h.get('e'),t=+h.get('t'),hh=(h.get('h')||'').split(',').map(Number);
+  if(Number.isInteger(t)&&t>=1260&&t<=1620&&t%30===0)setTime(t,false);
+  if(!h.has('h')||hh.length!==2||!hh.every(isFinite)||!bounds.pad(.15).contains(hh))return;
+  if(Number.isInteger(e)&&e>=0&&e<EXITS.length){st.exit=e;sel.value=e}
+  st.home=L.latLng(hh);st.lamps=1;st.fromHash=true;plan(false);
+  if(h.get('b')==='1'&&!$('bright').disabled)$('bright').click();st.fromHash=false}
+
+$('copy').onclick=async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);toast('已複製連結，貼給朋友就能看到同一條路、同一個時間。')}
+  catch{prompt('複製這個連結：',location.href)}};
+$('csv').onclick=()=>{const R=st.useAlt&&st.alt?st.alt:st.route;if(!R)return;
+  const rows=[['段次','暗的長度(公尺)','出站後距離(公尺)','起點緯度','起點經度','終點緯度','終點經度','時間','路線','出口','資料日期']];
+  R.dark.forEach((d,i)=>{const a=d.pts[0],b=d.pts[d.pts.length-1];rows.push([i+1,m(d.len),m(d.from),a.lat.toFixed(6),a.lon.toFixed(6),b.lat.toFixed(6),b.lon.toFixed(6),hhmm(T),st.useAlt?'比較亮的路':'最短的路',EXITS[st.exit][2],AREA.date])});
+  const csv='﻿'+rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`夜歸暗路_${EXITS[st.exit][2].replace(/\s/g,'')}_${hhmm(T).replace(':','')}.csv`;a.click();URL.revokeObjectURL(a.href)};
+
+// self-checks
+for(let t=0;t<20;t++){const i=(t*977)%nN,x=ND.x[i]+7,y=ND.y[i]-5;let b=false;for(let j=0;j<LP.n;j++)if((LP.x[j]-x)**2+(LP.y[j]-y)**2<=LAMP_R*LAMP_R){b=true;break}
+  console.assert(b===lampLit(x,y),'lampLit() mismatch at node',i)}
+console.assert(openAt(0,1380)!==undefined);
+{const s=SHOPS.slice(),fake=(o,c)=>{SHOPS[3]=o;SHOPS[4]=c};
+  fake(0,1440);console.assert(openAt(0,1500),'24h open at 01:00');
+  fake(1080,1560);console.assert(openAt(0,1500)&&!openAt(0,1590),'bar open 01:00, closed 02:30');
+  fake(660,1260);console.assert(!openAt(0,1320),'restaurant closed 22:00');
+  SHOPS[3]=s[3];SHOPS[4]=s[4]}
+
+setTime(+$('time').value,false);loadHash();redraw();
+</script>
+</body>
+</html>
