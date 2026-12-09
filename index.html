@@ -106,6 +106,9 @@ input[type=search]::placeholder{color:var(--faint)}
 #addrMsg{margin:6px 0 0}
 #addrMsg.err{color:#ffb39f}
 #addrMsg.ok{color:var(--ink)}
+.hits button.spot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hits button.spot small{flex:none;font-size:12px}
+.hits button.spot:disabled{opacity:.45;cursor:default}
 #addrMsg .jump{display:block;margin-top:8px;padding:9px 14px;border-radius:10px;font:400 15px var(--sans);letter-spacing:.06em;color:#1b1206;background:radial-gradient(ellipse 90% 120% at 50% 40%,#fffaf0,#ffe6b4 60%,#efb55a);box-shadow:0 0 14px rgba(255,190,110,.3)}
 #addrMsg .alts{margin-top:8px;color:var(--faint);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #addrMsg .alts button{padding:5px 10px;border-radius:8px;font:300 13px var(--sans);color:var(--ink);background:#15130f;border:1px solid #3d3428}
@@ -441,7 +444,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <section id="pCity">
     <p class="kicker">第一步　選站</p>
     <h2>你在哪一站下車？</h2>
-    <input id="q" data-peek type="search" placeholder="輸入站名，例如：公館" autocomplete="off" aria-label="搜尋捷運站">
+    <input id="q" data-peek type="search" placeholder="站名、地標或地址，例：公館、台大醫院" autocomplete="off" aria-label="搜尋捷運站、地標或地址">
     <ul class="hits" id="hits"></ul>
     <p class="note" style="margin-top:16px">或先選行政區，也可以直接點地圖上的區名或站：</p>
     <div class="grid" id="dGrid"></div>
@@ -938,8 +941,17 @@ const norm=s=>s.replace(/臺/g,'台').replace(/站$/,'');
 function hits(){const q=norm($('q').value.trim()),ul=$('hits');ul.innerHTML='';if(!q)return;
   const list=STATIONS.map((s,i)=>i).filter(i=>norm(sName(i)).includes(q)).slice(0,8);
   for(const i of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML=`${sName(i)}<small class="note">${DISTRICTS[STATIONS[i][7]]?.[0]||''}</small>`;b.onclick=()=>goStation(i);li.appendChild(b);ul.appendChild(li)}
-  if(!list.length)ul.innerHTML='<li class="note">找不到這個站。範圍是臺北市內的 74 個捷運站。</li>'}
-$('q').oninput=hits;
+  const tok=++hitsTok;if(q.length<2&&!list.length){ul.innerHTML='<li class="note">找不到這個站。</li>';return}
+  Promise.all([loadJS('data/places.js?v=1'),loadJS('data/addr.js?v=1')]).then(()=>{if(tok!==hitsTok)return;
+    const raw=$('q').value.trim(),a=parseAddr(raw),r=a&&findAddr(a),spots=[];
+    if(r&&!r.err)spots.push({ll:r.ll,lab:r.lab});
+    for(const h of findPlace(raw))if(spots.length<5)spots.push(h);
+    for(const p of spots){const n=nearestStation(p.ll),li=document.createElement('li'),b=document.createElement('button');b.type='button';
+      const far=n.d>META.radius+150;b.className='spot';b.disabled=far;
+      b.innerHTML=`<span>${esc(p.lab)}</span><small class="note">${far?`離捷運站超過 1.2 公里，還算不到`:`${sName(n.sid)}・${Math.round(n.d/10)*10} 公尺`}</small>`;
+      if(!far)b.onclick=()=>goStation(n.sid,{after:()=>setHome(p.ll)});li.appendChild(b);ul.appendChild(li)}
+    if(!list.length&&!spots.length)ul.innerHTML='<li class="note">找不到。可以輸入站名、地標（例如「台大醫院」）或地址（例如「羅斯福路四段 113 巷 13 號」）。</li>'}).catch(()=>{})}
+let hitsTok=0;$('q').oninput=hits;
 $('q').onkeydown=e=>{if(e.key==='Enter'){const b=$('hits').querySelector('button');b&&b.click()}};
 DISTRICTS.map((d,i)=>i).sort((a,b)=>DISTRICTS[b][1]-DISTRICTS[a][1]).forEach(i=>{
   const n=STATIONS.filter(s=>s[7]===i).length,b=document.createElement('button');b.type='button';b.innerHTML=`${DISTRICTS[i][0]}<small>${n} 站</small>`;b.onclick=()=>goDistrict(i);$('dGrid').appendChild(b)});
@@ -993,9 +1005,9 @@ function findAddr(a){const rows=ADDR[a.road];if(!rows)return{err:`找不到「${
 let PL=null;const pn=x=>x.replace(/臺/g,'台').replace(/[\s（）()・·．.\-]/g,'').toLowerCase();
 function findPlace(q){
   if(!PL)PL=PLACES.map((v,i)=>({i,r:+v[0],n:v.slice(1).split('|')})).map(p=>({...p,k:p.n.map(pn)}));
-  const k=pn(q).replace(/^台北市/,''),c=new maplibregl.LngLat(st.D.clo,st.D.cla),hits=[];if(k.length<2)return[];
-  for(const p of PL){let sc=9;for(const n of p.k)sc=Math.min(sc,n===k?0:n.startsWith(k)?1:n.includes(k)?2:k.length>2&&n.length>2&&k.includes(n)?3:9);
-    if(sc<9){const ll=new maplibregl.LngLat((PLACE_LL[2*p.i+1]+12140000)/1e5,(PLACE_LL[2*p.i]+2490000)/1e5);hits.push({sc,r:p.r,d:ll.distanceTo(c),ll,lab:p.n[0]})}}
+  const k=pn(q).replace(/^台北市/,''),c=st.D?new maplibregl.LngLat(st.D.clo,st.D.cla):null,hits=[];if(k.length<2)return[];
+  for(const p of PL){let sc=9,j=0;p.k.forEach((n,x)=>{const v=n===k?0:n.startsWith(k)?1:n.includes(k)?2:k.length>2&&n.length>2&&k.includes(n)?3:9;if(v<sc){sc=v;j=x}});
+    if(sc<9){const ll=new maplibregl.LngLat((PLACE_LL[2*p.i+1]+12140000)/1e5,(PLACE_LL[2*p.i]+2490000)/1e5);hits.push({sc,r:p.r,d:c?ll.distanceTo(c):0,ll,lab:sc===0?p.n[0]:p.n[j]})}}
   hits.sort((a,b)=>a.sc-b.sc||a.r-b.r||a.d-b.d);
   const out=[];for(const h of hits)if(!out.some(o=>o.lab===h.lab&&o.ll.distanceTo(h.ll)<300)){out.push(h);if(out.length===4)break}
   return out}
@@ -1004,7 +1016,7 @@ function nearestStation(ll){let b=-1,bd=Infinity;STATIONS.forEach((s,i)=>{const 
 function useSpot(ll,lab,exact=true){const M=$('addrMsg'),here=sName(st.sid);M.innerHTML='';
   if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){M.className='note ok';M.textContent=exact?`找到了：${lab}`:`沒有這個門牌，用最接近的：${lab}`;$('addr').blur();setHome(ll);return}
   const n=nearestStation(ll);M.className='note err';SND.warn();
-  if(n.d>META.radius+150){M.textContent=`${lab}離每個捷運站都超過 1.2 公里，這個工具還照不到那裡。`;return}
+  if(n.d>META.radius+150){M.textContent=`${lab}離最近的捷運站（${sName(n.sid)}）約 ${(n.d/1000).toFixed(1)} 公里。這個工具目前只算捷運出口 1.2 公里內的路，那裡還算不到。`;return}
   M.append(`${lab}離${here}超過 1.2 公里。離它最近的是${sName(n.sid)}，約 ${Math.round(n.d/10)*10} 公尺。`);
   const b=Object.assign(document.createElement('button'),{type:'button',className:'jump',textContent:`改從${sName(n.sid)}出站 ›`});
   b.onclick=()=>goStation(n.sid,{after:()=>setHome(ll)});M.append(b)}
