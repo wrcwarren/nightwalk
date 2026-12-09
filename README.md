@@ -32,6 +32,8 @@ Under 「沿路的守護」 ("guardians along the way"): police cameras within 2
 
 The time step notes that last trains pass each station around midnight and links to Taipei Metro for the exact time; per-station last-train data is only published as PDFs or behind an API key.
 
+On a phone the map fills the screen and the panel is a sheet you can drag (or tap its handle) between three heights; each step rests showing only its main control, and the map keeps what matters above the sheet.
+
 To set your home, type a landmark such as 台大醫院 or 關渡宮 (matched in the browser against `data/places.js`; if it lies outside this station's circle the page offers the nearest station instead) or its address (matched in the browser against Taipei's house-number points in `data/addr.js`, built with `python3 -I tools/addr.py addr.csv 2026-12-09`; nothing is sent anywhere), or drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
 
 Sound: soft night music generated in the browser (open chords, a few music-box notes, a distant city hum), loud on the cover and a quiet bed inside, plus small cues for clicks, camera moves and the result. Browsers only allow sound after a first click; 「打開夜晚的聲音」 on the cover starts it. The speaker button at the top right turns all sound off.
