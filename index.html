@@ -597,7 +597,7 @@ const sheet={mode:'peek',h:0,
   to(mode,ease=true){if(!narrow())return;this.mode=mode;if(mode==='peek')$('panel').scrollTop=0;
     const old=this.h;this.apply(this.heights()[mode]); // set now, so a camera move started right after already frames the map above the sheet
     if(ease&&old&&!map.isMoving())map.panBy([0,(this.h-old)/2],{duration:350})}, // keep what was in the middle of the open map in the middle
-  refit(){if(narrow()&&!this.drag)requestAnimationFrame(()=>this.apply(this.heights()[this.mode],false))}};
+  refit(){if(narrow()&&!this.drag&&!$('panel').style.bottom)requestAnimationFrame(()=>this.apply(this.heights()[this.mode],false))}};
 
 const KY=110540;
 const merc=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
@@ -926,7 +926,7 @@ function step(k,focus=true){
   document.querySelectorAll('.tabs button').forEach(b=>{const s=b.dataset.step,cur=s===k||(k==='guess'&&s==='result');
     b.toggleAttribute('aria-current',cur);b.disabled=!cur&&(s==='result'?!st.route:s==='home'?!st.D:false)});
   $('beam').hidden=k!=='home';$('pin').hidden=k!=='home';sheet.to('peek',false);placePin();crumbs();
-  if(focus){const f=$({time:'sTime',home:'sHome',guess:'sGuess',result:'sResult'}[k]).querySelector('input,button');f&&f.focus({preventScroll:true})}}
+  if(focus&&!narrow()){const f=$({time:'sTime',home:'sHome',guess:'sGuess',result:'sResult'}[k]).querySelector('input,button');f&&f.focus({preventScroll:true})}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>step(b.dataset.step));
 $('toDist').onclick=()=>goDistrict(st.di);
 document.querySelector('[data-go=city]').onclick=()=>goCity();
@@ -1178,6 +1178,13 @@ $('home-btn').onclick=()=>goCover();
   new ResizeObserver(()=>sheet.refit()).observe(document.querySelector('#panel'));
   for(const id of ['pCity','pDist','pStation','pSaved'])new ResizeObserver(()=>sheet.refit()).observe($(id));
   $('q').addEventListener('focus',()=>sheet.to('full',false));
+  // typing on a phone: open the sheet and bring the box up, so the keyboard doesn't cover it
+  $('addr').addEventListener('focus',()=>{if(!narrow())return;sheet.to('full',false);
+    setTimeout(()=>{P.scrollTop+=$('addrF').getBoundingClientRect().top-P.getBoundingClientRect().top-56},60)});
+  // the on-screen keyboard: keep the sheet's bottom above it (iOS lays the keyboard over fixed elements)
+  if(window.visualViewport){const kb=()=>{if(!narrow()){P.style.bottom='';return}const v=visualViewport,off=Math.max(0,innerHeight-v.height-v.offsetTop);
+      P.style.bottom=off?off+'px':'';if(off)P.style.height=Math.max(160,v.height+v.offsetTop-$('top').offsetHeight-6)+'px';else sheet.refit()};
+    visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}
   const fitTop=()=>{document.documentElement.style.setProperty('--topH',$('top').offsetHeight+'px');if(!narrow()){P.style.height='';P.style.transition=''}else sheet.refit()};
   addEventListener('resize',fitTop);new ResizeObserver(fitTop).observe($('top'));fitTop()}
 $('about-btn').onclick=()=>$('about').showModal();
