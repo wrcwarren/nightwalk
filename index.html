@@ -92,6 +92,8 @@ input[type=search]::placeholder{color:var(--faint)}
 .plate{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px 12px 18px;text-align:left;margin-top:8px;font-size:16px}
 .plate::after{content:"›";font:400 22px/1 var(--sans);opacity:.7}
 .plate:disabled{opacity:.4;cursor:default}
+.plate small{display:block;font:400 12px/1.4 var(--sans);color:var(--faint);margin-top:2px}
+.plate.share{box-shadow:inset 3px 0 0 #9fe3c0,inset 0 1px 0 rgba(255,236,200,.09),0 2px 6px rgba(0,0,0,.6)}
 /* change home: a small inset sign with the crosshair as its pictogram */
 .relo{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px 10px 10px;text-align:left;font:400 14px/1.4 var(--sans);color:var(--dim);background:rgba(255,220,170,.035);border:1px dashed #5a4a33;transition:background .2s,color .2s,border-color .2s}
 .relo b{color:var(--ink);font-weight:600;margin-right:4px}
@@ -132,6 +134,24 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radiu
 .verdict .n{font:900 96px/.9 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(255,170,80,.35)}
 .verdict .n.d{color:var(--dark);text-shadow:0 0 26px rgba(255,90,60,.4)}
 .verdict .u{font:600 24px var(--serif)}
+.guard{margin:22px 0 8px}
+.gd{display:grid;grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;width:100%;padding:10px 14px 10px 12px;text-align:left;border-bottom:1px solid #2a251d;color:var(--ink)}
+button.gd{transition:background .2s}
+button.gd:hover,button.gd:focus-visible{background:rgba(188,216,255,.06)}
+.gd .ic{justify-self:center}
+.gd .gl{font:600 15px/1.3 var(--sans)}
+.gd .gl small{display:block;font:400 11px var(--sans);color:var(--faint);margin-top:2px}
+.gd .gn{font:900 30px/1 var(--serif);font-variant-numeric:tabular-nums;color:#e8f2ff;text-shadow:0 0 14px rgba(160,200,255,.6)}
+#gHelp .gn{color:#d8ffea;text-shadow:0 0 14px rgba(160,255,210,.45)}
+.gd .gn small{font:500 13px var(--sans);margin-left:3px;text-shadow:none;color:var(--dim)}
+.gd .gs{grid-column:2/4;font:400 11px var(--sans);color:#9fb9d8;margin-top:4px}
+button.gd[aria-pressed=true] .gs{color:var(--faint)}
+.hp{list-style:none;margin:0;padding:4px 0 6px 44px;border-bottom:1px solid #2a251d}
+.hp li{position:relative;font:13px/1.9 var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
+.hp li::before{content:"";position:absolute;left:-22px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;border:1.5px solid #d8ffea}
+.hp li.po::before{border-color:#bcd8ff;background:#bcd8ff}
+.hp li b{color:var(--ink);font-weight:600;margin-right:6px}
+.guard .sos{margin-top:12px}
 .mix{display:grid;gap:12px;margin:20px 0 8px;padding:14px 14px 12px;border:1px solid #2d2820;background:#0b0a08}
 .mx{display:grid;grid-template-columns:76px 1fr 74px;align-items:center;gap:12px}
 .mx .l{font:600 15px/1.3 var(--serif)}
@@ -175,14 +195,37 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radiu
 #rList button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);text-align:left}
 #rList button:hover{color:var(--beam)}
 #rList .m{color:var(--dark);white-space:nowrap;font-variant-numeric:tabular-nums}
+.last{display:flex;gap:12px;align-items:flex-start;margin-top:14px;padding:10px 12px;border:1px solid #2d2820;background:#0b0a08;font:13px/1.65 var(--sans);color:var(--dim)}
+.last .lbg{flex:none;font:700 11px/1 var(--sans);letter-spacing:.12em;color:#1b1206;background:var(--beam);padding:5px 6px;margin-top:2px;box-shadow:0 0 10px rgba(255,210,150,.45)}
+.last.late{border-color:rgba(255,122,92,.5)}
+.last.late .lbg{background:#ffb39f}
+.last a{color:var(--ink);text-underline-offset:3px}
 .again{margin-top:20px;padding-top:12px;border-top:1px solid var(--rule)}
 .again .hour{font-size:32px}
 .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .acts{display:grid;gap:0;margin-top:14px}
 /* map legend */
-#key{position:fixed;z-index:20;right:24px;bottom:36px;background:var(--panel);border:1px solid var(--rule);padding:10px 14px;font:12px/1.9 var(--sans);color:var(--dim)}
-#key div{display:flex;align-items:center;gap:10px}
-#key i{display:inline-block;width:26px;height:3px}
+#key{position:fixed;z-index:20;right:24px;bottom:36px;width:236px;background:linear-gradient(rgba(20,18,14,.96),rgba(10,9,7,.96));border:1px solid #3d3428;box-shadow:inset 0 1px 0 rgba(255,236,200,.08),0 8px 30px rgba(0,0,0,.6);font:12px/1.9 var(--sans);color:var(--dim)}
+#key .kh{display:flex;justify-content:space-between;align-items:center;width:100%;padding:9px 14px 7px;font:600 12px var(--sans);letter-spacing:.24em;color:var(--faint);cursor:default}
+#key .kh .chev{display:none}
+#key .kb{padding:0 10px 10px}
+#key .lg{padding:0 4px 8px;border-bottom:1px solid #2a251d;margin-bottom:8px}
+#key .lg div{display:flex;align-items:center;gap:10px}
+#key .lg i{display:inline-block;width:26px;height:3px}
+/* a layer is a wall switch: its lamp lights when the layer is on */
+.lay{display:flex;align-items:center;gap:10px;width:100%;padding:7px 6px;text-align:left;color:var(--dim);transition:background .2s,color .2s}
+.lay+.lay{margin-top:2px}
+.lay:hover{background:rgba(255,220,170,.06);color:var(--ink)}
+.lay[aria-pressed=true]{color:var(--ink)}
+.lay .lt{flex:1;font:600 13px/1.3 var(--sans)}
+.lay .lt small{display:block;font:400 11px/1.4 var(--sans);color:var(--faint)}
+.lay .sw{flex:none;position:relative;width:34px;height:18px;border:1px solid #4a3f2e;background:#0b0a08;transition:background .2s,border-color .2s}
+.lay .sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;background:#3a3329;transition:transform .2s,background .2s,box-shadow .2s}
+.lay[aria-pressed=true] .sw{border-color:var(--lamp);background:#1d1810}
+.lay[aria-pressed=true] .sw::after{transform:translateX(16px);background:var(--beam);box-shadow:0 0 10px 2px rgba(255,210,150,.7)}
+.ic{flex:none;width:14px;height:14px;border-radius:50%}
+.ic.help{border:1.5px solid #d8ffea;box-shadow:0 0 6px rgba(200,255,230,.5)}
+.ic.cam{background:#bcd8ff;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px rgba(188,216,255,.6),0 0 8px rgba(160,200,255,.6);width:8px;height:8px;margin:0 3px}
 /* markers */
 .dst{font:600 19px var(--serif);letter-spacing:.3em;color:rgba(255,236,205,.82);text-shadow:0 0 10px #000,0 0 22px #000,0 0 3px #000;padding:6px 10px;white-space:nowrap;transition:opacity .5s}
 .dst:hover{color:var(--beam);text-shadow:0 0 14px rgba(255,170,80,.9),0 0 3px #000}
@@ -249,7 +292,11 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   #panel h2{font-size:21px}
   .hour{font-size:44px}
   .verdict .n{font-size:72px}
-  #key{right:10px;top:128px;bottom:auto;padding:6px 10px;font-size:11px}
+  #key{right:10px;top:128px;bottom:auto;width:auto;max-width:220px;font-size:11px}
+  #key .kh{padding:7px 12px;gap:10px;cursor:pointer;color:var(--ink);letter-spacing:.12em}
+  #key .kh .chev{display:inline;font:400 16px/1 var(--sans);transition:transform .2s}
+  #key.open .kh .chev{transform:rotate(90deg)}
+  #key:not(.open) .kb{display:none}
   .maplibregl-ctrl-bottom-right{display:none}
   .dst{font-size:15px;letter-spacing:.2em}
   #beam{display:none}
@@ -314,6 +361,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <input id="t1" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
       <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
       <p class="note" style="margin-top:10px">拖拖看：越晚，關門的店越多，地圖上靠招牌照亮的綠色街道就一條條暗掉。暖黃色的路燈整晚都亮。</p>
+      <div class="last" id="lastT"><span class="lbg">末班車</span><span id="lastX"></span></div>
       <button class="go" id="g2" type="button">就這個時間，下一步找你家</button>
     </div>
     <div id="sHome" hidden>
@@ -334,15 +382,21 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <div class="verdict"><span class="n" id="rNum">0</span><span class="u">段暗路</span></div>
       <p id="rLine" style="margin-top:12px"></p>
       <div class="mix" id="mix"></div>
-      <details class="sos" id="sos">
-        <summary><span class="b110">110</span><span class="sl">離你最近的派出所<b id="pName"></b><small id="pDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
-        <div class="sosin">
-          <p class="note" id="pAddr"></p>
-          <p class="row2"><span class="note">派出所電話</span><a id="pTel" href="#"></a></p>
-          <a class="call110" href="tel:110" data-snd="own">撥打 110 報案</a>
-          <p class="note">遇到危險、被跟蹤或需要協助時撥打。手機上按下才會撥號。</p>
-        </div>
-      </details>
+      <section class="guard" aria-label="沿路的守護">
+        <p class="kicker">沿路的守護</p>
+        <button class="gd" id="gCam" type="button" data-snd="own"><span class="ic cam" aria-hidden="true"></span><span class="gl">監視器<small>路線兩側 25 公尺內</small></span><span class="gn" id="gCamN"></span><span class="gs">點一下在地圖上看</span></button>
+        <div class="gd" id="gHelp"><span class="ic help" aria-hidden="true"></span><span class="gl">可以求助的地方<small>路線兩側 60 公尺內，這個時間開著</small></span><span class="gn" id="gHelpN"></span></div>
+        <ol class="hp" id="hpList"></ol>
+        <details class="sos" id="sos">
+          <summary><span class="b110">110</span><span class="sl">離你最近的派出所<b id="pName"></b><small id="pDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
+          <div class="sosin">
+            <p class="note" id="pAddr"></p>
+            <p class="row2"><span class="note">派出所電話</span><a id="pTel" href="#"></a></p>
+            <a class="call110" href="tel:110" data-snd="own">撥打 110 報案</a>
+            <p class="note">遇到危險、被跟蹤或需要協助時撥打。手機上按下才會撥號。</p>
+          </div>
+        </details>
+      </section>
       <p id="rGuess"></p>
       <p class="note" id="rNote"></p>
       <ol id="rList" aria-label="暗路清單，點一段看位置"></ol>
@@ -355,6 +409,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
         <button class="plate" id="bright" type="button">改走比較亮的路</button>
         <p id="bLine" class="note" style="margin:6px 0 0"></p>
         <button class="plate" id="replay" type="button">再走一次這條路 ▸</button>
+        <button class="plate share" id="share" type="button"><span>傳給家人：我要回家了<small>附上路線和預計到家時間</small></span></button>
         <button class="plate" id="save" type="button">將這條路線記起來</button>
         <button class="plate" id="openSaved" type="button">已存路線</button>
       </div>
@@ -376,10 +431,17 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 </aside>
 
 <div id="key" hidden>
-  <div><i style="background:var(--lamp);box-shadow:0 0 6px var(--sodium)"></i>路燈照亮的街</div>
-  <div><i style="background:var(--fluo);box-shadow:0 0 6px var(--fluo)"></i>開著的店照亮</div>
-  <div><i style="background:#4a4038"></i>沒有光的街</div>
-  <div><i style="background:repeating-linear-gradient(90deg,var(--dark) 0 6px,transparent 6px 10px)"></i>路線上的暗路</div>
+  <button class="kh" id="keyBtn" type="button" aria-expanded="false" data-snd="own"><span>地圖圖層</span><span class="chev" aria-hidden="true">›</span></button>
+  <div class="kb">
+    <div class="lg">
+      <div><i style="background:var(--lamp);box-shadow:0 0 6px var(--sodium)"></i>路燈照亮的街</div>
+      <div><i style="background:var(--fluo);box-shadow:0 0 6px var(--fluo)"></i>開著的店照亮</div>
+      <div><i style="background:#4a4038"></i>沒有光的街</div>
+      <div><i style="background:repeating-linear-gradient(90deg,var(--dark) 0 6px,transparent 6px 10px)"></i>路線上的暗路</div>
+    </div>
+    <button class="lay" id="layHelp" type="button" aria-pressed="true" data-snd="own"><span class="ic help" aria-hidden="true"></span><span class="lt">可以求助的地方<small>24 小時店・派出所</small></span><span class="sw" aria-hidden="true"></span></button>
+    <button class="lay" id="layCam" type="button" aria-pressed="false" data-snd="own"><span class="ic cam" aria-hidden="true"></span><span class="lt">監視器<small>警察局設置的路口監視器</small></span><span class="sw" aria-hidden="true"></span></button>
+  </div>
 </div>
 <div id="beam" hidden></div>
 <div id="pin" hidden aria-hidden="true"><i></i></div>
@@ -394,7 +456,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選走路離你家最近的那個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。「比較亮的路」把每公尺暗路當成多走 4 公尺來找路。</p>
   <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
   <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。每盞燈旁淡淡的光圈，是本工具判斷「有亮」用的 20 公尺範圍。</p>
-  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算</p>
+  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算；監視器為臺北市政府警察局〈<a href="https://data.gov.tw/dataset/130094" target="_blank" rel="noopener">錄影監視系統設置區位</a>〉，原始資料只有地址，用民政局〈<a href="https://data.gov.tw/dataset/155472" target="_blank" rel="noopener">臺北市門牌位置數值資料</a>〉對到門牌或巷口、路口定位，約八成三能定位，其餘未畫出；捷運末班車各站不同，請以臺北捷運官網為準</p>
   <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓、校園與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
 </dialog>
 
@@ -402,6 +464,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 <script src="data/stations.js?v=3"></script>
 <script src="data/lamps.js?v=3"></script>
 <script src="data/police.js?v=1"></script>
+<script src="data/cctv.js?v=1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -622,6 +685,7 @@ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-r
 const pad=()=>narrow()?{top:96,bottom:Math.min(innerHeight*.5,$('panel').offsetHeight)+12,left:16,right:16}:{top:80,bottom:40,left:440,right:40};
 
 const LINE=(id,src,filter,paint,layout={})=>({id,type:'line',source:src,...(filter?{filter}:{}),paint,layout:{'line-cap':'round','line-join':'round',...layout}});
+const camPts=[];for(let i=0;i<CCTV.length;i+=2)camPts.push([(CCTV[i]+2490000)/1e5,(CCTV[i+1]+12140000)/1e5]);
 const Z=(...s)=>['interpolate',['exponential',1.6],['zoom'],...s];
 map.on('load',()=>{
   map.addSource('city',{type:'geojson',data:FC([{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:cityLL}}])});
@@ -638,6 +702,12 @@ map.on('load',()=>{
   map.addLayer(LINE('st-lamp','streets',['==','v',2],{'line-color':'#ffdcaa','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer(LINE('st-shop','streets',['==','v',1],{'line-color':'#d8ffea','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer({id:'shops',type:'circle',source:'shops',paint:{'circle-color':'#c9f7df','circle-radius':Z(13,1.2,17,7),'circle-blur':.9,'circle-opacity':0,'circle-opacity-transition':fade}});
+  map.addSource('cams',{type:'geojson',data:FC(camPts.map(([la,lo])=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[lo,la]}})))});
+  map.addSource('camsOn',{type:'geojson',data:FC([])});
+  map.addSource('pols',{type:'geojson',data:FC(POLICE.map(p=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[p[2],p[1]]}})))});
+  map.addLayer({id:'cams',type:'circle',source:'cams',minzoom:12,layout:{visibility:'none'},paint:{'circle-color':'#bcd8ff','circle-radius':Z(12,1.2,17,3.5),'circle-opacity':.75,'circle-stroke-color':'#05070a','circle-stroke-width':Z(12,0,16,1.5)}});
+  map.addLayer({id:'camsOn',type:'circle',source:'camsOn',layout:{visibility:'none'},paint:{'circle-color':'#e8f2ff','circle-radius':Z(12,2.5,17,6),'circle-stroke-color':'rgba(160,200,255,.55)','circle-stroke-width':Z(12,2,17,5),'circle-blur':.15}});
+  map.addLayer({id:'pols',type:'circle',source:'pols',minzoom:13,paint:{'circle-color':'#dfeeff','circle-radius':Z(11,2.5,17,7),'circle-stroke-color':'rgba(150,190,255,.5)','circle-stroke-width':Z(11,2,17,6)}});
   map.addLayer({id:'cv',type:'circle',source:'shops',filter:['==','cv',1],paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':Z(13,2,17,8),'circle-stroke-color':'#d8ffea','circle-stroke-width':1.2,'circle-stroke-opacity':0,'circle-stroke-opacity-transition':fade}});
   map.addLayer(LINE('preview-under','preview',null,{'line-color':'#000','line-width':Z(13,5,17,11),'line-opacity':.8}));
   map.addLayer(LINE('preview','preview',null,{'line-color':'#fff3da','line-width':Z(13,2,17,4),'line-dasharray':[1.5,1.5]}));
@@ -653,6 +723,12 @@ map.on('load',()=>{
   map.addLayer(LINE('focus','focus',null,{'line-color':'#fff','line-width':Z(13,12,17,26),'line-blur':8,'line-opacity':.35}));
   boot()});
 
+const lay={help:true,cam:false};
+function camHint(){$('gCam').setAttribute('aria-pressed',lay.cam);$('gCam').querySelector('.gs').textContent=lay.cam?'地圖上亮藍色的點是路線旁的監視器・再點一下關掉':'點一下在地圖上看'}
+function setLayer(k,on){lay[k]=on;if(k==='cam')camHint();$(k==='cam'?'layCam':'layHelp').setAttribute('aria-pressed',on);const v=on?'visible':'none';
+  if(map.getLayer('cams'))(k==='cam'?['cams','camsOn']:['cv','pols']).forEach(id=>map.setLayoutProperty(id,'visibility',v))}
+$('layCam').onclick=()=>{SND.pop();setLayer('cam',!lay.cam)};$('layHelp').onclick=()=>{SND.pop();setLayer('help',!lay.help)};
+$('keyBtn').onclick=()=>{const k=$('key'),o=!k.classList.contains('open');k.classList.toggle('open',o);$('keyBtn').setAttribute('aria-expanded',o);SND.tap()};
 function streetsOn(on){
   for(const [id,o] of [['st-dark',.75],['st-nodata',.6],['st-lamp-glow',.3],['st-shop-glow',.38],['st-lamp',.85],['st-shop',.95]])map.setPaintProperty(id,'line-opacity',on?o:0);
   map.setPaintProperty('shops','circle-opacity',on?.85:0);map.setPaintProperty('cv','circle-stroke-opacity',on?.9:0);
@@ -731,7 +807,10 @@ DISTRICTS.map((d,i)=>i).sort((a,b)=>DISTRICTS[b][1]-DISTRICTS[a][1]).forEach(i=>
   const n=STATIONS.filter(s=>s[7]===i).length,b=document.createElement('button');b.type='button';b.innerHTML=`${DISTRICTS[i][0]}<small>${n} 站</small>`;b.onclick=()=>goDistrict(i);$('dGrid').appendChild(b)});
 
 // ================= time
-function setT(t,again){st.T=t;for(const k of ['1','2']){$('t'+k).value=t;$('o'+k).textContent=hhmm(t);$('t'+k).setAttribute('aria-valuetext',hhmm(t))}
+function lastTrain(t){const el=$('lastT'),late=t>=1470,near=t>=1410&&!late;el.classList.toggle('late',late);
+  $('lastX').innerHTML=(late?'這個時間捷運多半已收班，你可能是搭計程車或夜間公車回到這一站。':near?'快到末班車的時間了。臺北捷運末班車大約在午夜前後經過各站，':'臺北捷運末班車大約在午夜前後經過各站，')+
+    (late?'':'各站、各方向時間不同，<a href="https://web.metro.taipei/pages/tw/firstlast" target="_blank" rel="noopener">到臺北捷運官網查這一站</a>。')}
+function setT(t,again){st.T=t;lastTrain(t);for(const k of ['1','2']){$('t'+k).value=t;$('o'+k).textContent=hhmm(t);$('t'+k).setAttribute('aria-valuetext',hhmm(t))}
   if(st.D){setHour(st.D,t);setSrc('streets',streetsFC(st.D));setSrc('shops',shopsFC(st.D));if(again&&st.home)plan(true)}crumbs()}
 $('t1').oninput=e=>{SND.tick();setT(+e.target.value,false)};
 $('t2').oninput=e=>{SND.tick();setT(+e.target.value,true)};
@@ -796,6 +875,12 @@ function stopWalk(){if(!st.walking)return;st.walking=false;cancelAnimationFrame(
 function finishWalk(){if(!st.walking)return;stopWalk();SND.chime();
   const R=cur();setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),pitch:48,bearing:-20,maxZoom:17,duration:2200});
   $('panel').scrollTop=0;say($('rLine').textContent)}
+$('share').onclick=async()=>{saveHash();const R=cur(),eta=hhmm(st.T+mins(R));
+  const text=`我要回家了。${$('rLine').textContent.split('。')[0]}，預計 ${eta} 到家。這是我走的路：`;
+  try{if(navigator.share){await navigator.share({title:'我要回家了',text,url:location.href});return}
+    const all=text+'\n'+location.href;
+    try{await navigator.clipboard.writeText(all)}catch(_){const ta=Object.assign(document.createElement('textarea'),{value:all});ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();if(!ok)throw _}SND.save();toast('已複製，貼到 LINE 或訊息傳給家人。連結裡有你家的位置，只傳給信任的人。',true)}
+  catch(e){if(e.name!=='AbortError')toast('這個瀏覽器不能分享，請改用截圖傳給家人。')}};
 $('relo').onclick=()=>step('home');$('skip').onclick=finishWalk;$('replay').onclick=()=>walk();
 
 // ================= result
@@ -812,7 +897,7 @@ function fill(){
   $('rGuess').textContent=(g===null||g<0||st.useAlt)?'':(()=>{const ng=Math.min(n,3),gs=g===3?'3 段以上':g+' 段';return g===ng?`你猜 ${gs}，猜對了。`:`你猜 ${gs}，實際是 ${n} 段：${ng>g?'比你想的暗。':'比你想的亮一點。'}`})();
   const k=R.used.filter(D.shKnown).length;
   $('rNote').textContent=[R.used.length?`有 ${R.used.length} 家還開著的店照亮了路段（${k} 家有標營業時間，其餘依類型推估）。`:'',
-    R.cv.length?`沿路 50 公尺內有 ${R.cv.length} 家 24 小時便利商店（地圖上綠色圓圈），需要時可以進去。`:'沿路 50 公尺內沒有 24 小時便利商店。',
+
     x?`有 ${m(R.nodata)} 公尺在臺北市外，沒有路燈資料。`:'','出口自動選離你家最近的，點地圖上別的出口可以換。'].filter(Boolean).join('');
   const ol=$('rList');ol.innerHTML='';
   R.dark.forEach((d,i)=>{const li=document.createElement('li'),bt=document.createElement('button');bt.type='button';
@@ -825,9 +910,20 @@ function fill(){
   $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路 ▸':'改走比較亮的路，走一遍 ▸';
   const diff=`多走 ${m(A.total-st.route.total)} 公尺（約 ${mins(A)} 分鐘，最短的路約 ${mins(st.route)} 分鐘），暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。`;
   $('bLine').textContent=same?'這個時間找不到更亮的走法，這條已經是最亮的路。':st.useAlt?diff+'灰色虛線是原本最短的路。':'比較亮的走法：'+diff;
-  showPolice();
+  showPolice();guards(R);
   crumbs()}
 // nearest police station to home, straight-line (NPA station list)
+// guardians along the route: police cameras within 25 m, 24-hour shops and police stations within 60 m
+function guards(R){const D=st.D,kx=101000,ky=111000,near=(la,lo,r)=>{let best=null;for(const s of R.S){const d=((lo-s.lon)*kx)**2+((la-s.lat)*ky)**2;if(d<r*r&&(!best||d<best.d))best={d,at:s.at}}return best};
+  const c=[D.cla,D.clo],R2=(META.radius+300)**2,inArea=([la,lo])=>((lo-c[1])*kx)**2+((la-c[0])*ky)**2<R2;
+  const on=camPts.filter(p=>inArea(p)&&near(p[0],p[1],25));
+  setSrc('camsOn',FC(on.map(([la,lo])=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[lo,la]}}))));
+  $('gCamN').innerHTML=`${on.length}<small>支</small>`;camHint();
+  const hp=[];R.cv.forEach(i=>{const [lo,la]=D.ll(D.SH.x[i],D.SH.y[i]),n=near(la,lo,60);n&&hp.push({at:n.at,t:'24 小時便利商店',k:''})});
+  POLICE.forEach(p=>{if(!inArea([p[1],p[2]]))return;const n=near(p[1],p[2],60);n&&hp.push({at:n.at,t:p[0],k:'po'})});
+  hp.sort((a,b)=>a.at-b.at);$('gHelpN').innerHTML=`${hp.length}<small>處</small>`;
+  $('hpList').innerHTML=hp.length?hp.slice(0,5).map(h=>`<li class="${h.k}"><b>${h.at<15?'一出站':'出站後 '+m(h.at)+' 公尺'}</b>${esc(h.t)}</li>`).join('')+(hp.length>5?`<li>…還有 ${hp.length-5} 處</li>`:''):'<li>沿路沒有開著的 24 小時店或派出所，記住下面最近的派出所。</li>'}
+$('gCam').onclick=()=>{SND.pop();setLayer('cam',!lay.cam);if(lay.cam)map.fitBounds(bounds(cur()),{padding:padRoute(),pitch:40,maxZoom:17.5,duration:reduced?0:1400})};
 function nearestPolice(ll){let best=null,bd=Infinity;for(const p of POLICE){const d=ll.distanceTo(new maplibregl.LngLat(p[2],p[1]));if(d<bd){bd=d;best=p}}return best&&{p:best,d:bd}}
 function showPolice(){const n=nearestPolice(st.home);if(!n)return;const [name,la,lo,tel,addr]=n.p;
   $('pName').textContent=name;$('pDist').textContent=`從你家直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}`;$('pAddr').textContent=addr;
@@ -869,7 +965,7 @@ function restore(h){if(h.t)setT(h.t,false);
     if(h.e!==null){st.exit=h.e;st.exitFixed=true}st.guess=-1;setHome(h.home);if(h.b&&!$('bright').disabled)$('bright').click()}}})}
 $('home-btn').onclick=()=>goCover();
 $('about-btn').onclick=()=>$('about').showModal();
-$('dDate').textContent=META.date;$('tCount').textContent=$('tCountEn').textContent=LAMPS.n.toLocaleString('en-US');savedCount();
+$('dDate').textContent=META.date;$('tCount').textContent=$('tCountEn').textContent=LAMPS.n.toLocaleString('en-US');savedCount();lastTrain(1380);
 {const b=$('snd'),sync=()=>{b.setAttribute('aria-pressed',SND.on);b.title=SND.on?'音效：開（按一下關掉）':'音效：關（按一下打開）'};sync();b.onclick=()=>{SND.set(!SND.on);sync();window.syncAll&&syncAll()}}
 
 // ================= opening: the city's lamps come on, district by district

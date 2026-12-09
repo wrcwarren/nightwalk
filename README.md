@@ -26,6 +26,12 @@ The page opens on a cover that loops until you press the lit 「進入 ENTER」 
 
 Below the light mix: one line naming the police station nearest your home (straight-line). Open it for the address, the station's phone number and a button that calls 110.
 
+Under 「沿路的守護」 ("guardians along the way"): police cameras within 25 m of the route, 24-hour shops and police stations within 60 m (listed by how far along the route they are), and the nearest police station with a 110 call inside. 「地圖圖層」 ("map layers") at the bottom right turns cameras and help points on and off; on a phone it folds into one button.
+
+「傳給家人：我要回家了」 shares a message with the route link and your expected arrival time (the phone's share sheet, or copied to the clipboard). The link contains your home position.
+
+The time step notes that last trains pass each station around midnight and links to Taipei Metro for the exact time; per-station last-train data is only published as PDFs or behind an API key.
+
 To set your home, drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
 
 Sound: soft night music generated in the browser (open chords, a few music-box notes, a distant city hum), loud on the cover and a quiet bed inside, plus small cues for clicks, camera moves and the result. Browsers only allow sound after a first click; 「打開夜晚的聲音」 on the cover starts it. The speaker button at the top right turns all sound off.
@@ -53,6 +59,7 @@ Sound: soft night music generated in the browser (open chords, a few music-box n
 | MRT exits | [臺北捷運車站出入口座標](https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b) (Taipei MRT station exit coordinates) | Open Government Data License v1 |
 | Walkable roads, shops, opening hours | © OpenStreetMap contributors (Overpass API) | ODbL |
 | Police stations, converted from TWD97 to WGS84 | [各縣(市)警察(分)局暨所屬分駐(派出)所地址資料](https://data.gov.tw/dataset/5958) (National Police Agency), downloaded 2026-12-09; built with `python3 -I tools/police.py PoliceAddress1_XXXXXXX.csv 2026-12-09` into `data/police.js` | Open Government Data License v1 |
+| Police CCTV (12,802 of 15,416 placed) | [臺北市政府警察局錄影監視系統設置區位](https://data.gov.tw/dataset/130094), addresses only; placed by house number, lane mouth or road crossing against [臺北市門牌位置數值資料](https://data.gov.tw/dataset/155472) with `python3 -I tools/cctv.py cctv.csv addr.csv 2026-12-09` into `data/cctv.js` | Open Government Data License v1 |
 | Taipei City boundary | © OpenStreetMap contributors (Nominatim) | ODbL |
 
 All data was downloaded on 2026-12-08.
