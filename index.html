@@ -34,25 +34,27 @@ body.cine:not(.intro) #top{z-index:45} /* the breadcrumb stays usable on the let
 /* cover: lines in the dark, the city switching on, then a poster that holds until the reader enters */
 #cover{position:fixed;inset:0;z-index:50;display:none;cursor:default}
 body.intro #cover{display:block}
-#cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,#000 0,rgba(0,0,0,.9) 30%,rgba(0,0,0,.55) 60%,transparent);pointer-events:none;opacity:0;transition:opacity 2.4s}
-#cover.poster::after{opacity:1}
-#lines{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;font:400 clamp(17px,2vw,24px)/2.1 var(--serif);letter-spacing:.24em;color:var(--ink);text-shadow:0 0 3px #000,0 0 14px #000,0 0 30px #000,0 0 30px #000;transition:opacity 1.2s}
-#lines p{margin:0;opacity:0;transition:opacity 1.4s}
-#lines p.on{opacity:1}
-#lines .count{color:var(--lamp);font-variant-numeric:tabular-nums}
-#cover.poster #lines{opacity:0}
-#post{position:absolute;z-index:1;left:0;right:0;bottom:calc(11vh + 4vh);text-align:center;padding:0 20px;opacity:0;transition:opacity 1.6s;pointer-events:none}
-#cover.poster #post{opacity:1;pointer-events:auto}
-#post .kick{font:12px var(--sans);letter-spacing:.6em;color:var(--ink);opacity:.75;margin:0 0 20px;text-shadow:0 0 3px #000,0 0 14px #000,0 0 14px #000}
-#post h1{font:900 clamp(40px,7.2vw,104px)/1.05 var(--serif);letter-spacing:.16em;margin:0 0 0 .16em;white-space:nowrap;color:var(--beam);text-shadow:0 0 2px rgba(255,240,215,.9),0 0 28px rgba(255,170,80,.55),0 0 90px rgba(255,140,50,.3)}
-#cover.poster #post h1{animation:flick 1.8s steps(1) both}
-#post .tag{margin:20px 0 0;font-size:clamp(15px,1.5vw,19px);letter-spacing:.24em;color:var(--ink)}
-#enter{margin-top:34px;padding:14px 30px 14px 38px;border:1px solid var(--lamp);color:var(--beam);font:600 17px var(--serif);letter-spacing:.3em;background:rgba(255,207,138,.06);box-shadow:0 0 26px rgba(255,170,80,.22);opacity:0;transition:opacity 1s 1.8s,background .3s,color .3s}
-#cover.poster #enter{opacity:1}
-#enter:hover,#enter:focus-visible{background:var(--lamp);color:#160f05}
-#post .credit{margin:24px 0 0;font:11px var(--sans);letter-spacing:.24em;color:var(--faint)}
-@keyframes flick{0%{opacity:0}14%{opacity:1}20%{opacity:.1}27%{opacity:1}46%{opacity:.3}52%,100%{opacity:1}}
-#top{position:fixed;z-index:30;left:24px;top:20px;right:24px;display:flex;align-items:flex-start;gap:18px;pointer-events:none;transition:opacity .8s}
+#cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,#000 0,rgba(0,0,0,.92) 34%,rgba(0,0,0,.55) 64%,transparent);pointer-events:none}
+#post{position:absolute;z-index:1;left:0;right:0;bottom:calc(11vh + 4vh);text-align:center;padding:0 20px}
+#post .tag{margin:0;font:400 clamp(15px,1.6vw,20px)/1.8 var(--serif);letter-spacing:.2em;color:var(--ink);text-shadow:0 0 3px #000,0 0 16px #000;opacity:0;transition:opacity 1.6s}
+#post .tag.en{margin-top:6px;font:400 clamp(11px,1vw,13px)/1.7 var(--sans);letter-spacing:.24em;color:var(--dim)}
+#post .count{color:var(--lamp);font-variant-numeric:tabular-nums}
+#post h1{font:900 clamp(40px,7.2vw,104px)/1.05 var(--serif);letter-spacing:.16em;margin:0 0 22px .16em;white-space:nowrap;opacity:0;color:var(--beam);text-shadow:0 0 2px rgba(255,240,215,.9),0 0 28px rgba(255,170,80,.55),0 0 90px rgba(255,140,50,.3)}
+#cover.s1 .tag{opacity:1}
+#cover.s2 #post h1{animation:flick 3.6s steps(1) both}
+/* the way in: a backlit sign, like a stairwell lightbox at night */
+#enter{visibility:hidden;margin-top:32px;position:relative;display:inline-flex;align-items:center;gap:16px;padding:12px 30px 12px 12px;color:#1b1206;
+  background:radial-gradient(ellipse 80% 95% at 50% 42%,#fffaf0 0%,#ffe6b4 55%,#efb55a 100%);border:5px solid #15120d;outline:1px solid #4a3f2c;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -10px 22px rgba(170,100,25,.35),0 0 26px 3px rgba(255,190,110,.5),0 0 110px 28px rgba(255,160,70,.2);transition:filter .25s}
+#enter::after{content:"";position:absolute;left:-40%;right:-40%;top:calc(100% + 5px);height:70px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,200,130,.3),transparent 70%);pointer-events:none}
+#enter .pict{width:44px;height:44px;display:grid;place-items:center;background:#1b1206;color:#ffeac4;font:700 26px/1 var(--sans)}
+#enter b{display:block;font:900 26px/1.1 var(--serif);letter-spacing:.35em;text-align:left}
+#enter small{display:block;font:700 11px/1 var(--sans);letter-spacing:.55em;margin-top:7px;text-align:left}
+#enter:hover,#enter:focus-visible{filter:brightness(1.12) saturate(1.1)}
+#cover.s3 #enter{visibility:visible;animation:tube 1.3s steps(1) both}
+@keyframes tube{0%{opacity:0}9%{opacity:.75}13%{opacity:0}27%{opacity:1}31%{opacity:.25}40%,100%{opacity:1}}
+@keyframes flick{0%{opacity:0}4%{opacity:.9}7%{opacity:0}10%{opacity:1}13%{opacity:.1}19%{opacity:1}22%{opacity:.15}25%{opacity:.85}31%{opacity:0}36%{opacity:1}48%{opacity:.35}51%{opacity:1}64%{opacity:.1}67%{opacity:1}80%{opacity:.5}82%,100%{opacity:1}}
+#top{position:fixed;z-index:30;left:0;top:0;right:0;padding:12px 24px 11px;display:flex;align-items:center;gap:18px;background:linear-gradient(rgba(6,6,5,.97),rgba(6,6,5,.92));border-bottom:1px solid var(--rule);box-shadow:0 6px 22px rgba(0,0,0,.6);transition:opacity .8s}
 .intro .maplibregl-marker{visibility:hidden}
 .intro #top,.intro #panel,.intro .maplibregl-ctrl{opacity:0;pointer-events:none!important}
 #top>*{pointer-events:auto}
@@ -65,10 +67,9 @@ body.intro #cover{display:block}
 #crumbs button:hover{color:var(--ink);border-bottom-color:var(--lamp)}
 #crumbs button[aria-current]{color:var(--ink)}
 #crumbs .sep{color:var(--faint)}
-#about-btn{margin-left:auto;color:var(--dim);font-size:14px;padding:3px 8px;border:1px solid var(--rule);background:rgba(0,0,0,.5)}
-#about-btn:hover{color:var(--ink);border-color:var(--lamp)}
+#saved-btn{margin-left:auto}
 /* the panel: one step at a time */
-#panel{position:fixed;z-index:20;left:24px;top:84px;width:384px;max-height:calc(100% - 108px);overflow-y:auto;background:var(--panel);border:1px solid var(--rule);padding:22px 24px 24px;transition:opacity .6s,transform .6s}
+#panel{position:fixed;z-index:20;left:24px;top:76px;width:384px;max-height:calc(100% - 96px);overflow-y:auto;background:var(--panel);border:1px solid var(--rule);padding:22px 24px 24px;transition:opacity .6s,transform .6s}
 body.cine #panel{opacity:0;transform:translateX(-24px);pointer-events:none}
 #panel h2{font:600 25px/1.4 var(--serif);margin:0 0 14px;letter-spacing:.04em}
 #panel p{margin:0 0 10px}
@@ -77,12 +78,21 @@ body.cine #panel{opacity:0;transform:translateX(-24px);pointer-events:none}
 input[type=search]{width:100%;padding:10px 2px;border-bottom:1px solid var(--ink);font-size:19px}
 input[type=search]::placeholder{color:var(--faint)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
-.grid button,.hits button{border:1px solid var(--rule);padding:11px 12px;text-align:left;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:rgba(255,255,255,.015)}
-.grid button:hover,.hits button:hover,.grid button:focus-visible{border-color:var(--lamp);background:rgba(255,207,138,.06)}
+.grid button,.hits button{padding:11px 12px 11px 17px;text-align:left;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%}
+/* signage: every control is a sign plate with a lit edge; it lights up fully when you reach for it */
+.grid button,.hits button,.opts button,.plate,#saved-btn{position:relative;background:linear-gradient(#17150f,#0c0b09);border:1px solid #3d3428;box-shadow:inset 0 1px 0 rgba(255,236,200,.09),0 2px 6px rgba(0,0,0,.6);color:var(--ink);transition:background .25s,color .25s,box-shadow .25s}
+.grid button::before,.hits button::before,.plate::before,#saved-btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--lamp);box-shadow:0 0 8px 1px rgba(255,190,110,.8)}
+.grid button:hover,.hits button:hover,.opts button:hover,.plate:hover,#saved-btn:hover,.grid button:focus-visible,.hits button:focus-visible,.opts button:focus-visible,.plate:focus-visible,#saved-btn:focus-visible{background:linear-gradient(#fff1d4,#f2c57a);color:#1b1206;box-shadow:0 0 22px 2px rgba(255,190,110,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+.grid button:hover small,.hits button:hover small,.plate:hover small,.plate:focus-visible small{color:#5a4220}
+.plate{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px 12px 18px;text-align:left;margin-top:8px;font-size:16px}
+.plate::after{content:"›";font:400 22px/1 var(--sans);opacity:.7}
+.plate:disabled{opacity:.4;cursor:default}
+.plate:disabled:hover{background:linear-gradient(#17150f,#0c0b09);color:var(--ink);box-shadow:none}
+#saved-btn{font-size:14px;padding:6px 14px 6px 16px;white-space:nowrap}
 .grid small{color:var(--faint);font:12px var(--sans)}
 .hits{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
-.back{color:var(--dim);font-size:14px;padding:2px 0;margin-bottom:12px;border-bottom:1px solid transparent}
-.back:hover{color:var(--ink);border-bottom-color:var(--lamp)}
+.back{color:var(--dim);font-size:14px;padding:6px 14px 6px 10px;margin-bottom:14px;border:1px solid #3d3428;background:#0e0d0b}
+.back:hover,.back:focus-visible{color:#1b1206;background:linear-gradient(#fff1d4,#f2c57a);box-shadow:0 0 16px rgba(255,190,110,.4)}
 .shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .shead h2{margin:0!important}
 .tabs{list-style:none;display:flex;margin:0 0 18px;padding:0;border-bottom:1px solid var(--rule)}
@@ -98,22 +108,37 @@ input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-12px;background:var(--lamp);box-shadow:0 0 16px rgba(255,170,80,.8)}
 input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radius:0;background:var(--lamp)}
 .ticks{display:flex;justify-content:space-between;color:var(--faint);font:11px var(--sans)}
-.go{margin-top:18px;width:100%;padding:13px 14px;font-size:17px;text-align:left;background:var(--lamp);color:#160f05;font-weight:600}
-.go:hover{background:var(--beam)}
-.ghost{padding:9px 0;border-bottom:1px solid var(--rule);text-align:left;width:100%}
-.ghost:hover{border-bottom-color:var(--ink)}
+.go{margin-top:20px;width:100%;display:flex;align-items:center;gap:14px;padding:9px 16px 9px 9px;text-align:left;font:700 17px var(--serif);color:#1b1206;background:radial-gradient(ellipse 90% 130% at 50% 40%,#fff8ea,#ffe0a6 60%,#eeb65c);border:4px solid #15120d;outline:1px solid #4a3f2c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 0 18px 2px rgba(255,190,110,.4),0 0 60px 10px rgba(255,160,70,.12)}
+.go::before{content:"→";display:grid;place-items:center;flex:none;width:34px;height:34px;background:#1b1206;color:#ffeac4;font:700 20px var(--sans)}
+.go:hover{filter:brightness(1.1)}
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 12px}
-.opts button{border:1px solid var(--rule);padding:14px 0;font-size:18px}
-.opts button:hover{border-color:var(--lamp);background:rgba(255,207,138,.06)}
+.opts button{padding:14px 0;font:700 20px var(--serif)}
 .quiet{color:var(--dim);text-decoration:underline;text-underline-offset:4px;padding:4px 0}
 .verdict{display:flex;align-items:baseline;gap:10px}
 .verdict .n{font:900 96px/.9 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(255,170,80,.35)}
 .verdict .n.d{color:var(--dark);text-shadow:0 0 26px rgba(255,90,60,.4)}
 .verdict .u{font:600 24px var(--serif)}
-.bar{display:flex;height:6px;margin:16px 0 8px;background:#1b1a17}
-.bar i{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:12px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
-.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--c);box-shadow:0 0 6px var(--c)}
+.mix{display:grid;gap:12px;margin:20px 0 8px;padding:14px 14px 12px;border:1px solid #2d2820;background:#0b0a08}
+.mx{display:grid;grid-template-columns:76px 1fr 74px;align-items:center;gap:12px}
+.mx .l{font:600 15px/1.3 var(--serif)}
+.mx .l small{display:block;font:11px var(--sans);color:var(--faint);margin-top:2px;font-variant-numeric:tabular-nums}
+.mx .t{height:10px;background:#16140f;border:1px solid #2a2620;position:relative}
+.mx .t i{position:absolute;left:0;top:0;bottom:0;background:var(--c);box-shadow:0 0 12px 1px var(--c)}
+.mx .n{font:900 30px/1 var(--serif);color:var(--c);text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 0 14px var(--c)}
+.mx .n small{font-size:14px;margin-left:2px;text-shadow:none}
+.mx.zero{opacity:.4}
+.mx.zero .n{text-shadow:none}
+#svList{list-style:none;margin:8px 0 0;padding:0}
+#svList li{display:flex;align-items:stretch;gap:6px}
+#svList .plate b{display:block;font:600 17px var(--serif)}
+#svList .plate small{display:block;font:12px var(--sans);color:var(--dim);margin-top:2px}
+#svList .del{margin-top:8px;padding:0 12px;white-space:nowrap;flex:none;font:12px var(--sans);color:var(--faint);border:1px solid #2d2820}
+#svList .del:hover{color:var(--dark);border-color:var(--dark)}
+.pfoot{margin-top:26px;padding-top:12px;border-top:1px solid var(--rule);font:12px/1.8 var(--sans);color:var(--faint)}
+.pfoot p{margin:2px 0 0}
+.pfoot a{color:var(--dim)}
+#about-btn{color:var(--dim);font-size:13px;padding:2px 0;text-decoration:underline;text-underline-offset:4px}
+#about-btn:hover{color:var(--ink)}
 #rGuess{margin-top:12px}
 #rList{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}
 #rList button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);text-align:left}
@@ -169,11 +194,10 @@ dialog a{color:var(--lamp)}
 dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--dim)}
 .sr{position:absolute;left:-9999px}
 @media (max-width:760px){
-  #top{left:14px;right:14px;top:12px;flex-wrap:wrap;gap:4px 10px}
+  #top{padding:9px 14px 8px;flex-wrap:wrap;gap:4px 10px}
   .mast b{font-size:17px}
   #post{bottom:calc(11vh + 2vh)}
-  #post .kick{letter-spacing:.3em}
-  #enter{padding:13px 20px 13px 26px;letter-spacing:.2em}
+  #post .tag{letter-spacing:.08em}
   #crumbs{width:100%;order:3;font-size:14px}
   #crumbs button{padding:2px 4px}
   #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-left:0;border-right:0;border-bottom:0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
@@ -181,14 +205,13 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   #panel h2{font-size:21px}
   .hour{font-size:44px}
   .verdict .n{font-size:72px}
-  #key{right:10px;top:84px;bottom:auto;padding:6px 10px;font-size:11px}
+  #key{right:10px;top:128px;bottom:auto;padding:6px 10px;font-size:11px}
   .maplibregl-ctrl-bottom-right{display:none}
   .dst{font-size:15px;letter-spacing:.2em}
   #beam{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  #cover.poster #post h1{animation:none}
-  #lines{display:none}
+  #cover #post h1,#cover #enter{animation:none!important;opacity:1}
   .lb,#panel,#post,#enter,#top{transition:none}
 }
 </style>
@@ -198,23 +221,21 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 <div id="vig"></div>
 <div class="lb t"></div><div class="lb b"></div>
 
-<section id="cover" aria-label="封面">
-  <div id="lines" aria-hidden="true"><p>晚上十一點，捷運到站。</p><p>從出口走到家門，還有一段路。</p><p>這座城市有 <span class="count" id="tCount">145,919</span> 盞路燈。</p></div>
+<section id="cover" aria-label="Home">
   <div id="post">
-    <p class="kick">臺北　74 個捷運站　夜</p>
     <h1>夜歸路線亮不亮</h1>
-    <p class="tag">照得到你回家的路嗎？</p>
-    <button id="enter" type="button">進入　找你回家的路</button>
-    <p class="credit">路燈　臺北市政府 data.taipei　／　街道與店家　OpenStreetMap</p>
+    <p class="tag">這座城市有 <span class="count" id="tCount">145,919</span> 盞路燈，<br>照得到你回家的路嗎？</p>
+    <p class="tag en">This city has <span class="count" id="tCountEn">145,919</span> street lamps. Will they light your way home?</p>
+    <button id="enter" type="button"><span class="pict" aria-hidden="true">→</span><span><b>進入</b><small>ENTER</small></span></button>
   </div>
 </section>
 
 <header id="top">
   <div>
-    <button class="mast" id="home-btn" type="button" title="回到封面"><i aria-hidden="true"></i><b>夜歸路線亮不亮</b></button>
+    <button class="mast" id="home-btn" type="button" title="回到 Home"><i aria-hidden="true"></i><b>夜歸路線亮不亮</b></button>
   </div>
   <nav id="crumbs" aria-label="目前位置"></nav>
-  <button id="about-btn" type="button">怎麼算的</button>
+  <button id="saved-btn" type="button">已存路線</button>
 </header>
 
 <aside id="panel" aria-live="polite">
@@ -248,12 +269,12 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <input id="t1" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
       <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
       <p class="note" style="margin-top:10px">拖拖看：越晚，關門的店越多，地圖上靠招牌照亮的綠色街道就一條條暗掉。暖黃色的路燈整晚都亮。</p>
-      <button class="go" id="g2" type="button">就這個時間，下一步找你家 →</button>
+      <button class="go" id="g2" type="button">就這個時間，下一步找你家</button>
     </div>
     <div id="sHome" hidden>
       <h2>在地圖上點一下你家</h2>
       <p class="note">範圍是車站周圍 1.2 公里（亮起來的圓圈內）。可以拖曳、縮放地圖找到你家。</p>
-      <button class="ghost" id="center" type="button">用地圖正中央當作我家</button>
+      <button class="plate" id="center" type="button">用地圖正中央當作我家</button>
     </div>
     <div id="sGuess" hidden>
       <h2>先猜猜看</h2>
@@ -267,8 +288,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
     <div id="sResult" hidden>
       <div class="verdict"><span class="n" id="rNum">0</span><span class="u">段暗路</span></div>
       <p id="rLine" style="margin-top:12px"></p>
-      <div class="bar" aria-hidden="true"><i id="bL" style="background:var(--lamp)"></i><i id="bS" style="background:var(--fluo)"></i><i id="bD" style="background:var(--dark)"></i><i id="bX" style="background:var(--faint)"></i></div>
-      <div class="legend"><span id="lL" style="--c:var(--lamp)"></span><span id="lS" style="--c:var(--fluo)"></span><span id="lD" style="--c:var(--dark)"></span><span id="lX" style="--c:var(--faint)"></span></div>
+      <div class="mix" id="mix"></div>
       <p id="rGuess"></p>
       <p class="note" id="rNote"></p>
       <ol id="rList" aria-label="暗路清單，點一段看位置"></ol>
@@ -278,15 +298,27 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
         <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
       </div>
       <div class="acts">
-        <button class="ghost" id="bright" type="button">改走比較亮的路</button>
+        <button class="plate" id="bright" type="button">改走比較亮的路</button>
         <p id="bLine" class="note" style="margin:6px 0 0"></p>
-        <button class="ghost" id="replay" type="button">再走一次這條路 ▸</button>
-        <button class="ghost" id="copy" type="button">複製這條路的連結</button>
-        <button class="ghost" id="csv" type="button">下載暗路清單 CSV</button>
+        <button class="plate" id="replay" type="button">再走一次這條路 ▸</button>
+        <button class="plate" id="save" type="button">將這條路線記起來</button>
+        <button class="plate" id="openSaved" type="button">已存路線</button>
       </div>
       <p class="note" style="margin-top:12px">想換一個家？直接在地圖上點新的位置。</p>
     </div>
   </section>
+  <!-- saved routes -->
+  <section id="pSaved" hidden>
+    <button class="back" type="button" id="svBack">← 返回</button>
+    <p class="kicker">已存路線</p>
+    <h2>記起來的路</h2>
+    <p class="note" id="svEmpty">還沒有記起來的路線。走完一條路之後，按「將這條路線記起來」。</p>
+    <ol id="svList"></ol>
+  </section>
+  <footer class="pfoot">
+    <button id="about-btn" type="button">怎麼算的・資料來源</button>
+    <p>製作　wrcwarren　｜　<a href="https://github.com/wrcwarren/nightwalk" target="_blank" rel="noopener">GitHub 原始碼</a></p>
+  </footer>
 </aside>
 
 <div id="key" hidden>
@@ -306,7 +338,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <h2>怎麼算的、資料從哪來</h2>
   <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選走路離你家最近的那個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。「比較亮的路」把每公尺暗路當成多走 4 公尺來找路。</p>
   <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
-  <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。</p>
+  <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。每盞燈旁淡淡的光圈，是本工具判斷「有亮」用的 20 公尺範圍。</p>
   <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。</p>
   <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓、校園與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
 </dialog>
@@ -528,15 +560,15 @@ let homeM=null,walkerM=null;
 // ================= state and navigation
 const st={scene:'city',di:-1,sid:-1,D:null,step:'time',T:1380,home:null,exit:-1,exitFixed:false,route:null,alt:null,useAlt:false,guess:null,walking:false,focus:null};
 const scene=s=>{st.scene=s;document.body.classList.remove('sc-city','sc-district','sc-station');document.body.classList.add('sc-'+s)};
-function panel(id){for(const p of ['pCity','pDist','pStation'])$(p).hidden=p!==id;$('panel').scrollTop=0}
-function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['封面',()=>goCover()],['臺北市',()=>goCity()]];
+function panel(id){for(const p of ['pCity','pDist','pStation','pSaved'])$(p).hidden=p!==id;$('panel').scrollTop=0}
+function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['Home',()=>goCover()],['臺北市',()=>goCity()]];
   if(st.di>=0&&st.scene!=='city')items.push([DISTRICTS[st.di][0],()=>goDistrict(st.di)]);
   if(st.scene==='station'){items.push([sName(st.sid),()=>step('time')],[hhmm(st.T)+' 出站',()=>step('time')]);if(st.home)items.push(['家',()=>step('home')])}
   items.forEach(([t,f],i)=>{if(i){const s=document.createElement('span');s.className='sep';s.textContent='›';c.appendChild(s)}
     const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(i===items.length-1)b.setAttribute('aria-current','location');c.appendChild(b)})}
 const fly=o=>reduced?map.jumpTo(o):map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
 
-function clearStation(){stopWalk();st.D=null;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
+function clearStation(){stopWalk();st.D=null;st.exit=-1;st.exitFixed=false;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
   for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
   markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 
@@ -658,9 +690,9 @@ function fill(){
   const where=d=>d.from<10?'一出站就是':`出站後 ${m(d.from)} 公尺`;
   $('rLine').textContent=`${hhmm(st.T)} 從${D.name}出口${ref?` ${ref} `:''}出站，${st.useAlt?'走比較亮的路，':''}走 ${m(R.total)} 公尺、約 ${mins(R)} 分鐘到家。`+
     (n?`最長一段暗路 ${m(lng.len)} 公尺，${where(lng)}。`:'沿路沒有連續 30 公尺以上的暗路。');
-  const a=pct(R.lamp,R.total),b=pct(R.shop,R.total),x=pct(R.nodata,R.total),c=Math.max(0,100-a-b-x);
-  $('bL').style.width=a+'%';$('bS').style.width=b+'%';$('bD').style.width=c+'%';$('bX').style.width=x+'%';
-  $('lL').textContent=`路燈 ${a}%`;$('lS').textContent=`店家 ${b}%`;$('lD').textContent=`暗 ${c}%`;$('lX').textContent=`無資料 ${x}%`;$('lX').hidden=!x;
+  const a=pct(R.lamp,R.total),b=pct(R.shop,R.total),x=pct(R.nodata,R.total),c=Math.max(0,100-a-b-x),dm=Math.max(0,R.total-R.lamp-R.shop-R.nodata);
+  $('mix').innerHTML=[['路燈照亮',a,R.lamp,'var(--lamp)'],['店家照亮',b,R.shop,'var(--fluo)'],['暗',c,dm,'var(--dark)'],...(x?[['無資料',x,R.nodata,'var(--faint)']]:[])]
+    .map(([l,p,mm,col])=>`<div class="mx${p?'':' zero'}" style="--c:${col}"><span class="l">${l}<small>${m(mm)} 公尺</small></span><span class="t"><i style="width:${p}%"></i></span><span class="n">${p}<small>%</small></span></div>`).join('');
   const g=st.guess;
   $('rGuess').textContent=(g===null||g<0||st.useAlt)?'':(()=>{const ng=Math.min(n,3),gs=g===3?'3 段以上':g+' 段';return g===ng?`你猜 ${gs}，猜對了。`:`你猜 ${gs}，實際是 ${n} 段：${ng>g?'比你想的暗。':'比你想的亮一點。'}`})();
   const k=R.used.filter(D.shKnown).length;
@@ -688,46 +720,63 @@ function readHash(){const h=new URLSearchParams(location.hash.slice(1));if(!h.ha
   const t=+h.get('t'),hh=(h.get('h')||'').split(',').map(Number),e=+h.get('e');
   return{sid,t:Number.isInteger(t)&&t>=1260&&t<=1620&&t%30===0?t:null,home:hh.length===2&&hh.every(isFinite)?new maplibregl.LngLat(hh[1],hh[0]):null,
     e:h.has('e')&&Number.isInteger(e)&&e>=0&&e<STATIONS[sid][3].length?e:null,b:h.get('b')==='1'}}
-$('copy').onclick=async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);toast('已複製連結：同一站、同一個時間、同一個家。')}catch{prompt('複製這個連結：',location.href)}};
-$('csv').onclick=()=>{const R=cur();if(!R)return;const D=st.D,ref=STATIONS[D.sid][3][st.exit][2];
-  const rows=[['段次','暗的長度(公尺)','出站後距離(公尺)','起點緯度','起點經度','終點緯度','終點經度','時間','路線','車站','出口','資料日期']];
-  R.dark.forEach((d,i)=>{const a=d.pts[0],b=d.pts[d.pts.length-1];rows.push([i+1,m(d.len),m(d.from),a.lat.toFixed(6),a.lon.toFixed(6),b.lat.toFixed(6),b.lon.toFixed(6),hhmm(st.T),st.useAlt?'比較亮的路':'最短的路',D.name,ref,META.date])});
-  const csv='﻿'+rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`夜歸暗路_${D.name}_${hhmm(st.T).replace(':','')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+// saved routes live in this browser only (localStorage)
+const SKEY='nightwalk.saved';
+const loadSaved=()=>{try{const a=JSON.parse(localStorage.getItem(SKEY));return Array.isArray(a)?a:[]}catch{return[]}};
+const storeSaved=a=>{try{localStorage.setItem(SKEY,JSON.stringify(a));return true}catch{return false}};
+const esc=v=>String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const savedCount=()=>{const n=loadSaved().length;$('saved-btn').textContent=n?`已存路線 ${n}`:'已存路線';$('openSaved').textContent=n?`已存路線（${n} 條）`:'已存路線'};
+$('save').onclick=()=>{if(!st.home)return;const R=cur(),it={s:STATIONS[st.sid][0],t:st.T,h:[+st.home.lat.toFixed(5),+st.home.lng.toFixed(5)],e:st.exitFixed?st.exit:null,b:st.useAlt,n:R.dark.length,len:Math.round(R.total)};
+  const a=loadSaved().filter(x=>!(x.s===it.s&&x.t===it.t&&x.h?.[0]===it.h[0]&&x.h?.[1]===it.h[1]&&x.b===it.b));a.unshift(it);
+  toast(storeSaved(a.slice(0,30))?'記起來了。在「已存路線」可以再走一次。':'這個瀏覽器不能儲存（可能是無痕模式）。');savedCount()};
+let prevPanel='pCity';
+function openSaved(){if(st.walking)finishWalk();const c=['pCity','pDist','pStation'].find(p=>!$(p).hidden);if(c)prevPanel=c;panel('pSaved');renderSaved();$('svBack').focus({preventScroll:true})}
+function renderSaved(){const a=loadSaved(),ol=$('svList');ol.innerHTML='';$('svEmpty').hidden=a.length>0;
+  a.forEach((it,k)=>{const sid=STATIONS.findIndex(x=>x[0]===it.s),t=Number.isInteger(it.t)&&it.t>=1260&&it.t<=1620?it.t:null,h=Array.isArray(it.h)&&it.h.length===2&&it.h.every(Number.isFinite)?it.h:null;
+    if(sid<0||!h)return;const li=document.createElement('li'),b=document.createElement('button'),del=document.createElement('button');
+    b.type=del.type='button';b.className='plate';
+    b.innerHTML=`<span><b>${esc(sName(sid))} → 家</b><small>${t?hhmm(t)+' 出站・':''}${esc(it.len)} 公尺・${esc(it.n)} 段暗路${it.b?'・比較亮的路':''}</small></span>`;
+    b.onclick=()=>restore({sid,t,home:new maplibregl.LngLat(h[1],h[0]),e:Number.isInteger(it.e)&&it.e>=0&&it.e<STATIONS[sid][3].length?it.e:null,b:!!it.b});
+    del.className='del';del.textContent='刪除';del.setAttribute('aria-label',`刪除${sName(sid)}的路線`);
+    del.onclick=()=>{const x=loadSaved();x.splice(k,1);storeSaved(x);renderSaved();savedCount()};
+    li.append(b,del);ol.appendChild(li)})}
+$('saved-btn').onclick=openSaved;$('openSaved').onclick=openSaved;$('svBack').onclick=()=>panel(prevPanel);
+// reopen a route (shared link or saved): fly to the station, set home, and walk it again
+function restore(h){if(h.t)setT(h.t,false);
+  goStation(h.sid,{after:()=>{if(h.home&&h.home.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){
+    if(h.e!==null){st.exit=h.e;st.exitFixed=true}st.guess=-1;setHome(h.home);if(h.b&&!$('bright').disabled)$('bright').click()}}})}
 $('home-btn').onclick=()=>goCover();
 $('about-btn').onclick=()=>$('about').showModal();
-$('dDate').textContent=META.date;$('tCount').textContent=LAMPS.n.toLocaleString('en-US');
+$('dDate').textContent=META.date;$('tCount').textContent=$('tCountEn').textContent=LAMPS.n.toLocaleString('en-US');savedCount();
 
 // ================= opening: the city's lamps come on, district by district
 const CYCLE=34; // seconds from ignition until the city goes dark and switches on again
 let cover=null;
 function goCover(first=false){
   clearStation();st.di=-1;scene('city');document.body.classList.add('intro','cine');
-  const C=$('cover'),L=[...$('lines').children],now=performance.now();C.classList.remove('poster');L.forEach(p=>p.classList.remove('on'));
+  const C=$('cover'),now=performance.now();C.classList.remove('s1','s2','s3');
   if(cover){cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout)}
   cover={start:now,timers:[],raf:0};ign.fade=1;
-  if(reduced){ign.t0=now-ign.end*1000;map.jumpTo(coverCam(60));showPoster();return}
-  if(first){ign.t0=now+5600;L.forEach((p,i)=>cover.timers.push(setTimeout(()=>p.classList.add('on'),700+i*2400)));cover.timers.push(setTimeout(showPoster,10200))}
-  else{ign.t0=now;showPoster()}
+  if(reduced){ign.t0=now-ign.end*1000;map.jumpTo(coverCam(60));C.classList.add('s1','s2','s3');return}
+  ign.t0=now+(first?500:0);const at=(ms,f)=>cover.timers.push(setTimeout(f,ms));
+  at(first?300:0,()=>C.classList.add('s1'));at(first?1900:300,()=>C.classList.add('s2'));at(first?4600:1600,showPoster);
   cover.raf=requestAnimationFrame(orbit)}
-const coverCam=el=>{const k=Math.min(1,el/14),e=1-(1-k)**3;
+const coverCam=el=>{const k=Math.min(1,el/7),e=1-(1-k)**3;
   return{center:[121.545,25.07],zoom:10.85+.5*e+.12*Math.sin(el*.13),pitch:62*e,bearing:-10*e-el*1.1,padding:{top:0,bottom:innerHeight*.3,left:0,right:0}}};
 function orbit(now){if(!cover)return;map.jumpTo(coverCam((now-cover.start)/1000));
-  const tl=(now-ign.t0)/1000;if(tl>CYCLE)ign.t0=now;ign.fade=Math.min(1,Math.max(0,(CYCLE-tl)/2.5));
+  const tl=(now-ign.t0)/1000;if(tl>CYCLE){ign.t0=now;const h=$('post').querySelector('h1');h.style.animation='none';void h.offsetWidth;h.style.animation=''} // the title flickers on again with the cityign.fade=Math.min(1,Math.max(0,(CYCLE-tl)/2.5));
   cover.raf=requestAnimationFrame(orbit)}
-function showPoster(){if(!cover)return;const C=$('cover');if(C.classList.contains('poster'))return;
-  ign.t0=Math.min(ign.t0,performance.now());C.classList.add('poster');$('enter').focus({preventScroll:true})}
+function showPoster(){if(!cover)return;const C=$('cover');if(C.classList.contains('s3'))return;cover.timers.forEach(clearTimeout);
+  ign.t0=Math.min(ign.t0,performance.now());C.classList.add('s1','s2','s3')}
 function enterSite(){if(!cover)return;cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout);cover=null;
   ign.t0=Math.min(ign.t0,performance.now()-ign.end*1000);ign.fade=1;map.setPadding({top:0,bottom:0,left:0,right:0});
   document.body.classList.remove('intro','cine');goCity();if(!narrow())setTimeout(()=>$('q').focus({preventScroll:true}),900)}
 $('enter').onclick=enterSite;
 $('cover').addEventListener('click',()=>showPoster()); // a click during the opening lines jumps to the poster, never into the tool
-addEventListener('keydown',e=>{if(cover&&!$('cover').classList.contains('poster'))showPoster()});
+addEventListener('keydown',e=>{if(!cover||e.target.closest?.('button'))return;if(!$('cover').classList.contains('s3'))showPoster();else if(e.key==='Enter')enterSite()});
 function boot(){
   const h=readHash();
-  if(h){ign.t0=performance.now()-ign.end*1000;document.body.classList.remove('intro','cine');if(h.t)setT(h.t,false);
-    goStation(h.sid,{after:()=>{if(h.home&&h.home.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){
-      if(h.e!==null){st.exit=h.e;st.exitFixed=true}st.guess=-1;setHome(h.home);if(h.b&&!$('bright').disabled)$('bright').click()}}});return}
+  if(h){ign.t0=performance.now()-ign.end*1000;document.body.classList.remove('intro','cine');restore(h);return}
   goCover(true)}
 
 // self-checks on the pure helpers

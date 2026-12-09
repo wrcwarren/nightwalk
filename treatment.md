@@ -45,11 +45,14 @@ Someone who gets off the MRT late at night wants to walk home where there is lig
 These are interpretations [I] of night-aerial cinematography, not sourced shot analysis.
 
 1. **The city switches on: a cover that loops.**
-   - Black, with three lines of text one after another (晚上十一點，捷運到站。／從出口走到家門，還有一段路。／這座城市有 145,919 盞路燈。).
-   - On the third line, the lamps ignite one district at a time, each flickering as it comes on. The camera eases from top-down to a 62° oblique and keeps orbiting slowly.
-   - The poster then fades in on a dark band at the bottom, laid out like key art: a kicker, the title flickering on like a lamp, the tagline, the 「進入」 button and a credit line.
-   - Every 34 s, the city fades to black and switches on again, until the reader presses 「進入」. A click during the lines jumps to the poster; the cover never enters the tool by itself.
-   - The masthead and 「封面」 in the breadcrumb return to the cover.
+   - Black. The lamps ignite almost at once, one district at a time, each flickering as it comes on. The camera eases from top-down to a 62° oblique and keeps orbiting slowly.
+   - The poster is set on a dark band at the bottom, laid out like key art:
+     - the title, flickering a dozen times before it holds, like a tube warming up (it flickers again each time the city re-ignites);
+     - one bilingual line (這座城市有 145,919 盞路燈，照得到你回家的路嗎？ / This city has 145,919 street lamps. Will they light your way home?);
+     - the way in, a backlit lightbox like a stairwell sign: an arrow pictogram, 進入 / ENTER, light spilling onto the ground below.
+   - The 進入 sign is up about 4.5 s after load.
+   - Every 34 s, the city fades to black and switches on again, until the reader presses 「進入」. A click before the sign is up jumps to the full poster; the cover never enters the tool by itself.
+   - The masthead and 「Home」 in the breadcrumb return to the cover.
 2. **Light is the map.**
    - There are no base tiles. Every street lamp is an additive point of light in its real colour: LED warm white, sodium orange, other cool white. Lamps of 140 W or more are drawn larger.
    - Each lamp is a crisp core of fixed pixel size plus a faint pool of its real 20 m reach. Zooming in shows sharp lamps and lit pavement instead of fog.
@@ -89,7 +92,10 @@ These are interpretations [I] of night-aerial cinematography, not sourced shot a
 
 | Element | Treatment |
 |---|---|
-| Panel | One dark panel on the left (a bottom sheet on phones) holding one step at a time; 1 px rules; no radii. |
+| Panel | One dark panel on the left (a bottom sheet on phones) holding one step at a time; 1 px rules; no radii. 「怎麼算的」 and the maker credit sit at its foot. |
+| Signage | Controls are sign plates with a lit lamp-coloured edge that light up fully under the pointer; the main next step is a small lightbox with an arrow pictogram, like the cover's 進入 sign. |
+| Light mix | Three rows (lamp, shop, dark): name, metres, a glowing tube, and a large percentage in the light's own colour. |
+| Top bar | An opaque dark bar, so the breadcrumb never sits on the bright city. |
 | Navigation | Breadcrumb in the masthead (臺北市 › 大安區 › 台電大樓站 › 23:00 出站 › 家); back buttons at the top of each panel. |
 | Targets | 12 district buttons, then 2 to 11 station buttons per district, each a full-width tile. The map labels can also be clicked; station markers grow only inside the chosen district. |
 | Type | Noto Serif TC for titles and numbers; system sans for notes. |
