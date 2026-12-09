@@ -34,6 +34,7 @@ body.cine:not(.intro) #top{z-index:45} /* the breadcrumb stays usable on the let
 /* cover: lines in the dark, the city switching on, then a poster that holds until the reader enters */
 #cover{position:fixed;inset:0;z-index:50;display:none;cursor:default}
 body.intro #cover{display:block}
+.intro .maplibregl-popup{display:none}
 #cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,#000 0,rgba(0,0,0,.92) 34%,rgba(0,0,0,.55) 64%,transparent);pointer-events:none}
 #post{position:absolute;z-index:1;left:0;right:0;bottom:calc(11vh + 4vh);text-align:center;padding:0 20px}
 #post .tag{margin:0;white-space:nowrap;font:500 clamp(12px,1.5vw,19px)/1.8 var(--sans);letter-spacing:.16em;color:var(--ink);text-shadow:0 0 3px #000,0 0 16px #000;opacity:0;transition:opacity 1.6s}
@@ -252,7 +253,7 @@ button.gd[aria-pressed=true] .gs{color:var(--faint)}
 .lay[aria-pressed=true] .sw::after{transform:translateX(16px);background:var(--beam);box-shadow:0 0 10px 2px rgba(255,210,150,.7)}
 .ic{flex:none;width:14px;height:14px;border-radius:50%}
 .ic.help{border:1.5px solid #d8ffea;box-shadow:0 0 6px rgba(200,255,230,.5)}
-.ic.cam{background:#bcd8ff;box-shadow:0 0 0 2px #0b0a08,0 0 0 3px rgba(188,216,255,.6),0 0 8px rgba(160,200,255,.6);width:8px;height:8px;margin:0 3px}
+.ic.cam{width:14px;height:14px;background:radial-gradient(circle,#eef5ff 0 2.5px,#0a0d12 3px 5px,#bcd6fb 5.3px 6.6px,transparent 7px);box-shadow:0 0 8px rgba(160,200,255,.55)}
 /* markers */
 .dst{font:600 19px var(--serif);letter-spacing:.3em;color:rgba(255,236,205,.82);text-shadow:0 0 10px #000,0 0 22px #000,0 0 3px #000;padding:6px 10px;white-space:nowrap;transition:opacity .5s}
 .dst:hover{color:var(--beam);text-shadow:0 0 14px rgba(255,170,80,.9),0 0 3px #000}
@@ -332,6 +333,43 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   #cover #post h1,#cover #enter{animation:none!important;opacity:1}
   .lb,#panel,#post,#enter,#top{transition:none}
 }
+/* lightbox frames: thin sans filling the plate, rounded corners like a lit sign box */
+#panel{border-radius:16px}
+#key{border-radius:14px;overflow:hidden}
+.grid button,.hits button,.opts button,.plate,#saved-btn,.back,.go,.relo,.af,.sos,.last,.mix,.call110,#snd,#svList .del,.addr .af button{border-radius:10px}
+#crumbs button{border-radius:8px}
+.grid button,.hits button,.plate,#saved-btn{overflow:hidden}
+.af{overflow:hidden}
+.addr .af button{border-radius:0}
+.sign-pop .maplibregl-popup-content{border-radius:12px;overflow:hidden}
+.grid button,.hits button{font:300 20px/1.25 var(--sans);letter-spacing:.06em;padding:15px 14px 15px 20px}
+.grid small{font:300 12px var(--sans)}
+.plate{font:300 19px/1.3 var(--sans);letter-spacing:.05em;padding:16px 16px 16px 22px}
+.plate small{font:300 13px/1.4 var(--sans);letter-spacing:.02em}
+.plate::after{font:200 28px/1 var(--sans)}
+.opts button{font:200 34px/1 var(--sans);padding:16px 0}
+#saved-btn{font:300 16px var(--sans);letter-spacing:.06em;padding:7px 16px 7px 18px}
+.back{font:300 16px var(--sans);letter-spacing:.06em;padding:8px 16px 8px 12px}
+#crumbs button{font:300 15px/1.2 var(--sans);letter-spacing:.06em;padding:6px 12px}
+#crumbs button[aria-current]{font-weight:400}
+.go{font:400 20px var(--sans);letter-spacing:.1em;padding:16px 18px 16px 16px}
+.go::before{font:300 26px/1 var(--sans)}
+.relo{font:300 15px/1.45 var(--sans)}
+.relo b{font-weight:400}
+.last{font:300 14px/1.7 var(--sans)}
+.mx .l{font:300 17px/1.3 var(--sans);letter-spacing:.06em}
+.mx .n{font:200 38px/1 var(--sans)}
+.gd .gl{font:300 17px/1.3 var(--sans);letter-spacing:.04em}
+.gd .gn{font:200 36px/1 var(--sans)}
+.sos .sl .t{font:400 18px/1.3 var(--sans);letter-spacing:.16em}
+.sos .sl .pl,.sos .sl .pl b{font-weight:300;font-size:14px}
+.call110{font:400 18px var(--sans);letter-spacing:.12em;padding:13px 14px}
+.af input{font:300 17px var(--sans)}
+.af button{font:400 17px var(--sans)}
+.tabs button{font:300 15px var(--sans);letter-spacing:.06em}
+.lay .lt{font:300 14px/1.3 var(--sans)}
+.sign-pop b{font:400 16px/1.4 var(--sans)}
+.sign-pop .maplibregl-popup-content{font:300 13px/1.6 var(--sans)}
 </style>
 </head>
 <body class="intro cine sc-city">
@@ -497,7 +535,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 <script src="data/stations.js?v=3"></script>
 <script src="data/lamps.js?v=3"></script>
 <script src="data/police.js?v=1"></script>
-<script src="data/cctv.js?v=1"></script>
+<script src="data/cctv.js?v=2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -719,6 +757,13 @@ const pad=()=>narrow()?{top:96,bottom:Math.min(innerHeight*.5,$('panel').offsetH
 
 const LINE=(id,src,filter,paint,layout={})=>({id,type:'line',source:src,...(filter?{filter}:{}),paint,layout:{'line-cap':'round','line-join':'round',...layout}});
 const camPts=[];for(let i=0;i<CCTV.length;i+=2)camPts.push([(CCTV[i]+2490000)/1e5,(CCTV[i+1]+12140000)/1e5,i/2]);
+// camera icon, drawn once: a dark lens ringed in cool light, with a faint fan of view (pointing north, rotated per camera)
+function camIcon(on,dir){const S=72,m=S/2,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  if(dir){const gr=g.createRadialGradient(m,m,6,m,m,m);gr.addColorStop(0,on?'rgba(215,234,255,.95)':'rgba(185,215,255,.7)');gr.addColorStop(1,'rgba(175,208,255,0)');
+    g.fillStyle=gr;g.beginPath();g.moveTo(m,m);g.arc(m,m,m,-Math.PI/2-.6,-Math.PI/2+.6);g.closePath();g.fill()}
+  const r=on?13:11.5;g.beginPath();g.arc(m,m,r+5,0,7);g.fillStyle=on?'rgba(170,205,255,.22)':'rgba(170,205,255,.12)';g.fill();
+  g.beginPath();g.arc(m,m,r,0,7);g.fillStyle='#0a0d12';g.fill();g.lineWidth=on?3.2:2.6;g.strokeStyle=on?'#f2f7ff':'#bcd6fb';g.stroke();
+  g.beginPath();g.arc(m,m,on?4.6:4,0,7);g.fillStyle=on?'#ffffff':'#dceaff';g.fill();return g.getImageData(0,0,S,S)}
 const Z=(...s)=>['interpolate',['exponential',1.6],['zoom'],...s];
 map.on('load',()=>{
   map.addSource('city',{type:'geojson',data:FC([{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:cityLL}}])});
@@ -735,11 +780,13 @@ map.on('load',()=>{
   map.addLayer(LINE('st-lamp','streets',['==','v',2],{'line-color':'#ffdcaa','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer(LINE('st-shop','streets',['==','v',1],{'line-color':'#d8ffea','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer({id:'shops',type:'circle',source:'shops',paint:{'circle-color':'#c9f7df','circle-radius':Z(13,1.2,17,7),'circle-blur':.9,'circle-opacity':0,'circle-opacity-transition':fade}});
-  map.addSource('cams',{type:'geojson',data:FC(camPts.map(([la,lo,i])=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[lo,la]}})))});
+  map.addSource('cams',{type:'geojson',data:FC(camPts.map(([la,lo,i])=>({type:'Feature',properties:{i,d:+CCTV_D[i]},geometry:{type:'Point',coordinates:[lo,la]}})))});
   map.addSource('camsOn',{type:'geojson',data:FC([])});
   map.addSource('pols',{type:'geojson',data:FC(POLICE.map((p,i)=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[p[2],p[1]]}})))});
-  map.addLayer({id:'cams',type:'circle',source:'cams',minzoom:12,layout:{visibility:'none'},paint:{'circle-color':'#bcd8ff','circle-radius':Z(12,1.2,17,3.5),'circle-opacity':.75,'circle-stroke-color':'#05070a','circle-stroke-width':Z(12,0,16,1.5)}});
-  map.addLayer({id:'camsOn',type:'circle',source:'camsOn',layout:{visibility:'none'},paint:{'circle-color':'#e8f2ff','circle-radius':Z(12,2.5,17,6),'circle-stroke-color':'rgba(160,200,255,.55)','circle-stroke-width':Z(12,2,17,5),'circle-blur':.15}});
+  [['cam',0,1],['cam0',0,0],['camOn',1,1],['camOn0',1,0]].forEach(([n,on,dir])=>map.addImage(n,camIcon(on,dir),{pixelRatio:2}));
+  const camLayout=(img,sz)=>({visibility:'none','icon-image':['case',['<',['get','d'],8],img,img+'0'],'icon-rotate':['*',['get','d'],45],'icon-rotation-alignment':'map','icon-pitch-alignment':'map','icon-size':sz,'icon-allow-overlap':true,'icon-ignore-placement':true});
+  map.addLayer({id:'cams',type:'symbol',source:'cams',minzoom:12,layout:camLayout('cam',Z(12,.5,17,1.3)),paint:{'icon-opacity':.9}});
+  map.addLayer({id:'camsOn',type:'symbol',source:'camsOn',layout:camLayout('camOn',Z(12,.7,17,1.6))});
   map.addLayer({id:'pols',type:'circle',source:'pols',minzoom:13,paint:{'circle-color':'#dfeeff','circle-radius':Z(11,2.5,17,7),'circle-stroke-color':'rgba(150,190,255,.5)','circle-stroke-width':Z(11,2,17,6)}});
   map.addLayer({id:'cv',type:'circle',source:'shops',filter:['==','cv',1],paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':Z(13,2,17,8),'circle-stroke-color':'#d8ffea','circle-stroke-width':1.2,'circle-stroke-opacity':0,'circle-stroke-opacity-transition':fade}});
   map.addLayer(LINE('preview-under','preview',null,{'line-color':'#000','line-width':Z(13,5,17,11),'line-opacity':.8}));
@@ -766,7 +813,7 @@ function streetsOn(on){
   for(const [id,o] of [['st-dark',.75],['st-nodata',.6],['st-lamp-glow',.3],['st-shop-glow',.38],['st-lamp',.85],['st-shop',.95]])map.setPaintProperty(id,'line-opacity',on?o:0);
   map.setPaintProperty('shops','circle-opacity',on?.85:0);map.setPaintProperty('cv','circle-stroke-opacity',on?.9:0);
   map.setPaintProperty('mask','fill-opacity',on?.6:0);map.setPaintProperty('ring','line-opacity',on?.55:0)}
-const setSrc=(id,d)=>map.getSource(id).setData(d);
+const setSrc=(id,d)=>map.getSource(id)?.setData(d);
 
 // ================= markers: districts, stations, exits, home, walker
 const markers={dst:[],stn:[],ex:[]};
@@ -788,7 +835,7 @@ function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['Home',()=>go
     const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(i===items.length-1)b.setAttribute('aria-current','location');c.appendChild(b)})}
 const fly=o=>reduced?map.jumpTo(o):SND.whoosh(2.2)||map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
 
-function clearStation(){stopWalk();$('pin').hidden=true;st.D=null;st.exit=-1;st.exitFixed=false;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
+function clearStation(){stopWalk();$('pin').hidden=true;pop&&pop.remove();pop=null;lay.cam&&setLayer('cam',false);lay.help||setLayer('help',true);setSrc('camsOn',FC([]));$('sos').open=false;$('addr').value='';$('addrMsg').className='note';$('addrMsg').textContent='只在你的瀏覽器裡比對門牌，地址不會傳出去。';st.D=null;st.exit=-1;st.exitFixed=false;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
   for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
   markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;polM&&polM.remove();polM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 
@@ -826,7 +873,7 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>step(b.datase
 $('toDist').onclick=()=>goDistrict(st.di);
 document.querySelector('[data-go=city]').onclick=()=>goCity();
 addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
-  if(st.walking){finishWalk();return}if(st.scene==='station')goDistrict(st.di);else if(st.scene==='district')goCity()});
+  if(st.walking){finishWalk();return}if(!$('pSaved').hidden){$('svBack').click();return}if(st.scene==='station')goDistrict(st.di);else if(st.scene==='district')goCity()});
 
 // search + district list
 const norm=s=>s.replace(/臺/g,'台').replace(/站$/,'');
@@ -859,7 +906,7 @@ let pop=null;
 function signPop(ll,html){pop&&pop.remove();pop=new maplibregl.Popup({className:'sign-pop',maxWidth:'270px',offset:14,focusAfterOpen:false}).setLngLat(ll).setHTML(html).addTo(map);SND.pop()}
 const POPL=['camsOn','cams','pols','cv'];
 function pickFeature(e){const ids=POPL.filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none');if(!ids.length)return false;
-  const f=map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:ids})[0];if(!f)return false;
+  const r=matchMedia('(pointer:coarse)').matches?24:14,f=map.queryRenderedFeatures([[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]],{layers:ids})[0];if(!f)return false;
   const ll=f.geometry.coordinates,i=f.properties.i;
   if(f.layer.id==='pols'){const P=POLICE[i];signPop(ll,`<p class="k">派出所</p><b>${esc(P[0])}</b><span>${esc(P[4])}</span><a href="tel:${P[3].replace(/[^0-9]/g,'')}">${esc(P[3])}</a>`)}
   else if(f.layer.id==='cv')signPop(ll,'<p class="k">24 小時便利商店</p><b>這個時間開著</b><span>有人、有燈，需要時可以進去求助或等人來接。</span>');
@@ -884,11 +931,11 @@ function findAddr(a){const rows=ADDR[a.road];if(!rows)return{err:`找不到「${
   if(!best)return{err:`${a.road}找不到${L?L+' 巷':''}${A?A+' 弄':''}，請確認巷弄。`};
   const lab=`${a.road}${L?L+'巷':''}${A?A+'弄':''}${a.no?best.n+'號':(a.alley?'弄口':'巷口')}`;
   return{ll:best.ll,lab,exact:!a.no||best.n===want}}
-$('addrF').onsubmit=async e=>{e.preventDefault();const q=$('addr').value.trim(),M=$('addrMsg');if(!q)return;M.className='note';M.textContent='比對門牌中…';
+$('addrF').onsubmit=async e=>{e.preventDefault();const q=$('addr').value.trim(),M=$('addrMsg');if(!q||!st.D)return;M.className='note';M.textContent='比對門牌中…';
   try{await loadJS('data/addr.js?v=1')}catch(_){M.className='note err';M.textContent='門牌資料載入失敗，請改在地圖上找。';return}
   const a=parseAddr(q);if(!a){M.className='note err';M.textContent='看不懂這個地址，請寫成「路名＋門牌」，例如「羅斯福路四段 113 巷 13 號」。';SND.warn();return}
   const r=findAddr(a);if(r.err){M.className='note err';M.textContent=r.err;SND.warn();return}
-  if(r.ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){M.className='note err';M.textContent=`${r.lab}離這一站超過 1.2 公里，換一個離家更近的站試試。`;SND.warn();return}
+  if(!st.D)return;if(r.ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){M.className='note err';M.textContent=`${r.lab}離這一站超過 1.2 公里，換一個離家更近的站試試。`;SND.warn();return}
   M.className='note ok';M.textContent=r.exact?`找到了：${r.lab}`:`沒有這個門牌，用最接近的：${r.lab}`;$('addr').blur();setHome(r.ll)};
 $('addr').addEventListener('focus',()=>loadJS('data/addr.js?v=1').catch(()=>{}),{once:true});
 function placePin(){const p=$('pin');if(p.hidden)return;const c=map.project(map.getCenter());p.style.left=c.x+'px';p.style.top=c.y+'px'}
@@ -987,7 +1034,7 @@ function fill(){
 function guards(R){const D=st.D,kx=101000,ky=111000,near=(la,lo,r)=>{let best=null;for(const s of R.S){const d=((lo-s.lon)*kx)**2+((la-s.lat)*ky)**2;if(d<r*r&&(!best||d<best.d))best={d,at:s.at}}return best};
   const c=[D.cla,D.clo],R2=(META.radius+300)**2,inArea=([la,lo])=>((lo-c[1])*kx)**2+((la-c[0])*ky)**2<R2;
   const on=camPts.filter(p=>inArea(p)&&near(p[0],p[1],25));
-  setSrc('camsOn',FC(on.map(([la,lo,i])=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[lo,la]}}))));
+  setSrc('camsOn',FC(on.map(([la,lo,i])=>({type:'Feature',properties:{i,d:+CCTV_D[i]},geometry:{type:'Point',coordinates:[lo,la]}}))));
   $('gCamN').innerHTML=`${on.length}<small>支</small>`;camHint();
   const hp=[];R.cv.forEach(i=>{const [lo,la]=D.ll(D.SH.x[i],D.SH.y[i]),n=near(la,lo,60);n&&hp.push({at:n.at,t:'24 小時便利商店',k:''})});
   POLICE.forEach(p=>{if(!inArea([p[1],p[2]]))return;const n=near(p[1],p[2],60);n&&hp.push({at:n.at,t:p[0],k:'po'})});
@@ -1042,7 +1089,7 @@ $('dDate').textContent=META.date;$('tCount').textContent=$('tCountEn').textConte
 const CYCLE=34; // seconds from ignition until the city goes dark and switches on again
 let cover=null;
 function goCover(first=false){
-  clearStation();st.di=-1;scene('city');document.body.classList.add('intro','cine');if(!first)SND.music(.5);
+  clearStation();st.di=-1;scene('city');panel('pCity');crumbs();document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.body.classList.add('intro','cine');if(!first)SND.music(.5);
   const C=$('cover'),now=performance.now();C.classList.remove('s1','s2','s3');
   if(cover){cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout)}
   cover={start:now,timers:[],raf:0};ign.fade=1;

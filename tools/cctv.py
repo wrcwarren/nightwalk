@@ -15,6 +15,7 @@ FW = str.maketrans('０１２３４５６７８９', '0123456789')
 CN = '〇一二三四五六七八九十'
 PRECINCT = {'松山': '010', '信義': '020', '大安': '030', '中山': '040', '中正第一': '050', '中正第二': '050', '大同': '060',
             '萬華': '070', '文山第一': '080', '文山第二': '080', '南港': '090', '內湖': '100', '士林': '110', '北投': '120'}
+DIRS = {'北': 0, '東北': 1, '北東': 1, '東': 2, '東南': 3, '南': 4, '西南': 5, '西': 6, '西北': 7, '北北西': 7}  # 8 = not given
 ROAD = re.compile(r'([一-鿿]{1,8}?(?:路|街|大道)(?:[一二三四五六七八九十]段)?)')
 
 
@@ -94,7 +95,7 @@ def crossing(pts, d, a, b):
 
 def main(cctv_csv, addr_csv, date):
     idx, pts = load_addr(addr_csv)
-    out, meta, miss = [], [], 0
+    out, meta, dirs, miss = [], [], [], 0
     with open(cctv_csv, encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
     for r in rows:
@@ -125,6 +126,7 @@ def main(cctv_csv, addr_csv, date):
             continue
         lat, lon = twd97_to_wgs84(*hit)
         out += [round(lat * 1e5) - 2490000, round(lon * 1e5) - 12140000]
+        dirs.append(str(DIRS.get(r['攝影方向'].strip(), 8)))
         meta.append('|'.join([r['安裝地址'].strip().replace('|', ' '), r['攝影方向'].strip(), r['所屬單位'].split()[-1]]))
     n = len(out) // 2
     print(n, 'placed,', miss, 'not placed of', len(rows))
@@ -132,7 +134,8 @@ def main(cctv_csv, addr_csv, date):
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', 'data', 'cctv.js'), 'w', encoding='utf-8') as f:
         f.write('// 臺北市政府警察局錄影監視系統設置區位 (data.gov.tw 130094), placed with 臺北市門牌位置數值資料 (155472), downloaded %s\n' % date)
-        f.write('// pairs of (lat*1e5-2490000, lon*1e5-12140000); CCTV_M: "address|direction|police station" per camera\nconst CCTV=' + json.dumps(out, separators=(',', ':')) + ';\n')
+        f.write('// pairs of (lat*1e5-2490000, lon*1e5-12140000); text per camera is in cctvinfo.js\nconst CCTV=' + json.dumps(out, separators=(',', ':')) + ';\n')
+        f.write('const CCTV_D="' + ''.join(dirs) + '";  // facing: 0 north, clockwise in 45 degree steps, 8 not given\n')
     with open(os.path.join(here, '..', 'data', 'cctvinfo.js'), 'w', encoding='utf-8') as f:  # loaded on the first camera tap
         f.write('const CCTV_M=' + json.dumps(meta, ensure_ascii=False, separators=(',', ':')) + ';\n')
 

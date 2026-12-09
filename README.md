@@ -59,7 +59,7 @@ Sound: soft night music generated in the browser (open chords, a few music-box n
 | MRT exits | [臺北捷運車站出入口座標](https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b) (Taipei MRT station exit coordinates) | Open Government Data License v1 |
 | Walkable roads, shops, opening hours | © OpenStreetMap contributors (Overpass API) | ODbL |
 | Police stations, converted from TWD97 to WGS84 | [各縣(市)警察(分)局暨所屬分駐(派出)所地址資料](https://data.gov.tw/dataset/5958) (National Police Agency), downloaded 2026-12-09; built with `python3 -I tools/police.py PoliceAddress1_XXXXXXX.csv 2026-12-09` into `data/police.js` | Open Government Data License v1 |
-| Police CCTV (12,802 of 15,416 placed) | [臺北市政府警察局錄影監視系統設置區位](https://data.gov.tw/dataset/130094), addresses only; placed by house number, lane mouth or road crossing against [臺北市門牌位置數值資料](https://data.gov.tw/dataset/155472) with `python3 -I tools/cctv.py cctv.csv addr.csv 2026-12-09` into `data/cctv.js` | Open Government Data License v1 |
+| Police CCTV (12,802 of 15,416 placed) | [臺北市政府警察局錄影監視系統設置區位](https://data.gov.tw/dataset/130094), addresses only; placed by house number, lane mouth or road crossing against [臺北市門牌位置數值資料](https://data.gov.tw/dataset/155472) with `python3 -I tools/cctv.py cctv.csv addr.csv 2026-12-09` into `data/cctv.js` (points and facing) and `data/cctvinfo.js` (address, facing and police station, loaded on the first tap) | Open Government Data License v1 |
 | Taipei City boundary | © OpenStreetMap contributors (Nominatim) | ODbL |
 
 All data was downloaded on 2026-12-08.
