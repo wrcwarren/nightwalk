@@ -1,71 +1,101 @@
 # 夜歸路線亮不亮
 
-Choose an MRT exit and the time you walk home, then tap your home on the map. The tool splits the route into three kinds of light: lit by street lamps, lit by shops still open at that hour, or dark. It counts the dark stretches and checks whether walking a little further gets you a brighter route.
+Pick a Taipei MRT station and the time you leave it, then tap your home on the map. The tool sorts every part of the walk into one of three kinds of light:
 
-- Coverage: the 士林, 劍潭, 芝山 and 明德 area of Taipei
-- Live tool: https://wrcwarren.github.io/nightwalk/
-- Specification: [SPEC.md](SPEC.md)
+- lit by a street lamp
+- lit by a shop still open at that hour
+- dark
+
+It counts the dark stretches and checks whether a slightly longer walk is brighter.
+
+- **Coverage:** all 74 MRT stations inside Taipei City, 1.2 km around each
+- **Live tool:** https://wrcwarren.github.io/nightwalk/
+- **Specification:** [SPEC.md](SPEC.md)
+- **Visual treatment:** [treatment.md](treatment.md)
 
 ## How to use
 
-1. Pick an exit from the dropdown, or tap one of the small squares on the map.
-2. Drag 「幾點走回家」 (what time you walk home) anywhere from 21:00 to 03:00.
-3. Tap your home on the map. You can also move the map so your home sits in the centre, then press 「用地圖正中央當作我家」 (use the map centre as my home).
-4. Guess how many dark stretches there are (or skip). A torch beam then walks the route and the lamps across the city come on.
-5. Press 「改走比較亮的路」 (take a brighter route) to compare. Copy the link or download the CSV.
+1. Type a station name, or click a station on the city map. The map cuts straight to that station.
+2. Set the time you leave the station (21:00–03:00) and press 「就這個時間」 ("this time").
+3. Tap your home. On a desktop, a torch beam under the mouse shows the streets. You can also press 「用地圖正中央當作我家」 ("use the centre of the map as my home").
+4. Guess how many dark stretches there are, or skip the guess. The beam then walks the route and the lamps come on.
+5. Drag 「換個時間看」 ("try another time") to see the same walk at a later hour. Press 「改走比較亮的路」 ("take the brighter route") to compare routes.
+6. Copy the link to share the walk, or download the dark stretches as a CSV.
 
 ## How it calculates
 
 | Rule | Value |
 |---|---|
-| Lit by a lamp | a street lamp within 20 m |
-| Lit by a shop | no lamp, but a shop open at that hour within 15 m |
+| Lit by a lamp | A street lamp within 20 m |
+| Lit by a shop | No lamp, but a shop open at that hour within 15 m |
 | A dark stretch | 30 m or more in a row with neither |
-| Shop hours | OSM `opening_hours` when present (about 7% of shops); otherwise estimated by type: convenience stores 24 h, restaurants until 21:00, fast food and drinks until 22:00, bars until 02:00, other shops until 21:30 |
+| Outside Taipei City | Marked "no data" (no lamp data), not dark |
+| Shop hours | OSM `opening_hours` where tagged. Otherwise estimated by type: convenience stores 24 h, restaurants until 21:00, fast food and drinks until 22:00, bars until 02:00, other shops until 21:30 |
+| Exit | The exit nearest your home by walking distance; tap another exit to switch |
 | Walking speed | 80 m per minute |
-| Brighter route | Dijkstra shortest path; each unlit metre costs 4 extra metres |
+| Brighter route | Dijkstra with each unlit metre costing 4 extra metres |
 
 ## Data
 
 | Data | Source | Licence |
 |---|---|---|
-| Street lamps (13,049 lamps, TWD97 converted to WGS84) | [臺北市路燈位置分布圖](https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616), Taipei City Park and Street Lights Office | Open Government Data License v1 |
-| Walkable roads, MRT exits, shops (2,058) and opening hours | © OpenStreetMap contributors | ODbL |
+| Street lamps, converted from TWD97 to WGS84 | [臺北市路燈位置分布圖](https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616) (Taipei City street lamp locations), Taipei City Park and Street Lights Office | Open Government Data License v1 |
+| MRT exits | [臺北捷運車站出入口座標](https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b) (Taipei MRT station exit coordinates) | Open Government Data License v1 |
+| Walkable roads, shops, opening hours | © OpenStreetMap contributors (Overpass API) | ODbL |
+| Taipei City boundary | © OpenStreetMap contributors (Nominatim) | ODbL |
 
-Downloaded 2026-12-08. All of the data is bundled in `data.js` (about 690 KB), so the page makes no external API calls.
+All data was downloaded on 2026-12-08.
+
+The data files are:
+
+- `data/stations.js`: the station list, exits and city outline. Loaded with the page.
+- `data/s/<n>.js`: one file per station, holding that station's roads, lamps and shops. A station's file is loaded only when the station is picked.
+
+The station files are loaded with `<script>` tags, so the page also works when opened straight from disk (`file://`).
 
 ## Updating the data
 
-```bash
-curl -o TaipeiLight.csv https://tppkl.blob.core.windows.net/blobfs/TaipeiLight.csv
-```
+1. Download the street lamps:
 
-Save this query as `ways.json`:
+   ```bash
+   curl -o TaipeiLight.csv https://tppkl.blob.core.windows.net/blobfs/TaipeiLight.csv
+   ```
 
-```bash
-curl --data-urlencode 'data=[out:json][timeout:90];(way["highway"~"^(primary|secondary|tertiary|unclassified|residential|living_street|service|pedestrian|footway|path|steps|primary_link|secondary_link|tertiary_link|track|corridor)$"](25.080,121.510,25.115,121.540);node["railway"="subway_entrance"](25.080,121.510,25.115,121.540););out body;>;out skel qt;' https://overpass-api.de/api/interpreter -o ways.json
-```
+2. Download the MRT exits from the data.taipei page above. The file is in Big5, so convert it to UTF-8 and save it as `exits.csv`:
 
-Save this query as `shops.json`:
+   ```bash
+   iconv -f BIG5 -t UTF-8 exits_big5.csv > exits.csv
+   ```
 
-```bash
-curl --data-urlencode 'data=[out:json][timeout:90];(nwr["shop"](25.080,121.510,25.115,121.540);nwr["amenity"~"^(restaurant|fast_food|cafe|bar|pub|fuel|pharmacy|hospital|clinic|police|bank|atm|cinema|karaoke_box|internet_cafe)$"](25.080,121.510,25.115,121.540););out center tags;' https://overpass-api.de/api/interpreter -o shops.json
-```
+3. Download the Taipei City boundary from Nominatim:
 
-```bash
-python3 -I tools/build.py TaipeiLight.csv ways.json shops.json 2026-12-08
-```
+   ```bash
+   curl -o boundary.geojson 'https://nominatim.openstreetmap.org/search?q=臺北市&countrycodes=tw&polygon_geojson=1&format=geojson&limit=1'
+   ```
 
-`build.py` checks that the coordinate conversion and the lamp-to-road alignment are correct. The median distance from a lamp to the nearest road node should come out at about 13 m.
+4. Download roads and shops from Overpass as 25 tiles. The script caches each tile, switches between mirrors, and splits a tile into quarters when its response keeps getting cut off. Run it again to fill in any tile that failed:
+
+   ```bash
+   python3 -I tools/fetch_osm.py osm
+   ```
+
+5. Build the station files:
+
+   ```bash
+   python3 -I tools/build.py TaipeiLight.csv exits.csv boundary.geojson osm/tiles 2026-12-08
+   ```
+
+`build.py` runs some self-checks before it builds:
+
+- the TWD97 conversion
+- the opening-hours parser
+- that 臺北車站 falls inside the city boundary and 板橋 falls outside it
 
 ## Limitations
 
-- OpenStreetMap does not list every shop, and 93% of shop hours are estimates.
-- House porch lights, building lights and MRT station lighting are not in the data. Whether a shop is open today, or a lamp is working, can't be seen either.
-- In this area, of the 55 km of road with no street lamp, only about 2 km has any shop within 15 m. Most unlit roads are park paths, riverside and hillside lanes, so shops change the result less than expected.
+- OpenStreetMap does not list every shop, and about 93% of shop hours are estimates.
+- Porch lights, building lights and the lighting of the MRT stations themselves are not in the data. The data also can't show whether a shop is open today or a lamp is working.
+- Around 士林, 55 km of road has no street lamp. Only about 2 km of that has a shop within 15 m. Most unlit roads are park paths, riverside lanes and hillside lanes, so shops change the result less than you might expect.
 - The 20 m, 15 m and 30 m thresholds are this tool's own choices, not lighting regulations.
 - Alleys in the OpenStreetMap road network may be incomplete.
-
-## Visual direction
-
-See [treatment.md](treatment.md): Edward Yang's 《牯嶺街少年殺人事件》. The map is fully dark; the only light comes from real street lamps (warm) and shops open at that hour (fluorescent), and a single torch beam walks the route.
+- There is lamp data only for Taipei City. Walks that cross into New Taipei show those parts as "no data".

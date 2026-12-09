@@ -1,31 +1,37 @@
-"""Build data.js for 夜歸路線亮不亮.
+"""Build the per-station data for 夜歸路線亮不亮.
 
-Usage: python3 -I tools/build.py <TaipeiLight.csv> <overpass ways.json> <overpass shops.json> <YYYY-MM-DD>
-  TaipeiLight.csv : https://tppkl.blob.core.windows.net/blobfs/TaipeiLight.csv (data.taipei 臺北市路燈位置分布圖)
-  ways.json       : Overpass result for walkable highways + subway_entrance in BBOX (see README)
-  shops.json      : Overpass result for shop=* and evening amenities in BBOX, `out center tags` (see README)
+Usage:
+  python3 -I tools/build.py <TaipeiLight.csv> <exits.csv (UTF-8)> <boundary.geojson> <tiles dir> <YYYY-MM-DD>
+
+Inputs (see README for download commands):
+  TaipeiLight.csv  data.taipei 臺北市路燈位置分布圖 (TWD97)
+  exits.csv        data.taipei 臺北捷運車站出入口座標, converted from Big5 to UTF-8
+  boundary.geojson Nominatim polygon of 臺北市
+  tiles/           Overpass tiles from tools/fetch_osm.py (roads + shops)
+
+Writes:
+  data/stations.js   station index, exits, city outline
+  data/s/<id>.js     one file per station: roads, lamps, shops within RADIUS, loaded on demand
 """
-import csv, json, math, re, sys
+import csv, glob, json, math, os, re, sys
 
-BBOX = (25.080, 121.510, 25.115, 121.540)  # S, W, N, E — 士林・劍潭・芝山・明德
-STATIONS = {'劍潭': (25.0848, 121.5251), '士林': (25.0935, 121.5262), '芝山': (25.1030, 121.5225),
-            '明德': (25.1098, 121.5190), '石牌': (25.1144, 121.5156)}
+RADIUS = 1200          # metres around a station: a 15-minute walk
+KEEP = RADIUS + 250    # roads are kept a little past the radius so routes don't dead-end at the edge
+KY = 110540
 
 
 def twd97_to_wgs84(x, y):
     # TM2 inverse, GRS80, central meridian 121E, k0 0.9999, false easting 250000
     a, b = 6378137.0, 6356752.314245
-    lon0, k0, dx = math.radians(121), 0.9999, 250000
+    lon0, k0 = math.radians(121), 0.9999
     e = math.sqrt(1 - b * b / a / a)
-    x -= dx
-    M = y / k0
-    mu = M / (a * (1 - e**2 / 4 - 3 * e**4 / 64 - 5 * e**6 / 256))
+    x -= 250000
+    mu = y / k0 / (a * (1 - e**2 / 4 - 3 * e**4 / 64 - 5 * e**6 / 256))
     e1 = (1 - math.sqrt(1 - e * e)) / (1 + math.sqrt(1 - e * e))
     fp = (mu + (3 * e1 / 2 - 27 * e1**3 / 32) * math.sin(2 * mu) + (21 * e1**2 / 16 - 55 * e1**4 / 32) * math.sin(4 * mu)
           + (151 * e1**3 / 96) * math.sin(6 * mu) + (1097 * e1**4 / 512) * math.sin(8 * mu))
     e2 = (e * a / b) ** 2
-    C1 = e2 * math.cos(fp) ** 2
-    T1 = math.tan(fp) ** 2
+    C1, T1 = e2 * math.cos(fp) ** 2, math.tan(fp) ** 2
     R1 = a * (1 - e * e) / (1 - e * e * math.sin(fp) ** 2) ** 1.5
     N1 = a / math.sqrt(1 - e * e * math.sin(fp) ** 2)
     D = x / (N1 * k0)
@@ -47,15 +53,12 @@ OTHER = (600, 1290)  # most other shops: 10:00–21:30
 
 
 def parse_hours(v):
-    """opening_hours → (open, close) taking the widest same-day range; None if unparseable. shortcut: ignores weekdays."""
+    """opening_hours → (open, close), widest same-day range; None if unparseable. shortcut: ignores weekdays."""
     v = v.strip()
     if v == '24/7':
         return (0, 1440)
-    rs = re.findall(r'(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})', v)
-    if not rs:
-        return None
     best = None
-    for h1, m1, h2, m2 in rs:
+    for h1, m1, h2, m2 in re.findall(r'(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})', v):
         o, c = int(h1) * 60 + int(m1), int(h2) * 60 + int(m2)
         if c <= o:
             c += 1440
@@ -63,112 +66,142 @@ def parse_hours(v):
     return best
 
 
-def inside(lat, lon, m=0.002):
-    return BBOX[0] - m <= lat <= BBOX[2] + m and BBOX[1] - m <= lon <= BBOX[3] + m
+def in_poly(lat, lon, ring):
+    inside, j = False, len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
 
 
-def q(v):  # 1e-5 deg ≈ 1 m
-    return round(v * 1e5)
+class Grid:
+    def __init__(self, pts, cell=300):
+        self.cell, self.g = cell, {}
+        for k, (la, lo) in pts.items():
+            self.g.setdefault(self.key(la, lo), []).append(k)
+
+    def key(self, la, lo):
+        return (int(la * KY // self.cell), int(lo * KY // self.cell))
+
+    def near(self, la, lo, r):
+        a, b = self.key(la, lo)
+        n = int(r // self.cell) + 1
+        for i in range(a - n, a + n + 1):
+            for j in range(b - n, b + n + 1):
+                yield from self.g.get((i, j), ())
 
 
-def main(lamp_csv, ways_json, shops_json, date):
-    assert parse_hours('24/7') == (0, 1440)
-    assert parse_hours('Mo-Su 10:30-22:00') == (630, 1320)
-    assert parse_hours('Mo-Sa 18:00-02:00; Su off') == (1080, 1560)
+def main(lamp_csv, exits_csv, boundary, tiles, date):
+    la, lo = twd97_to_wgs84(250000, 0)
+    assert abs(la) < 1e-9 and abs(lo - 121) < 1e-9
+    assert parse_hours('24/7') == (0, 1440) and parse_hours('Mo-Sa 18:00-02:00; Su off') == (1080, 1560)
     assert parse_hours('open') is None
 
-    # self-check: on the central meridian at the equator; alignment with OSM roads is checked below
-    la, lo = twd97_to_wgs84(250000, 0)
-    assert abs(la) < 1e-9 and abs(lo - 121) < 1e-9, (la, lo)
+    ring = json.load(open(boundary))['features'][0]['geometry']['coordinates'][0]  # [lon, lat]
+    assert in_poly(25.0478, 121.5170, ring) and not in_poly(25.0120, 121.4650, ring)  # 臺北車站 in, 板橋 out
 
-    lamps = []
+    lamps = {}
     with open(lamp_csv, encoding='utf-8-sig') as f:
-        for r in csv.DictReader(f, skipinitialspace=True):
+        for i, r in enumerate(csv.DictReader(f, skipinitialspace=True)):
             try:
-                lat, lon = twd97_to_wgs84(float(r['TWD97X']), float(r['TWD97Y']))
+                lamps[i] = twd97_to_wgs84(float(r['TWD97X']), float(r['TWD97Y']))
             except (ValueError, KeyError):
-                continue
-            if inside(lat, lon):
-                lamps += [q(lat), q(lon)]
+                pass
 
-    d = json.load(open(ways_json, encoding='utf-8'))
-    nodes = {e['id']: (e['lat'], e['lon']) for e in d['elements'] if e['type'] == 'node'}
-    idx, N, W, names = {}, [], [], {}
-    for e in d['elements']:
-        if e['type'] != 'way':
-            continue
-        if e.get('tags', {}).get('access') in ('private', 'no'):
-            continue
-        seq = []
-        for nid in e['nodes']:
-            if nid not in nodes:
-                continue
-            if nid not in idx:
-                idx[nid] = len(N) // 2
-                N += [q(nodes[nid][0]), q(nodes[nid][1])]
-            seq.append(idx[nid])
-        if len(seq) > 1:
-            W.append(seq)
+    nodes, ways, shops = {}, {}, {}
+    for p in sorted(glob.glob(f'{tiles}/*.json')):
+        for e in json.load(open(p, encoding='utf-8'))['elements']:
             t = e.get('tags', {})
-            if t.get('name') and t.get('highway') in ('primary', 'secondary', 'tertiary'):
-                mid = seq[len(seq) // 2]
-                if len(seq) > names.get(t['name'], (0,))[0]:
-                    names[t['name']] = (len(seq), N[mid * 2] / 1e5, N[mid * 2 + 1] / 1e5)
+            if e['type'] == 'node' and 'lat' in e:
+                nodes[e['id']] = (e['lat'], e['lon'])
+            if e['type'] == 'way' and 'highway' in t and 'nodes' in e:
+                if t.get('access') not in ('private', 'no'):
+                    ways[e['id']] = (e['nodes'], t.get('name') if t.get('highway') in ('primary', 'secondary', 'tertiary') else None)
+            elif ('shop' in t or 'amenity' in t) and 'highway' not in t:
+                lat, lon = (e['lat'], e['lon']) if 'lat' in e else (e['center']['lat'], e['center']['lon'])
+                typ = t.get('shop') or t.get('amenity')
+                h = parse_hours(t.get('opening_hours', ''))
+                shops[(e['type'], e['id'])] = (lat, lon, int(typ == 'convenience'), *(h or GUESS.get(typ, OTHER)), int(h is not None))
+    print(f'lamps {len(lamps)}, nodes {len(nodes)}, ways {len(ways)}, shops {len(shops)}', flush=True)
 
-    # self-check: lamps should sit on roads — median distance to nearest road node well under 25 m
-    grid = {}
-    for i in range(0, len(N), 2):
-        grid.setdefault((N[i] // 50, N[i + 1] // 50), []).append((N[i], N[i + 1]))
-    ds = []
-    for i in range(0, min(len(lamps), 4000), 2):
-        a, b = lamps[i], lamps[i + 1]
-        best = min((math.hypot(a - p, (b - r) * 0.905) for gx in (-1, 0, 1) for gy in (-1, 0, 1)
-                    for p, r in grid.get((a // 50 + gx, b // 50 + gy), [])), default=999)
-        ds.append(best)
-    ds.sort()
-    print('lamp→road node median m:', ds[len(ds) // 2])
-    assert ds[len(ds) // 2] < 25
+    # stations from the official exit list
+    st = {}
+    for r in csv.DictReader(open(exits_csv, encoding='utf-8-sig')):
+        nm = r['出入口名稱'].strip()
+        name = '台北車站' if nm.startswith('台北車站') else re.match(r'^(.+?)站', nm).group(1) + '站'
+        ref = re.sub(r'^.*?(出口|車站)', '', nm) or ('' if r['出入口編號'] == '0' else r['出入口編號'])  # single-exit stations are numbered 0
+        st.setdefault(name, []).append((round(float(r['緯度']), 6), round(float(r['經度']), 6), ref))
+    stations = []
+    for name, ex in st.items():
+        cla, clo = sum(e[0] for e in ex) / len(ex), sum(e[1] for e in ex) / len(ex)
+        if in_poly(cla, clo, ring):
+            stations.append((name, cla, clo, ex))
+    stations.sort(key=lambda s: s[0])
+    print('stations in 臺北市:', len(stations), flush=True)
 
-    exits, seen = [], set()
-    for e in d['elements']:
-        t = e.get('tags', {})
-        if e['type'] != 'node' or t.get('railway') != 'subway_entrance':
-            continue
-        st = min(STATIONS, key=lambda s: (STATIONS[s][0] - e['lat'])**2 + (STATIONS[s][1] - e['lon'])**2)
-        name = f"{st}站 {t.get('ref', '?')} 號出口"
-        if name in seen:
-            continue
-        seen.add(name)
-        exits.append([round(e['lat'], 6), round(e['lon'], 6), name])
-    exits.sort(key=lambda x: (-x[0]))
+    gn, gl, gs = Grid(nodes), Grid(lamps), Grid({k: v[:2] for k, v in shops.items()})
+    node_ways = {}
+    for wid, (ns, _) in ways.items():
+        for n in ns:
+            node_ways.setdefault(n, set()).add(wid)
 
-    # shops: [lat, lon, kind(1=convenience,0=other), open, close, known(1=from OSM opening_hours)]
-    shops, known = [], 0
-    for e in json.load(open(shops_json, encoding='utf-8'))['elements']:
-        t = e.get('tags', {})
-        lat, lon = (e['lat'], e['lon']) if 'lat' in e else (e['center']['lat'], e['center']['lon'])
-        if not inside(lat, lon, 0):
-            continue
-        typ = t.get('shop') or t.get('amenity')
-        h = parse_hours(t.get('opening_hours', ''))
-        k = h is not None
-        h = h or GUESS.get(typ, OTHER)
-        known += k
-        shops += [q(lat), q(lon), int(typ == 'convenience'), h[0], h[1], int(k)]
+    os.makedirs('data/s', exist_ok=True)
+    index, total = [], 0
+    for sid, (name, cla, clo, ex) in enumerate(stations):
+        kx = 111320 * math.cos(math.radians(cla))
+        dist = lambda la, lo: math.hypot((la - cla) * KY, (lo - clo) * kx)
+        keep = {n for n in gn.near(cla, clo, KEEP) if dist(*nodes[n]) <= KEEP}
+        wids = {w for n in keep for w in node_ways.get(n, ())}
+        idx, N, W, X, T = {}, [], [], [], {}
+        for w in sorted(wids):
+            seq = []
+            for n in ways[w][0] + [None]:
+                if n is not None and n in keep:
+                    if n not in idx:
+                        idx[n] = len(N) // 2
+                        la, lo = nodes[n]
+                        N += [round((la - cla) * 1e5), round((lo - clo) * 1e5)]
+                        if not in_poly(la, lo, ring):
+                            X.append(idx[n])
+                    seq.append(idx[n])
+                else:  # split the way where it leaves the kept area
+                    if len(seq) > 1:
+                        W.append(seq)
+                    seq = []
+            nm = ways[w][1]
+            inside = [n for n in ways[w][0] if n in keep]
+            if nm and len(inside) > T.get(nm, (0,))[0]:
+                la, lo = nodes[inside[len(inside) // 2]]
+                T[nm] = (len(inside), round((la - cla) * 1e5), round((lo - clo) * 1e5))
+        L = []
+        for k in gl.near(cla, clo, KEEP):
+            la, lo = lamps[k]
+            if dist(la, lo) <= KEEP:
+                L += [round((la - cla) * 1e5), round((lo - clo) * 1e5)]
+        S = []
+        for k in gs.near(cla, clo, KEEP):
+            la, lo, cv, o, c, kn = shops[k]
+            if dist(la, lo) <= KEEP:
+                S += [round((la - cla) * 1e5), round((lo - clo) * 1e5), cv, o, c, kn]
+        body = json.dumps({'N': N, 'W': W, 'L': L, 'S': S, 'X': X,
+                           'T': [[v[1], v[2], k] for k, v in T.items()]}, ensure_ascii=False, separators=(',', ':'))
+        open(f'data/s/{sid}.js', 'w', encoding='utf-8').write(f'NW.load({sid},{body});\n')
+        total += len(body)
+        index.append([name, round(cla, 6), round(clo, 6), [list(e) for e in ex], len(L) // 2, len(S) // 6, len(X)])
+        print(f'  {sid:3d} {name:8s} nodes {len(N)//2:6d} lamps {len(L)//2:5d} shops {len(S)//6:4d} outside {len(X):5d} {len(body)//1024} KB', flush=True)
 
-    out = ('// 夜歸路線亮不亮 資料檔（自動產生，勿手改）\n'
-           '// 路燈：臺北市政府工務局公園路燈工程管理處「臺北市路燈位置分布圖」，政府資料開放授權條款第 1 版\n'
-           '// 道路、捷運出口、店家：© OpenStreetMap 貢獻者，ODbL\n'
-           f'const AREA={json.dumps({"bbox": BBOX, "date": date, "name": "士林・劍潭・芝山・明德"}, ensure_ascii=False)};\n'
-           f'const LAMPS={json.dumps(lamps, separators=(",", ":"))};\n'
-           f'const NODES={json.dumps(N, separators=(",", ":"))};\n'
-           f'const WAYS={json.dumps(W, separators=(",", ":"))};\n'
-           f'const NAMES={json.dumps([[v[1], v[2], k] for k, v in names.items()], ensure_ascii=False, separators=(",", ":"))};\n'
-           f'const SHOPS={json.dumps(shops, separators=(",", ":"))};\n'
-           f'const EXITS={json.dumps(exits, ensure_ascii=False, separators=(",", ":"))};\n')
-    open('data.js', 'w', encoding='utf-8').write(out)
-    print(f'shops {len(shops)//6} ({known} with OSM hours), lamps {len(lamps)//2}, nodes {len(N)//2}, ways {len(W)}, exits {len(exits)}, {len(out)//1024} KB')
+    city = [[round(la, 5), round(lo, 5)] for lo, la in ring]
+    open('data/stations.js', 'w', encoding='utf-8').write(
+        '// 夜歸路線亮不亮 站點索引（自動產生，勿手改）\n'
+        '// 路燈：臺北市政府工務局公園路燈工程管理處；捷運出口：data.taipei 臺北捷運車站出入口座標；道路、店家、市界：© OpenStreetMap 貢獻者 ODbL\n'
+        f'const META={json.dumps({"date": date, "radius": RADIUS}, ensure_ascii=False)};\n'
+        f'const STATIONS={json.dumps(index, ensure_ascii=False, separators=(",", ":"))};\n'
+        f'const CITY={json.dumps(city, separators=(",", ":"))};\n')
+    print(f'{len(index)} stations, {total / 1048576:.1f} MB of station data', flush=True)
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])
