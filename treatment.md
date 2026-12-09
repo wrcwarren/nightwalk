@@ -1,111 +1,101 @@
-# treatment: 夜歸路線亮不亮 (v2)
+# treatment: 夜歸路線亮不亮 (v3)
+
+## Why v3
+
+v2 borrowed 楊德昌《牯嶺街少年殺人事件》: fixed wide frames, hard power-cut edits, a flashlight cursor. The user's verdict was that it read like a slide deck:
+
+- The navigation was lost. Once a station was picked, there was no way back.
+- The 100+ station dots were too small to hit.
+- There was no visible light and no lit street.
+- There was no motion.
+
+Fixed frames were the wrong mechanism for a tool whose whole subject is *where the light is in a moving city*. v3 re-casts the film.
 
 ## Mode
 
-A single-view tool with one task: pick a station, set the hour, find home with a flashlight, and read the verdict. The cinema budget goes into three things:
+A guided tool in three scenes: city → district → station. Each scene has one obvious next action, and a way back is always on screen:
 
-- the opening shot,
-- the flashlight the reader holds,
-- the moment the verdict appears.
+- the breadcrumb;
+- 「← 回到臺北市全圖」 / 「← 換一站」;
+- Esc.
 
-Everything else is a quiet instrument.
+The cinema budget goes into the light itself (every one of the 145,919 lamps is drawn), the camera between scenes, and the walk home.
 
 ## Logline
 
-Someone who gets off the MRT late at night wants to walk home where there is light. They can't see which stretches are dark, because a map only shows roads. Holding a flashlight over the dark city, they find home, and the walk back is laid out as lamp, shop window, and darkness.
+Someone who gets off the MRT late at night wants to walk home where there is light. A street map only shows roads, so they can't see which stretches are dark. Flying down into their own neighbourhood of lamps, they watch the walk home drawn in light and see exactly where it goes dark.
 
 ## Audience arc
 
 - **Arrives believing:** "The way home is fine; it is lit."
-- **Leaves knowing:** "At 1 a.m. there are 3 dark stretches, the worst 85 m just before my lane; turning one corner earlier removes two."
+- **Leaves knowing:** "At 1 a.m. there is one dark stretch, 72 m, right outside the exit, and a brighter route costs 120 m more."
 
 ## Casting
 
 | Director / film | Mechanism for this problem | Risk / wrong for |
 |---|---|---|
-| **楊德昌《牯嶺街少年殺人事件》(1991)** ✔ | A city at night where the light sources are things people hold or switch: a stolen flashlight, a bulb, power cuts. Fixed wide frames full of shadow holes. | Too dark to read, so the words live on intertitle cards, not in the frame. |
-| 侯孝賢／李屏賓《海上花》 | One lamp against one window; oil-painting interiors. | Interior only, with no street. Also cast in the previous production (老街環域地圖), so set aside. |
-| Michael Mann《Collateral》 | Digital night, the city's mixed sodium and fluorescent light. | Thriller energy: it turns a walk home into danger porn. Set aside. |
+| **Michael Mann《Collateral》(2004)** ✔ | Night aerials over a city made only of its own lights: the grid of streets read as lines of sodium and LED, the camera moving through it. | Thriller energy. Kept out of the copy, the colour and the pace: no red alarms, the camera eases. |
+| 楊德昌《牯嶺街少年殺人事件》 | Fixed frames, a held flashlight, power cuts. | Tried in v2. Static, and the tool read as slides. Set aside. |
+| 侯孝賢／李屏賓《海上花》 | One lamp, one window, an interior. | It has no street. Set aside. |
 
-**Competitor test:** a different product could not use this direction unchanged, because its signature (a flashlight you hold over real lamp data) only works where the data is light sources.
+**Competitor test:** the frame is built from this city's real lamp records (position, LED or sodium type, wattage). Another product would have nothing to draw.
 
 ## Mechanisms
 
-Sources are in `research/a-brighter-summer-day.md`.
+These are interpretations [I] of night-aerial cinematography, not sourced shot analysis.
 
-1. **The bulb switched on during the credits** [S Bordwell]. This is shot one, the loader. The page opens black. One bare bulb at the top of the panel flickers on twice and holds, and the title is lit by it. Only then does the city's outline come up.
-2. **The stolen flashlight** [S BFI, Bordwell]. This is the reader's cursor.
-   - On the map, the pointer is a soft beam about 120 px wide. The faint road network is revealed only inside the beam, so the reader searches the dark for home.
-   - On touch devices, the beam sits where the finger last was.
-   - After the tap, the same beam walks the route from the exit to home.
-3. **Power cuts** [S Bordwell]. These are the cuts.
-   - Changing station is a hard cut: about 140 ms of black, then the new fixed frame. There is no flyTo pan.
-   - Moving the hour later switches shops off instantly, with no fade.
-   - Nothing in the tool fades up.
-4. **Fixed wide frames, held** [S BFI; S Bordwell, about 28 s per shot]. This is the camera.
-   - Each station is one composed frame: the station and a radius of about 1.2 km, framed once.
-   - The camera never follows the beam. It reframes only when the reader asks (a dark-stretch row, the station cut).
-5. **Shadow holes and doorways** [S Bordwell]. This is the composition.
-   - Dark stretches are holes in the ribbon, in the one accent.
-   - The panel is the wall around a doorway: the map sits inside a thick dark frame, not edge to edge.
-6. **Intertitles** [I: the film's era of making; no source on its title cards]. This is the type.
-   - Each step is one card of Ming-style serif text that appears alone, like a title card between scenes.
-   - Finished steps collapse into a one-line slate at the top (士林站 · 23:00 · 家).
+1. **The city switches on.**
+   - The first shot is black. The districts' lamps ignite one district at a time, each lamp flickering as it comes on.
+   - Meanwhile the camera eases from a top-down view to a 58° oblique.
+   - The title card holds, then the letterbox opens.
+   - Skippable by any key or tap.
+2. **Light is the map.**
+   - There are no base tiles. Every street lamp is an additive point of light in its real colour: LED warm white, sodium orange, other cool white. Lamps of 140 W or more are drawn larger.
+   - Streets are drawn only by the light they get: lamp-lit lines glow warm, shop-lit lines glow green-white, dark lines barely show.
+3. **Aerial descent between scenes.**
+   - Each scene change is a camera move, never a cut: city at 42° → district fly-in → station at 55°, which lands on its 1.2 km circle with everything outside dimmed.
+   - Going back flies back out.
+4. **The walk.**
+   - After the guess, the frame letterboxes and the camera drops to 64° behind a moving light, which walks the route from the exit to home.
+   - The route draws itself behind the light. A caption gives metres and the current light (路燈下／店家光／暗).
+   - Then the camera rises to show the whole route. Skippable.
+5. **Time is a dimmer.** Dragging the hour later switches off shop-lit streets as their shops close.
 
 ## Lead: the light on the walk home
 
-States (they belong to one subject, the light the reader carries):
-
-1. A bare bulb (the loader)
-2. A flashlight beam searching the dark city
-3. The beam walking the route
-4. The route as a lit / shop-lit / dark ribbon
-5. The hour moving later: shop light going out along the ribbon
-6. The brighter alternative laid beside it
+1. The city igniting.
+2. The district seen from above.
+3. The neighbourhood inside its 1.2 km circle.
+4. The light walking home.
+5. The finished route as lamp, shop and dark segments.
+6. The same route at a later hour, with shop light gone.
 
 ## GRADE
 
-**Unmeasured.** No stills were measured; the values below are built from the sourced light sources. Stills are requested in the asset call.
+**Unmeasured.** The colour comes from the data (the lamp types), not from stills.
 
 | Item | Value |
 |---|---|
-| Source | Practical light only: a tungsten bulb and street lamps (warm), shop and classroom fluorescent (cold green-white), the flashlight (warm white). |
-| Blacks | Lifted only slightly, with a green-brown cast: `#0a0b09`. Never `#000`. |
-| Highlights | Held. Warm halation only around sources (`#e7a35a` at low strength). No global glow. |
-| Hues | Ground `#0a0b09`; ink `#ddd3bb` (paper under a bulb); lamp `#f0cf8a`; fluorescent `#cfe8d6`; accent `#c8553d`, meaning "dark stretch", about 3% of the frame. |
-| Banned hues | Blue, purple, cyan, pure white. |
-| Grain | Fine print grain on the map canvas, about 4% opacity, frozen in reduced motion. |
-| Costume refused | No 1960s posters, no Elvis, no school uniforms, no baseball bat, no film-title lettering. |
+| Ground | `#030304`: night, with no base map. |
+| Lamps | LED `(1, .83, .58)`, sodium `(1, .5, .15)`, other `(.92, .95, 1)`. Additive, with exposure falling as the camera descends so that streets don't blow out. |
+| Shop light | Green-white. |
+| Accent | Red, used only for dark stretches on the route. |
+| Banned | Gradients, glass, purple. |
 
 ## ART / UI map
 
 | Element | Treatment |
 |---|---|
-| Shape | Rectangular openings (doorways, cupboard bunk, windows); 1 px rules; no radii. |
-| Material | Dark plaster wall around a lit opening. The panel is the wall, the map is the room seen through the door. |
-| Type | Ming-style serif (Noto Serif TC) for every card and number; the system sans only for the small method notes. |
-| Controls | Text with a rule under it. The hour is a dimmer with a brass-coloured thumb. The station picker is a typed search over a list. |
-| Station plates | Small square lamps with the station name, the same mark as the bulb. |
-| Progress | The slate line at the top: finished steps as one line of text. |
-| Focus ring | A lamp-coloured 2 px outline. |
-
-## POSTER
-
-The film's poster was not found [I]. Grammar borrowed from the mechanism: one small light in a large dark field, with the title set small beside it. Used for the first frame and the OG image.
-
-## Award pass (compressed)
-
-| Item | Decision |
-|---|---|
-| World object | The bulb / flashlight. It is the loader, the cursor, the beam walk, the station plates, the focus ring, and the bulb on the verdict card. |
-| Loader | The bulb flickers on. |
-| Cuts | Power cuts (hard black). |
-| Accent | `#c8553d`, meaning "dark stretch", and nothing else. |
-| Type switch | Serif cards ↔ sans notes. Display extreme: the verdict number at 88 px. |
-| The visitor's verb | Hold the flashlight over the city, find home. |
-| Triggers | Autoplay (bulb), hover / touch (beam), click (home), drag (hour), click (brighter route). |
+| Panel | One dark panel on the left (a bottom sheet on phones) holding one step at a time; 1 px rules; no radii. |
+| Navigation | Breadcrumb in the masthead (臺北市 › 大安區 › 台電大樓站 › 23:00 出站 › 家); back buttons at the top of each panel. |
+| Targets | 12 district buttons, then 2 to 11 station buttons per district, each a full-width tile. The map labels can also be clicked; station markers grow only inside the chosen district. |
+| Type | Noto Serif TC for titles and numbers; system sans for notes. |
+| Legend | Bottom right: lamp, shop, dark, dark on the route. |
 
 ## Coverage
 
-- **Screened:** desktop 1280×800 and phone 375×812.
-- **Reduced motion:** no flicker, no beam walk, no grain motion; the light colours are kept.
+- **Screened:**
+  - desktop 1280×800: intro, city, district, station, home, guess, walk, result, back, Esc;
+  - phone 375×812: intro, district, station, hash link, walk, result.
+- **Reduced motion:** no intro animation and no walk; the lamps are lit at once and the route appears directly.
+- **No WebGL:** a message explains that the map needs WebGL.

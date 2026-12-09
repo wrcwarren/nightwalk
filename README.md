@@ -15,10 +15,10 @@ It counts the dark stretches and checks whether a slightly longer walk is bright
 
 ## How to use
 
-1. Type a station name, or click a station on the city map. The map cuts straight to that station.
+1. Type a station name, or pick a district and then a station. The camera flies down to that station. The breadcrumb, the 「←」 back buttons and Esc go back a level.
 2. Set the time you leave the station (21:00–03:00) and press 「就這個時間」 ("this time").
 3. Tap your home. On a desktop, a torch beam under the mouse shows the streets. You can also press 「用地圖正中央當作我家」 ("use the centre of the map as my home").
-4. Guess how many dark stretches there are, or skip the guess. The beam then walks the route and the lamps come on.
+4. Guess how many dark stretches there are, or skip the guess. The camera then follows a light along the route.
 5. Drag 「換個時間看」 ("try another time") to see the same walk at a later hour. Press 「改走比較亮的路」 ("take the brighter route") to compare routes.
 6. Copy the link to share the walk, or download the dark stretches as a CSV.
 
@@ -48,7 +48,8 @@ All data was downloaded on 2026-12-08.
 
 The data files are:
 
-- `data/stations.js`: the station list, exits and city outline. Loaded with the page.
+- `data/stations.js`: the station list, exits, districts and city outline. Loaded with the page.
+- `data/lamps.js`: all 145,919 lamps packed as base64 (position, district, lamp type, high wattage), drawn by a WebGL layer on a [MapLibre GL JS](https://maplibre.org/) map with no base tiles. Loaded with the page.
 - `data/s/<n>.js`: one file per station, holding that station's roads, lamps and shops. A station's file is loaded only when the station is picked.
 
 The station files are loaded with `<script>` tags, so the page also works when opened straight from disk (`file://`).

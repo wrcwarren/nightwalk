@@ -3,214 +3,309 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>夜歸路線亮不亮｜臺北捷運站走回家，這條路有多暗？</title>
-<meta name="description" content="選一個臺北捷運站、你出站的時間，拿手電筒在地圖上找到你家：看走回家的路上，哪裡有路燈、哪裡靠還開著的店家照亮、哪裡真的暗。">
-<meta name="theme-color" content="#0a0b09">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>夜歸路線亮不亮｜臺北 14 萬盞路燈，照得到你回家的路嗎？</title>
+<meta name="description" content="臺北市 74 個捷運站、14 萬多盞路燈與深夜還開著的店：選一站、選出站時間、點你家，看走回家的路上哪裡亮、哪裡暗。">
+<meta name="theme-color" content="#030304">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ground:#0a0b09;--wall:#11120f;--rule:#24251f;--ink:#ddd3bb;--dim:#8f8a7b;--faint:#5b584f;
-  --lamp:#f0cf8a;--halo:#e7a35a;--fluo:#cfe8d6;--beam:#fff1d2;--dark:#c8553d;
+  --night:#030304;--panel:rgba(7,7,6,.9);--rule:#2a2822;--ink:#e8dcc2;--dim:#9a917d;--faint:#5f5a4e;
+  --lamp:#ffcf8a;--sodium:#ff9a3c;--fluo:#bff2d6;--beam:#fff3da;--dark:#ff5a3c;
   --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;--sans:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--ground);color:var(--ink);font:15px/1.7 var(--serif)}
-::selection{background:var(--lamp);color:var(--ground)}
-body{display:grid;grid-template-columns:400px 1fr;height:100vh;height:100dvh;overflow:hidden}
-#wall{position:relative;background:var(--wall);display:flex;flex-direction:column;padding:34px 34px 20px;overflow-y:auto;z-index:2}
-#door{position:relative;margin:22px 22px 22px 0;border:1px solid var(--rule);background:var(--ground);overflow:hidden}
-#map{position:absolute;inset:0;background:var(--ground)}
-.bulb{display:flex;align-items:center;gap:14px;margin-bottom:6px}
-.bulb i{position:relative;width:12px;height:12px;border-radius:50%;background:var(--lamp);box-shadow:0 0 6px 2px rgba(240,207,138,.85),0 0 28px 10px rgba(231,163,90,.35),0 0 80px 30px rgba(231,163,90,.10);flex:none}
-.on .bulb i{animation:flick 1.4s steps(1) both}
-@keyframes flick{0%{opacity:0}18%{opacity:1}24%{opacity:.15}30%{opacity:1}52%{opacity:.35}58%,100%{opacity:1}}
-h1{font:900 34px/1.15 var(--serif);margin:0;letter-spacing:.06em}
-.sub{margin:6px 0 0 26px;color:var(--dim);font-size:14px}
-.on h1,.on .sub{animation:lit 1.4s steps(1) both}
-@keyframes lit{0%{opacity:0}18%{opacity:1}24%{opacity:.2}30%,100%{opacity:1}}
-#slate{margin:26px 0 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:2px 14px;min-height:46px;align-items:center;font-size:14px}
-#slate button{color:var(--ink);padding:2px 0;border:0;border-bottom:1px dotted var(--faint)}
-#slate button:hover{border-bottom-color:var(--lamp)}
-#slate .ph{color:var(--faint)}
-.card{margin-top:30px}
-.card h2{font:600 24px/1.45 var(--serif);margin:0 0 14px;letter-spacing:.03em}
-.card p{margin:0 0 10px}
-.note{color:var(--dim);font:13px/1.7 var(--sans)}
-button,input,select{font:inherit;color:var(--ink);background:transparent;border:0;border-radius:0}
-button{cursor:pointer;padding:9px 0;border-bottom:1px solid var(--rule);text-align:left}
-button:hover{border-bottom-color:var(--ink)}
-button:disabled{opacity:.35;cursor:default}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:15px/1.7 var(--serif)}
+::selection{background:var(--lamp);color:#000}
+button,input{font:inherit;color:inherit;background:none;border:0;border-radius:0}
+button{cursor:pointer}
 :focus-visible{outline:2px solid var(--lamp);outline-offset:3px}
-input[type=search]{width:100%;padding:10px 0;border-bottom:1px solid var(--ink);font-size:18px}
+[hidden]{display:none!important}
+#map{position:fixed;inset:0}
+.maplibregl-canvas{outline:none}
+/* the print: vignette over the whole frame */
+#vig{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse 75% 70% at 55% 50%,transparent 45%,rgba(0,0,0,.55) 100%)}
+/* letterbox: shown while the camera is moving on its own */
+.lb{position:fixed;left:0;right:0;height:0;background:#000;z-index:40;transition:height .9s cubic-bezier(.6,0,.2,1)}
+.lb.t{top:0}.lb.b{bottom:0}
+body.cine .lb{height:11vh}
+body.cine #key,body.cine .maplibregl-ctrl-bottom-right{opacity:0;pointer-events:none}
+/* title card, then the masthead */
+#title{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:opacity .8s}
+#title h1{white-space:nowrap;font:900 clamp(34px,6vw,84px)/1.1 var(--serif);letter-spacing:.14em;margin:0;color:var(--beam);text-shadow:0 0 30px rgba(255,170,80,.35)}
+#title p{margin:18px 0 0;font-size:clamp(15px,1.6vw,20px);letter-spacing:.2em;color:var(--dim)}
+#title .count{color:var(--lamp);font-variant-numeric:tabular-nums}
+body:not(.intro) #title{opacity:0}
+.intro #title h1{animation:flick 1.6s steps(1) both}
+@keyframes flick{0%{opacity:0}14%{opacity:1}20%{opacity:.1}27%{opacity:1}46%{opacity:.3}52%,100%{opacity:1}}
+#top{position:fixed;z-index:30;left:24px;top:20px;right:24px;display:flex;align-items:flex-start;gap:18px;pointer-events:none;transition:opacity .8s}
+.intro .maplibregl-marker{visibility:hidden}
+.intro #top,.intro #panel,.intro .maplibregl-ctrl{opacity:0;pointer-events:none!important}
+#top>*{pointer-events:auto}
+.mast{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.mast i{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 6px 2px rgba(255,207,138,.9),0 0 24px 8px rgba(255,154,60,.35)}
+.mast b{font:900 21px var(--serif);letter-spacing:.12em;text-shadow:0 0 12px #000}
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:2px;font-size:15px;text-shadow:0 0 8px #000,0 0 3px #000}
+#crumbs button{padding:3px 6px;color:var(--dim);border-bottom:1px solid transparent}
+#crumbs button:hover{color:var(--ink);border-bottom-color:var(--lamp)}
+#crumbs button[aria-current]{color:var(--ink)}
+#crumbs .sep{color:var(--faint)}
+#about-btn{margin-left:auto;color:var(--dim);font-size:14px;padding:3px 8px;border:1px solid var(--rule);background:rgba(0,0,0,.5)}
+#about-btn:hover{color:var(--ink);border-color:var(--lamp)}
+/* the panel: one step at a time */
+#panel{position:fixed;z-index:20;left:24px;top:84px;width:384px;max-height:calc(100% - 108px);overflow-y:auto;background:var(--panel);border:1px solid var(--rule);padding:22px 24px 24px;transition:opacity .6s,transform .6s}
+body.cine #panel{opacity:0;transform:translateX(-24px);pointer-events:none}
+#panel h2{font:600 25px/1.4 var(--serif);margin:0 0 14px;letter-spacing:.04em}
+#panel p{margin:0 0 10px}
+.note{color:var(--dim);font:13px/1.75 var(--sans)}
+.kicker{font:12px var(--sans);letter-spacing:.2em;color:var(--faint);margin:0 0 6px}
+input[type=search]{width:100%;padding:10px 2px;border-bottom:1px solid var(--ink);font-size:19px}
 input[type=search]::placeholder{color:var(--faint)}
-#hits{list-style:none;margin:8px 0 0;padding:0;columns:2;column-gap:18px}
-#hits li{break-inside:avoid}
-#hits button{width:100%;font-size:16px;padding:7px 0}
-.dimmer{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.hour{font:900 44px/1 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:10px 0 0;cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(90deg,var(--lamp),var(--faint))}
-input[type=range]::-moz-range-track{height:1px;background:linear-gradient(90deg,var(--lamp),var(--faint))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-11px;background:var(--lamp);box-shadow:0 0 14px rgba(231,163,90,.6)}
-input[type=range]::-moz-range-thumb{width:14px;height:22px;border:0;border-radius:0;background:var(--lamp)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.grid button,.hits button{border:1px solid var(--rule);padding:11px 12px;text-align:left;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:rgba(255,255,255,.015)}
+.grid button:hover,.hits button:hover,.grid button:focus-visible{border-color:var(--lamp);background:rgba(255,207,138,.06)}
+.grid small{color:var(--faint);font:12px var(--sans)}
+.hits{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.back{color:var(--dim);font-size:14px;padding:2px 0;margin-bottom:12px;border-bottom:1px solid transparent}
+.back:hover{color:var(--ink);border-bottom-color:var(--lamp)}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.shead h2{margin:0!important}
+.tabs{list-style:none;display:flex;margin:0 0 18px;padding:0;border-bottom:1px solid var(--rule)}
+.tabs li{flex:1}
+.tabs button{width:100%;padding:8px 0;font-size:14px;color:var(--faint);border-bottom:2px solid transparent;margin-bottom:-1px;text-align:center}
+.tabs button:not(:disabled):hover{color:var(--ink)}
+.tabs button[aria-current]{color:var(--lamp);border-bottom-color:var(--lamp)}
+.tabs button:disabled{cursor:default}
+.hour{font:900 56px/1 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums;text-shadow:0 0 20px rgba(255,170,80,.35)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:transparent;margin:6px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--lamp),#3b3426)}
+input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,var(--lamp),#3b3426)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-12px;background:var(--lamp);box-shadow:0 0 16px rgba(255,170,80,.8)}
+input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radius:0;background:var(--lamp)}
 .ticks{display:flex;justify-content:space-between;color:var(--faint);font:11px var(--sans)}
-.go{margin-top:18px;font-size:17px;border-bottom-color:var(--lamp)}
-.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 10px}
-.opts button{border:1px solid var(--rule);padding:12px 0;text-align:center;font-size:17px}
-.opts button:hover{border-color:var(--lamp)}
-.quiet{color:var(--dim);border:0;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
-.verdict{background:#000;padding:26px 22px 20px;border:1px solid var(--rule)}
-.verdict .row{display:flex;align-items:baseline;gap:10px}
-.verdict .n{font:900 88px/.9 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums}
-.verdict .n.d{color:var(--dark)}
+.go{margin-top:18px;width:100%;padding:13px 14px;font-size:17px;text-align:left;background:var(--lamp);color:#160f05;font-weight:600}
+.go:hover{background:var(--beam)}
+.ghost{padding:9px 0;border-bottom:1px solid var(--rule);text-align:left;width:100%}
+.ghost:hover{border-bottom-color:var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 12px}
+.opts button{border:1px solid var(--rule);padding:14px 0;font-size:18px}
+.opts button:hover{border-color:var(--lamp);background:rgba(255,207,138,.06)}
+.quiet{color:var(--dim);text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+.verdict{display:flex;align-items:baseline;gap:10px}
+.verdict .n{font:900 96px/.9 var(--serif);color:var(--beam);font-variant-numeric:tabular-nums;text-shadow:0 0 26px rgba(255,170,80,.35)}
+.verdict .n.d{color:var(--dark);text-shadow:0 0 26px rgba(255,90,60,.4)}
 .verdict .u{font:600 24px var(--serif)}
-.verdict p{margin:14px 0 0}
-.bar{display:flex;height:6px;margin:18px 0 8px;background:var(--rule)}
+.bar{display:flex;height:6px;margin:16px 0 8px;background:#1b1a17}
 .bar i{display:block;height:100%}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font:12px var(--sans);color:var(--dim);font-variant-numeric:tabular-nums}
-.legend span::before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;background:var(--c)}
-#rGuess{margin-top:14px;color:var(--ink)}
-#rList{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--rule)}
-#rList button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:10px 0}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--c);box-shadow:0 0 6px var(--c)}
+#rGuess{margin-top:12px}
+#rList{list-style:none;margin:14px 0 0;padding:0;border-top:1px solid var(--rule)}
+#rList button{width:100%;display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule);text-align:left}
+#rList button:hover{color:var(--beam)}
 #rList .m{color:var(--dark);white-space:nowrap;font-variant-numeric:tabular-nums}
-.again{margin-top:22px;border-top:1px solid var(--rule);padding-top:12px}
-.again .dimmer .hour{font-size:28px}
-.acts{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:14px}
-details.method{margin-top:auto;padding-top:22px;font:12px/1.75 var(--sans);color:var(--dim)}
-details.method summary{cursor:pointer;color:var(--dim);list-style:none;border-top:1px solid var(--rule);padding-top:10px}
-details.method summary::-webkit-details-marker{display:none}
-details.method a{color:var(--dim)}
-details.method p{margin:8px 0 0}
-#night{position:absolute;inset:0;z-index:450;pointer-events:none}
-#grain{position:absolute;inset:-50%;z-index:460;pointer-events:none;opacity:.05;mix-blend-mode:screen;animation:grain .5s steps(4) infinite}
-@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
-#cut{position:absolute;inset:0;z-index:800;background:#000;pointer-events:none;opacity:0}
-#cut.on{opacity:1}
-#caption{position:absolute;left:18px;bottom:14px;z-index:700;font:600 13px var(--serif);color:var(--dim);letter-spacing:.08em;pointer-events:none;text-shadow:0 0 4px #000}
-#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:900;background:#000;border:1px solid var(--rule);padding:8px 16px;max-width:88%;font-size:14px;pointer-events:none}
-.leaflet-container{background:var(--ground);font:inherit}
-.leaflet-container.beam{cursor:none}
-.leaflet-container.tap{cursor:crosshair}
-.leaflet-control-attribution{background:rgba(10,11,9,.85)!important;color:var(--faint)!important;font:10px var(--sans)}
-.leaflet-control-attribution a{color:var(--faint)!important}
-.leaflet-bar{border:0!important}
-.leaflet-bar a{background:var(--wall)!important;color:var(--ink)!important;border:1px solid var(--rule)!important;border-radius:0!important}
+.again{margin-top:20px;padding-top:12px;border-top:1px solid var(--rule)}
+.again .hour{font-size:32px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.acts{display:grid;gap:0;margin-top:14px}
+/* map legend */
+#key{position:fixed;z-index:20;right:24px;bottom:36px;background:var(--panel);border:1px solid var(--rule);padding:10px 14px;font:12px/1.9 var(--sans);color:var(--dim)}
+#key div{display:flex;align-items:center;gap:10px}
+#key i{display:inline-block;width:26px;height:3px}
+/* markers */
+.dst{font:600 19px var(--serif);letter-spacing:.3em;color:rgba(255,236,205,.82);text-shadow:0 0 10px #000,0 0 22px #000,0 0 3px #000;padding:6px 10px;white-space:nowrap;transition:opacity .5s}
+.dst:hover{color:var(--beam);text-shadow:0 0 14px rgba(255,170,80,.9),0 0 3px #000}
+.stn{display:flex;align-items:center;gap:8px;padding:10px;white-space:nowrap;transition:opacity .5s}
+.stn i{width:7px;height:7px;background:var(--beam);box-shadow:0 0 0 2px rgba(0,0,0,.7),0 0 10px 3px rgba(255,190,110,.75);transform:rotate(45deg);transition:transform .3s}
+.stn span{display:none;font:600 15px var(--serif);color:var(--beam);text-shadow:0 0 8px #000,0 0 3px #000,0 0 14px #000}
+.stn:hover i,.stn:focus-visible i{transform:rotate(45deg) scale(1.5)}
+.stn:hover span,.stn:focus-visible span{display:inline}
+body.sc-city .stn{opacity:.7}
+body.sc-city .stn i{width:5px;height:5px;box-shadow:0 0 0 1.5px rgba(0,0,0,.8),0 0 8px 2px rgba(255,190,110,.6)}
+body.sc-district .dst{opacity:.35;font-size:16px}
+body.sc-district .stn{opacity:.25;pointer-events:none}
+body.sc-district .stn.in{opacity:1;pointer-events:auto}
+body.sc-district .stn.in span{display:inline;font-size:17px}
+body.sc-district .stn.in i{width:12px;height:12px}
+body.sc-station .stn,body.sc-station .dst{display:none}
+.ex{display:flex;align-items:center;gap:6px;padding:8px;font:600 12px var(--sans);color:var(--lamp);text-shadow:0 0 6px #000,0 0 2px #000}
+.ex i{width:8px;height:8px;background:var(--lamp);box-shadow:0 0 0 2px #000,0 0 8px var(--lamp)}
+.ex.on{font:600 14px var(--serif);color:var(--beam)}
+.ex.on i{width:11px;height:11px;background:var(--beam)}
+.home{display:flex;align-items:center;gap:8px;font:600 15px var(--serif);color:var(--beam);text-shadow:0 0 8px #000;pointer-events:none}
+.home i{width:13px;height:13px;background:var(--beam);box-shadow:0 0 0 2px #000,0 0 18px 5px rgba(255,220,170,.8)}
+.walker{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #fff3da,0 0 50px 22px rgba(255,200,130,.55),0 0 120px 60px rgba(255,170,80,.18);pointer-events:none}
+#beam{position:fixed;z-index:4;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,240,210,.28),rgba(255,240,210,.08) 45%,transparent 70%)}
+#skip{position:fixed;z-index:45;right:28px;bottom:calc(11vh + 16px);color:var(--dim);border:1px solid var(--rule);padding:8px 14px;background:rgba(0,0,0,.6);font-size:14px}
+#skip:hover{color:var(--ink);border-color:var(--lamp)}
+#cap{position:fixed;z-index:45;left:0;right:0;bottom:calc(11vh + 18px);text-align:center;font:600 18px var(--serif);letter-spacing:.12em;color:var(--beam);text-shadow:0 0 10px #000;pointer-events:none;font-variant-numeric:tabular-nums}
+#toast{position:fixed;z-index:60;left:50%;top:76px;transform:translateX(-50%);background:#000;border:1px solid var(--rule);padding:9px 18px;max-width:88vw;font-size:14px}
+.maplibregl-ctrl-attrib{background:rgba(0,0,0,.6)!important;color:var(--faint)!important;font:10px var(--sans)}
+.maplibregl-ctrl-attrib a{color:var(--faint)!important}
+.maplibregl-ctrl-attrib-button{filter:invert(1)}
+.maplibregl-ctrl-group{background:var(--panel)!important;border:1px solid var(--rule);border-radius:0!important;box-shadow:none!important}
+.maplibregl-ctrl-group button+button{border-top:1px solid var(--rule)!important}
+.maplibregl-ctrl-group button span{filter:invert(.85)}
+.maplibregl-ctrl-bottom-right{bottom:120px}
+dialog{background:#0a0a09;color:var(--ink);border:1px solid var(--rule);max-width:620px;padding:26px 30px;font:14px/1.85 var(--sans)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{font:600 22px var(--serif);margin:0 0 10px}
+dialog a{color:var(--lamp)}
+dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--dim)}
 .sr{position:absolute;left:-9999px}
-[hidden]{display:none!important}
 @media (max-width:760px){
-  body{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;overflow:auto}
-  #door{grid-row:1;margin:0;border:0;border-bottom:1px solid var(--rule);height:58vh;position:sticky;top:0;z-index:3}
-  #wall{grid-row:2;padding:22px 20px 26px;overflow:visible}
-  h1{font-size:27px}
-  .card{margin-top:22px}
-  .card h2{font-size:21px}
-  #hits{columns:1}
+  #top{left:14px;right:14px;top:12px;flex-wrap:wrap;gap:4px 10px}
+  .mast b{font-size:17px}
+  #crumbs{width:100%;order:3;font-size:14px}
+  #crumbs button{padding:2px 4px}
+  #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-left:0;border-right:0;border-bottom:0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+  body.cine #panel{transform:translateY(30px)}
+  #panel h2{font-size:21px}
+  .hour{font-size:44px}
   .verdict .n{font-size:72px}
+  #key{right:10px;top:84px;bottom:auto;padding:6px 10px;font-size:11px}
+  .maplibregl-ctrl-bottom-right{display:none}
+  .dst{font-size:15px;letter-spacing:.2em}
+  #beam{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .on .bulb i,.on h1,.on .sub{animation:none}
-  #grain{animation:none}
+  .intro #title h1{animation:none}
+  .lb,#panel,#title,#top{transition:none}
 }
 </style>
 </head>
-<body>
-<aside id="wall">
-  <header>
-    <div class="bulb"><i aria-hidden="true"></i><h1>夜歸路線亮不亮</h1></div>
-    <p class="sub">臺北捷運站走回家，這條路有多暗？</p>
-  </header>
+<body class="intro cine sc-city">
+<div id="map" role="application" aria-label="臺北夜間地圖"></div>
+<div id="vig"></div>
+<div class="lb t"></div><div class="lb b"></div>
 
-  <nav id="slate" aria-label="已完成的步驟"><span class="ph">還沒開始。</span></nav>
+<div id="title" aria-hidden="true">
+  <h1>夜歸路線亮不亮</h1>
+  <p>臺北 <span class="count" id="tCount">145,919</span> 盞路燈，照得到你回家的路嗎？</p>
+</div>
 
-  <section class="card" id="c1" aria-labelledby="h1c">
-    <h2 id="h1c">你在哪一站下車？</h2>
-    <input id="q" type="search" placeholder="輸入站名，例如：士林" autocomplete="off" aria-describedby="qn" aria-controls="hits">
-    <ul id="hits" aria-label="符合的車站"></ul>
-    <p class="note" id="qn">也可以直接在地圖上點一個站。</p>
+<header id="top">
+  <div>
+    <div class="mast"><i aria-hidden="true"></i><b>夜歸路線亮不亮</b></div>
+  </div>
+  <nav id="crumbs" aria-label="目前位置"></nav>
+  <button id="about-btn" type="button">怎麼算的</button>
+</header>
+
+<aside id="panel" aria-live="polite">
+  <!-- city -->
+  <section id="pCity">
+    <p class="kicker">第一步　選站</p>
+    <h2>你在哪一站下車？</h2>
+    <input id="q" type="search" placeholder="輸入站名，例如：公館" autocomplete="off" aria-label="搜尋捷運站">
+    <ul class="hits" id="hits"></ul>
+    <p class="note" style="margin-top:16px">或先選行政區，也可以直接點地圖上的區名或站：</p>
+    <div class="grid" id="dGrid"></div>
   </section>
-
-  <section class="card" id="c2" hidden aria-labelledby="h2c">
-    <h2 id="h2c">幾點出站？</h2>
-    <div class="dimmer"><label class="note" for="t1">拖曳調整時間</label><output class="hour" id="o1" for="t1">23:00</output></div>
-    <input id="t1" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
-    <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
-    <p class="note">越晚，關門的店越多，靠招牌照亮的路就越暗。路燈整晚都亮著。</p>
-    <button class="go" id="g2" type="button">就這個時間 →</button>
+  <!-- district -->
+  <section id="pDist" hidden>
+    <button class="back" type="button" data-go="city">← 回到臺北市全圖</button>
+    <p class="kicker">第一步　選站</p>
+    <h2 id="dName"></h2>
+    <div class="grid" id="sGrid"></div>
   </section>
-
-  <section class="card" id="c3" hidden aria-labelledby="h3c">
-    <h2 id="h3c">拿著手電筒，在地圖上找到你家，點一下。</h2>
-    <p class="note">光照到的地方才看得見巷子。範圍是車站周圍 1.2 公里內。</p>
-    <button id="center" type="button">用地圖正中央當作我家</button>
-  </section>
-
-  <section class="card" id="c4" hidden aria-labelledby="h4c">
-    <h2 id="h4c">先猜猜看：這段路上，有幾段連續 30 公尺以上，沒有路燈、也沒有開著的店？</h2>
-    <div class="opts" role="group" aria-label="猜幾段暗路">
-      <button type="button" data-g="0">0 段</button><button type="button" data-g="1">1 段</button>
-      <button type="button" data-g="2">2 段</button><button type="button" data-g="3">3 段以上</button>
+  <!-- station -->
+  <section id="pStation" hidden>
+    <button class="back" type="button" id="toDist">← 換一站</button>
+    <div class="shead"><h2 id="sName"></h2><span class="note" id="sLoad"></span></div>
+    <ol class="tabs" aria-label="步驟">
+      <li><button type="button" data-step="time">① 出站時間</button></li>
+      <li><button type="button" data-step="home">② 你家</button></li>
+      <li><button type="button" data-step="result">③ 結果</button></li>
+    </ol>
+    <div id="sTime">
+      <div class="row"><label class="note" for="t1">幾點出站？</label><output class="hour" id="o1" for="t1">23:00</output></div>
+      <input id="t1" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
+      <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
+      <p class="note" style="margin-top:10px">拖拖看：越晚，關門的店越多，地圖上靠招牌照亮的綠色街道就一條條暗掉。暖黃色的路燈整晚都亮。</p>
+      <button class="go" id="g2" type="button">就這個時間，下一步找你家 →</button>
     </div>
-    <button class="quiet" type="button" data-g="-1">不猜，直接看</button>
-  </section>
-
-  <section class="card" id="c5" hidden aria-labelledby="rNum">
-    <div class="verdict">
-      <div class="row"><span class="n" id="rNum">0</span><span class="u">段暗路</span></div>
-      <p id="rLine"></p>
+    <div id="sHome" hidden>
+      <h2>在地圖上點一下你家</h2>
+      <p class="note">範圍是車站周圍 1.2 公里（亮起來的圓圈內）。可以拖曳、縮放地圖找到你家。</p>
+      <button class="ghost" id="center" type="button">用地圖正中央當作我家</button>
+    </div>
+    <div id="sGuess" hidden>
+      <h2>先猜猜看</h2>
+      <p>走回家的路上，有幾段連續 30 公尺以上，沒有路燈、也沒有開著的店？</p>
+      <div class="opts" role="group" aria-label="猜幾段暗路">
+        <button type="button" data-g="0">0</button><button type="button" data-g="1">1</button>
+        <button type="button" data-g="2">2</button><button type="button" data-g="3">3+</button>
+      </div>
+      <button class="quiet" type="button" data-g="-1">不猜，直接看</button>
+    </div>
+    <div id="sResult" hidden>
+      <div class="verdict"><span class="n" id="rNum">0</span><span class="u">段暗路</span></div>
+      <p id="rLine" style="margin-top:12px"></p>
       <div class="bar" aria-hidden="true"><i id="bL" style="background:var(--lamp)"></i><i id="bS" style="background:var(--fluo)"></i><i id="bD" style="background:var(--dark)"></i><i id="bX" style="background:var(--faint)"></i></div>
       <div class="legend"><span id="lL" style="--c:var(--lamp)"></span><span id="lS" style="--c:var(--fluo)"></span><span id="lD" style="--c:var(--dark)"></span><span id="lX" style="--c:var(--faint)"></span></div>
-    </div>
-    <p id="rGuess"></p>
-    <p class="note" id="rNote"></p>
-    <ol id="rList" aria-label="暗路清單"></ol>
-    <div class="again">
-      <div class="dimmer"><label class="note" for="t2">換個時間看</label><output class="hour" id="o2" for="t2">23:00</output></div>
-      <input id="t2" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
-      <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
-    </div>
-    <button id="bright" type="button" style="margin-top:12px">改走比較亮的路</button>
-    <p id="bLine" aria-live="polite"></p>
-    <div class="acts">
-      <button id="copy" type="button">複製這條路的連結</button>
-      <button id="csv" type="button">下載暗路清單 CSV</button>
+      <p id="rGuess"></p>
+      <p class="note" id="rNote"></p>
+      <ol id="rList" aria-label="暗路清單，點一段看位置"></ol>
+      <div class="again">
+        <div class="row"><label class="note" for="t2">換個時間看</label><output class="hour" id="o2" for="t2">23:00</output></div>
+        <input id="t2" type="range" min="1260" max="1620" step="30" value="1380" aria-valuetext="23:00">
+        <div class="ticks" aria-hidden="true"><span>21:00</span><span>23:00</span><span>01:00</span><span>03:00</span></div>
+      </div>
+      <div class="acts">
+        <button class="ghost" id="bright" type="button">改走比較亮的路</button>
+        <p id="bLine" class="note" style="margin:6px 0 0"></p>
+        <button class="ghost" id="replay" type="button">再走一次這條路 ▸</button>
+        <button class="ghost" id="copy" type="button">複製這條路的連結</button>
+        <button class="ghost" id="csv" type="button">下載暗路清單 CSV</button>
+      </div>
+      <p class="note" style="margin-top:12px">想換一個家？直接在地圖上點新的位置。</p>
     </div>
   </section>
-
-  <details class="method">
-    <summary>怎麼算的、資料從哪來</summary>
-    <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家」；兩者都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選離你家最近的那一個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。</p>
-    <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
-    <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。</p>
-    <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
-  </details>
 </aside>
 
-<main id="door" aria-label="夜間地圖">
-  <div id="map" tabindex="0" aria-label="地圖：移動滑鼠，手電筒會照亮巷子；點一下設定你家"></div>
-  <div id="caption" aria-hidden="true"></div>
-  <div id="cut"></div>
-</main>
+<div id="key" hidden>
+  <div><i style="background:var(--lamp);box-shadow:0 0 6px var(--sodium)"></i>路燈照亮的街</div>
+  <div><i style="background:var(--fluo);box-shadow:0 0 6px var(--fluo)"></i>開著的店照亮</div>
+  <div><i style="background:#4a4038"></i>沒有光的街</div>
+  <div><i style="background:repeating-linear-gradient(90deg,var(--dark) 0 6px,transparent 6px 10px)"></i>路線上的暗路</div>
+</div>
+<div id="beam" hidden></div>
+<button id="skip" type="button" hidden>跳過 ▸</button>
+<div id="cap" hidden></div>
+<div id="toast" hidden role="status"></div>
 <div id="status" class="sr" role="status" aria-live="polite"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<dialog id="about">
+  <button class="close" type="button" aria-label="關閉" onclick="this.closest('dialog').close()">×</button>
+  <h2>怎麼算的、資料從哪來</h2>
+  <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選走路離你家最近的那個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。「比較亮的路」把每公尺暗路當成多走 4 公尺來找路。</p>
+  <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
+  <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。</p>
+  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。</p>
+  <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓、校園與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
+</dialog>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="data/stations.js"></script>
+<script src="data/lamps.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const LAMP_R=20, SHOP_R=15, DARK_MIN=30, STEP=5, WALK=80, BRIGHT_W=4, BEAM_PX=110;
-const LAMP=2, SHOP=1, DARK=0, NODATA=3;
+const LAMP_R=20,SHOP_R=15,DARK_MIN=30,STEP=5,WALK=80,BRIGHT_W=4;
+const LAMP=2,SHOP=1,DARK=0,NODATA=3;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const touch=matchMedia('(pointer: coarse)').matches;
-const merc=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+const narrow=()=>innerWidth<=760;
 const KY=110540;
-const m=x=>Math.round(x), pct=(a,t)=>t?Math.round(a/t*100):0;
+const merc=(lat,lon)=>{const s=Math.sin(lat*Math.PI/180);return[(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+const m=x=>Math.round(x),pct=(a,t)=>t?Math.round(a/t*100):0;
 const hhmm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
 const sName=i=>STATIONS[i][0];
-const FONT=getComputedStyle(document.body).fontFamily;
+const say=t=>{$('status').textContent=t};
+let toastT;const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3000)};
 
-// ---------------- station data, one file per station, loaded when picked (works on file:// too)
-const cache=new Map(), waiting=new Map();
+// ================= station data: one file per station, loaded on pick (works on file:// too)
+const cache=new Map(),waiting=new Map();
 window.NW={load(sid,raw){const D=prepare(sid,raw);cache.set(sid,D);(waiting.get(sid)||[]).forEach(f=>f(D));waiting.delete(sid)}};
 function loadStation(sid){
   if(cache.has(sid))return Promise.resolve(cache.get(sid));
@@ -221,8 +316,8 @@ function loadStation(sid){
 
 function prepare(sid,R){
   const [name,cla,clo]=STATIONS[sid],KX=111320*Math.cos(cla*Math.PI/180);
-  const pts=(flat,stride)=>{const n=flat.length/stride,o={n,x:new Float64Array(n),y:new Float64Array(n),mx:new Float64Array(n),my:new Float64Array(n)};
-    for(let i=0;i<n;i++){const la=cla+flat[i*stride]/1e5,lo=clo+flat[i*stride+1]/1e5;o.x[i]=(lo-clo)*KX;o.y[i]=(la-cla)*KY;[o.mx[i],o.my[i]]=merc(la,lo)}return o};
+  const pts=(flat,stride)=>{const n=flat.length/stride,o={n,x:new Float64Array(n),y:new Float64Array(n)};
+    for(let i=0;i<n;i++){o.x[i]=flat[i*stride+1]/1e5*KX;o.y[i]=flat[i*stride]/1e5*KY}return o};
   const ND=pts(R.N,2),LP=pts(R.L,2),SH=pts(R.S,6),nN=ND.n;
   const out=new Uint8Array(nN);for(const i of R.X)out[i]=1;
   const key=(gx,gy)=>gx*100003+gy;
@@ -232,18 +327,19 @@ function prepare(sid,R){
   const LG=mk(LP,LAMP_R),SG=mk(SH,SHOP_R);
   const lampLit=(x,y)=>near(LG,LP,LAMP_R,x,y,()=>true);
   const shopsNear=(x,y)=>{const r=[];near(SG,SH,SHOP_R,x,y,i=>{r.push(i);return false});return r};
-  // unlit-by-lamp samples keep their candidate shops, so a new hour only re-sums
-  const adj=Array.from({length:nN},()=>[]),EL=[],ED=[],eSamp=[];
+  // samples not lit by a lamp keep their nearby shops, so a new hour only re-checks those
+  const adj=Array.from({length:nN},()=>[]),EL=[],ED=[],EA=[],EB=[],EN=[],eSamp=[];
   for(const w of R.W)for(let k=1;k<w.length;k++){const a=w[k-1],b=w[k];if(a===b)continue;
     const L=Math.hypot(ND.x[b]-ND.x[a],ND.y[b]-ND.y[a]),n=Math.max(1,Math.ceil(L/STEP)),un=[];
-    if(!(out[a]||out[b]))for(let s=0;s<n;s++){const t=(s+.5)/n,x=ND.x[a]+(ND.x[b]-ND.x[a])*t,y=ND.y[a]+(ND.y[b]-ND.y[a])*t;if(!lampLit(x,y))un.push([L/n,shopsNear(x,y)])}
-    const e=EL.length;EL.push(L);ED.push(0);eSamp.push(un);adj[a].push(b,e);adj[b].push(a,e)}
+    if(!(out[a]||out[b]))for(let s=0;s<n;s++){const t=(s+.5)/n,x=ND.x[a]+(ND.x[b]-ND.x[a])*t,y=ND.y[a]+(ND.y[b]-ND.y[a])*t;if(!lampLit(x,y))un.push([L/n,shopsNear(x,y),s])}
+    const e=EL.length;EL.push(L);ED.push(0);EA.push(a);EB.push(b);EN.push(n);eSamp.push(un);adj[a].push(b,e);adj[b].push(a,e)}
   const comp=new Int32Array(nN).fill(-1);let best=-1,bestN=0;
   for(let s=0,c=0;s<nN;s++){if(comp[s]>=0||!adj[s].length)continue;const stk=[s];let cnt=0;comp[s]=c;
     while(stk.length){const u=stk.pop();cnt++;const A=adj[u];for(let j=0;j<A.length;j+=2)if(comp[A[j]]<0){comp[A[j]]=c;stk.push(A[j])}}
     if(cnt>bestN){bestN=cnt;best=c}c++}
-  const D={sid,name,cla,clo,KX,ND,LP,SH,nN,W:R.W,out,adj,EL,ED,eSamp,comp,best,lampLit,shopsNear,T:R.T,OPEN:new Uint8Array(SH.n),
+  const D={sid,name,cla,clo,KX,ND,SH,nN,out,adj,EL,ED,EA,EB,EN,eSamp,comp,best,lampLit,shopsNear,OPEN:new Uint8Array(SH.n),
     shKind:i=>R.S[i*6+2],shOpen:i=>R.S[i*6+3],shClose:i=>R.S[i*6+4],shKnown:i=>R.S[i*6+5]};
+  D.ll=(x,y)=>[clo+x/KX,cla+y/KY];
   D.toXY=(lat,lon)=>[(lon-clo)*KX,(lat-cla)*KY];
   D.nearest=(x,y)=>{let bi=-1,bd=1e18;for(let i=0;i<nN;i++){if(comp[i]!==best)continue;const d=(ND.x[i]-x)**2+(ND.y[i]-y)**2;if(d<bd){bd=d;bi=i}}return bi};
   return D}
@@ -252,7 +348,7 @@ const openAt=(D,i,t)=>{const o=D.shOpen(i),c=D.shClose(i);for(const k of [-1440,
 function setHour(D,t){for(let i=0;i<D.SH.n;i++)D.OPEN[i]=openAt(D,i,t)?1:0;
   for(let e=0;e<D.EL.length;e++){let d=0;for(const [l,s] of D.eSamp[e])if(!s.some(i=>D.OPEN[i]))d+=l;D.ED[e]=d}}
 
-function tree(D,src,w){ // Dijkstra from home to every node; w = extra cost per dark metre
+function tree(D,src,w){ // Dijkstra from home; w = extra cost per dark metre
   const dist=new Float64Array(D.nN).fill(Infinity),prev=new Int32Array(D.nN).fill(-1),h=[[0,src]];dist[src]=0;
   const up=i=>{while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}};
   const down=i=>{for(;;){let l=2*i+1,r=l+1,k=i;if(l<h.length&&h[l][0]<h[k][0])k=l;if(r<h.length&&h[r][0]<h[k][0])k=r;if(k===i)break;[h[k],h[i]]=[h[i],h[k]];i=k}};
@@ -265,179 +361,267 @@ const pathFrom=(T,v)=>{const p=[];for(;v>=0;v=T.prev[v])p.push(v);return p}; // 
 function analyse(D,path){
   const S=[],used=new Set();let acc=0;const {ND}=D;
   for(let k=1;k<path.length;k++){const a=path[k-1],b=path[k],L=Math.hypot(ND.x[b]-ND.x[a],ND.y[b]-ND.y[a]),n=Math.max(1,Math.ceil(L/STEP)),nd=D.out[a]||D.out[b];
+    if(k===1){const [lon,lat]=D.ll(ND.x[a],ND.y[a]);S.push({lat,lon,x:ND.x[a],y:ND.y[a],at:0,len:0,v:LAMP,start:1})}
     for(let s=0;s<n;s++){const t=(s+.5)/n,x=ND.x[a]+(ND.x[b]-ND.x[a])*t,y=ND.y[a]+(ND.y[b]-ND.y[a])*t;let v=NODATA;
       if(!nd){v=LAMP;if(!D.lampLit(x,y)){const o=D.shopsNear(x,y).filter(i=>D.OPEN[i]);o.forEach(i=>used.add(i));v=o.length?SHOP:DARK}}
-      S.push({lat:D.cla+y/KY,lon:D.clo+x/D.KX,x,y,at:acc+L*t,len:L/n,v})}acc+=L}
+      const [lon,lat]=D.ll(x,y);S.push({lat,lon,x,y,at:acc+L*t,len:L/n,v})}acc+=L}
+  if(S.length>1)S[0].v=S[1].v;
   const runs=[];let cur=null;
-  for(const s of S){if(s.v===DARK){if(!cur)cur={from:s.at-s.len/2,len:0,pts:[]};cur.len+=s.len;cur.pts.push(s)}else if(cur){runs.push(cur);cur=null}}
+  for(const s of S){if(s.v===DARK){if(!cur)cur={from:Math.max(0,s.at-s.len/2),len:0,pts:[]};cur.len+=s.len;cur.pts.push(s)}else if(cur){runs.push(cur);cur=null}}
   if(cur)runs.push(cur);
-  const dark=runs.filter(r=>r.len>=DARK_MIN),sum=v=>S.reduce((t,s)=>t+(s.v===v?s.len:0),0);
+  const dark=runs.filter(r=>r.len>=DARK_MIN);dark.forEach(r=>r.pts.forEach(s=>s.dk=1));
+  const sum=v=>S.reduce((t,s)=>t+(s.v===v?s.len:0),0);
   const cv=[];for(let i=0;i<D.SH.n;i++)if(D.shKind(i)===1&&D.OPEN[i]&&S.some(s=>(D.SH.x[i]-s.x)**2+(D.SH.y[i]-s.y)**2<2500))cv.push(i);
   return{path,S,total:acc,dark,darkLen:dark.reduce((t,r)=>t+r.len,0),lamp:sum(LAMP),shop:sum(SHOP),unlit:sum(DARK),nodata:sum(NODATA),used:[...used],cv}}
 
-// ---------------- map: one fixed frame per station; stations change by a cut, never a pan
-const city=L.latLngBounds(CITY);
-const map=L.map('map',{zoomAnimation:false,fadeAnimation:false,markerZoomAnimation:false,minZoom:11,maxZoom:19,zoomSnap:.25,
-  maxBounds:city.pad(.25),keyboard:true}).fitBounds(city,{padding:[20,20]});
-map.attributionControl.setPrefix('').addAttribution('路燈、捷運出口：data.taipei｜© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>');
-const cv=document.createElement('canvas');cv.id='night';map.getContainer().appendChild(cv);
-const ctx=cv.getContext('2d');
-(()=>{const g=document.createElement('canvas');g.width=g.height=160;const c=g.getContext('2d'),im=c.createImageData(160,160);
-  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}c.putImageData(im,0,0);
-  const d=document.createElement('div');d.id='grain';d.style.backgroundImage=`url(${g.toDataURL()})`;map.getContainer().appendChild(d)})();
-function sprite(core,mid,edge){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);
-  r.addColorStop(0,core);r.addColorStop(.12,mid);r.addColorStop(.55,edge);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return c}
-const lampSpr=sprite('rgba(255,236,190,.95)','rgba(240,207,138,.5)','rgba(231,163,90,.10)');
-const shopSpr=sprite('rgba(236,250,240,.95)','rgba(207,232,214,.5)','rgba(207,232,214,.10)');
+// ================= geojson for the station's streets, by kind of light
+const FC=f=>({type:'FeatureCollection',features:f});
+function streetsFC(D){
+  const lines=[[],[],[],[]],{ND}=D;
+  for(let e=0;e<D.EL.length;e++){const a=D.EA[e],b=D.EB[e],n=D.EN[e],v=new Uint8Array(n).fill(D.out[a]||D.out[b]?NODATA:LAMP);
+    if(v[0]!==NODATA)for(const [,s,i] of D.eSamp[e])v[i]=s.some(j=>D.OPEN[j])?SHOP:DARK;
+    const ax=ND.x[a],ay=ND.y[a],dx=ND.x[b]-ax,dy=ND.y[b]-ay;
+    for(let s0=0,i=1;i<=n;i++)if(i===n||v[i]!==v[s0]){lines[v[s0]].push([D.ll(ax+dx*s0/n,ay+dy*s0/n),D.ll(ax+dx*i/n,ay+dy*i/n)]);s0=i}}
+  return FC(lines.map((c,v)=>({type:'Feature',properties:{v},geometry:{type:'MultiLineString',coordinates:c}})))}
+const shopsFC=D=>{const f=[];for(let i=0;i<D.SH.n;i++)if(D.OPEN[i])f.push({type:'Feature',properties:{cv:D.shKind(i)},geometry:{type:'Point',coordinates:D.ll(D.SH.x[i],D.SH.y[i])}});return FC(f)};
+function routeFC(R,lim=Infinity){const f=[];let cur=null;
+  for(const s of R.S){if(s.at>lim)break;const p=[s.lon,s.lat],k=s.v*2+(s.dk||0);
+    if(!cur||cur.k!==k){const c={k,c:cur?[cur.c[cur.c.length-1],p]:[p]};f.push(c);cur=c}else cur.c.push(p)}
+  return FC(f.filter(x=>x.c.length>1).map(x=>({type:'Feature',properties:{v:x.k>>1,dk:x.k&1},geometry:{type:'LineString',coordinates:x.c}})))}
+function ringFC(D,r){const c=[];for(let i=0;i<=72;i++){const a=i/72*2*Math.PI;c.push(D.ll(Math.cos(a)*r,Math.sin(a)*r))}
+  const box=[[119.5,23.5],[123.5,23.5],[123.5,26.5],[119.5,26.5],[119.5,23.5]];
+  return FC([{type:'Feature',properties:{k:'mask'},geometry:{type:'Polygon',coordinates:[box,c.slice().reverse()]}},{type:'Feature',properties:{k:'ring'},geometry:{type:'LineString',coordinates:c}}])}
 
-const st={sid:-1,D:null,exit:-1,exitFixed:false,home:null,T:1380,route:null,alt:null,useAlt:false,phase:'pick',beam:1,lamps:0,guess:null,focus:null,mouse:null,step:1,hover:-1};
-let raf=0;const redraw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
-map.on('move zoom resize',redraw);
-map.getContainer().addEventListener('mouseleave',()=>{st.mouse=null;redraw()});
+// ================= every lamp in the city, drawn as light on the GPU
+const IGN=(()=>{ // districts come on one after another, nearest to 臺北車站 first
+  const o=DISTRICTS.map((d,i)=>[i,(d[1]-25.0478)**2+(d[2]-121.517)**2]).sort((a,b)=>a[1]-b[1]),at=new Array(13).fill(0);
+  o.forEach(([i],k)=>at[i]=1.1+k*.38);at[12]=1.1+12*.38;return at})();
+const lampBuf=(()=>{
+  const n=LAMPS.n,[S,W,N,E]=LAMPS.box,b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const q=new Uint16Array(b64(LAMPS.pos).buffer),att=b64(LAMPS.att),[ox,oy]=merc((S+N)/2,(W+E)/2);
+  const P=new Float32Array(n*2),A=new Float32Array(n*4);
+  for(let i=0;i<n;i++){const [x,y]=merc(S+q[2*i]/65535*(N-S),W+q[2*i+1]/65535*(E-W));P[2*i]=x-ox;P[2*i+1]=y-oy;
+    const a=att[i];A[4*i]=(a>>4)&3;A[4*i+1]=(a>>6)&1;A[4*i+2]=IGN[a&15]+Math.random()*.9;A[4*i+3]=Math.random()}
+  return{n,P,A,ox,oy}})();
+const ign={t0:performance.now(),end:IGN[12]+1.6};
+const lampLayer={id:'lamps',type:'custom',renderingMode:'2d',
+  onAdd(map,gl){this.map=map;
+    const vs=`attribute vec2 a_pos;attribute vec4 a_att;uniform mat4 u_m;uniform float u_scale,u_w0,u_time,u_gain,u_min;varying vec3 v_col;varying float v_a;
+      void main(){gl_Position=u_m*vec4(a_pos,0.,1.);
+        float r=mix(19.,30.,a_att.y),s=2.*r*u_scale*u_w0/max(gl_Position.w,1e-6),ps=clamp(s,u_min,300.);gl_PointSize=ps;
+        float t=u_time-a_att.z,on=step(0.,t),fl=t<.45?step(.5,fract(sin(a_att.w*91.7+floor(u_time*22.)*12.9898)*43758.5)):1.;
+        v_a=on*fl*u_gain*(.8+.5*a_att.y)*min(1.,s/ps+.25);
+        v_col=a_att.x<.5?vec3(1.,.83,.58):(a_att.x<1.5?vec3(1.,.5,.15):vec3(.92,.95,1.));}`;
+    const fs=`precision mediump float;varying vec3 v_col;varying float v_a;
+      void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;
+        float core=exp(-d*30.),halo=exp(-d*3.6)*(1.-d);gl_FragColor=vec4(v_col*(core*1.6+halo*.55)*v_a,1.);}`;
+    const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+    const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);this.p=p;
+    this.aP=gl.getAttribLocation(p,'a_pos');this.aA=gl.getAttribLocation(p,'a_att');this.u={};
+    for(const k of ['u_m','u_scale','u_w0','u_time','u_gain','u_min'])this.u[k]=gl.getUniformLocation(p,k);
+    this.bP=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bP);gl.bufferData(gl.ARRAY_BUFFER,lampBuf.P,gl.STATIC_DRAW);
+    this.bA=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bA);gl.bufferData(gl.ARRAY_BUFFER,lampBuf.A,gl.STATIC_DRAW)},
+  render(gl,arg){
+    const M=arg.length===16?arg:(arg.modelViewProjectionMatrix||arg.defaultProjectionData.mainMatrix),{ox,oy}=lampBuf,T=new Float32Array(16);
+    for(let i=0;i<12;i++)T[i]=M[i];for(let i=0;i<4;i++)T[12+i]=M[i]*ox+M[4+i]*oy+M[12+i]; // origin folded in at double precision
+    const c=this.map.getCenter(),[cx,cy]=merc(c.lat,c.lng),z=this.map.getZoom(),dpr=devicePixelRatio||1;
+    const time=(performance.now()-ign.t0)/1000;
+    gl.useProgram(this.p);gl.uniformMatrix4fv(this.u.u_m,false,T);
+    gl.uniform1f(this.u.u_scale,512*2**z/(40075016.686*Math.cos(c.lat*Math.PI/180))*dpr);
+    gl.uniform1f(this.u.u_w0,M[3]*cx+M[7]*cy+M[15]);gl.uniform1f(this.u.u_time,time);
+    gl.uniform1f(this.u.u_gain,z<12.5?.42*1.3**(z-11):.62*.78**(z-12.5));gl.uniform1f(this.u.u_min,2.6*dpr);
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.bP);gl.enableVertexAttribArray(this.aP);gl.vertexAttribPointer(this.aP,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,this.bA);gl.enableVertexAttribArray(this.aA);gl.vertexAttribPointer(this.aA,4,gl.FLOAT,false,0,0);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.disable(gl.STENCIL_TEST);
+    gl.drawArrays(gl.POINTS,0,lampBuf.n);
+    if(time<ign.end)this.map.triggerRepaint()}};
 
-function draw(){
-  const sz=map.getSize(),dpr=devicePixelRatio||1;
-  if(cv.width!==sz.x*dpr||cv.height!==sz.y*dpr){cv.width=sz.x*dpr;cv.height=sz.y*dpr;cv.style.width=sz.x+'px';cv.style.height=sz.y+'px'}
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,sz.x,sz.y);
-  const z=map.getZoom(),W=256*2**z,o=map.getPixelBounds().min,px=(mx,my)=>[mx*W-o.x,my*W-o.y],P=(la,lo)=>px(...merc(la,lo));
-  const mpp=156543.03*Math.cos(25.05*Math.PI/180)/2**z,D=st.D;
-  // the city's edge
-  ctx.strokeStyle='rgba(221,211,187,.18)';ctx.lineWidth=1;ctx.setLineDash([2,4]);ctx.beginPath();
-  CITY.forEach(([la,lo],i)=>{const [x,y]=P(la,lo);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();ctx.stroke();ctx.setLineDash([]);
-  ctx.textAlign='left';ctx.textBaseline='alphabetic';
-  if(!D){ // the long shot: every station is one small lamp
-    STATIONS.forEach(([n,la,lo],i)=>{const [x,y]=P(la,lo),hot=st.hover===i;
-      if(hot){glow(x,y,26)}
-      ctx.fillStyle=hot?'#fff1d2':'rgba(240,207,138,.7)';ctx.fillRect(x-2.5,y-2.5,5,5);
-      if(hot||z>=12.75){ctx.font=(hot?'600 14px ':'11px ')+FONT;halo(n,x+7,y+4);ctx.fillStyle=hot?'#f0cf8a':'rgba(221,211,187,.55)';ctx.fillText(n,x+7,y+4)}});
-    return}
-  const {ND,LP,SH}=D,beamOn=st.mouse&&!touch&&st.step>=3&&!st.route;
-  const roads=(alpha,w)=>{ctx.strokeStyle=`rgba(190,184,160,${alpha})`;ctx.lineWidth=w;ctx.beginPath();
-    for(const wy of D.W)for(let k=0;k<wy.length;k++){const [x,y]=px(ND.mx[wy[k]],ND.my[wy[k]]);k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()};
-  roads(st.lamps?.16:.09,z<16?.7:1.1);
-  if(beamOn){ctx.save();ctx.beginPath();ctx.arc(st.mouse.x,st.mouse.y,BEAM_PX,0,7);ctx.clip();roads(.6,z<16?1:1.6);ctx.restore()}
-  const [cx,cy]=P(D.cla,D.clo),rr=META.radius/mpp;ctx.strokeStyle='rgba(221,211,187,.12)';ctx.setLineDash([1,6]);ctx.beginPath();ctx.arc(cx,cy,rr,0,7);ctx.stroke();ctx.setLineDash([]);
-  // practical light only: lamps and open shops
-  if(st.lamps>0){ctx.globalCompositeOperation='lighter';
-    const pool=(Q,spr,R,a,f)=>{const r=Math.max(2,R/mpp);ctx.globalAlpha=st.lamps*a;
-      for(let i=0;i<Q.n;i++){if(f&&!f(i))continue;const [x,y]=px(Q.mx[i],Q.my[i]);if(x<-r||y<-r||x>sz.x+r||y>sz.y+r)continue;ctx.drawImage(spr,x-r,y-r,2*r,2*r)}};
-    pool(LP,lampSpr,LAMP_R*1.15,z<15?.34:.42);pool(SH,shopSpr,SHOP_R*1.3,z<15?.45:.55,i=>D.OPEN[i]);
-    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
-  if(z>=15.5){ctx.font='11px '+FONT;ctx.textAlign='center';
-    for(const [dl,dn,n] of D.T){const [x,y]=P(D.cla+dl/1e5,D.clo+dn/1e5);halo(n,x,y-4);ctx.fillStyle='rgba(143,138,123,.75)';ctx.fillText(n,x,y-4)}ctx.textAlign='left'}
-  const R=st.useAlt&&st.alt?st.alt:st.route;
-  if(R){
-    if(st.useAlt&&st.route)line(st.route.S,()=>true,'rgba(221,211,187,.5)',1.5,[2,4]);
-    if(st.phase==='guess')line(R.S,()=>true,'rgba(255,241,210,.6)',2,[1,5]);
-    else{const lim=R.total*st.beam;
-      line(R.S,s=>s.at<=lim,'rgba(0,0,0,.85)',9);
-      ctx.shadowBlur=9;ctx.shadowColor='rgba(240,207,138,.85)';line(R.S,s=>s.at<=lim&&s.v===LAMP,'#fff1d2',3);
-      ctx.shadowColor='rgba(207,232,214,.85)';line(R.S,s=>s.at<=lim&&s.v===SHOP,'#cfe8d6',3);ctx.shadowBlur=0;
-      line(R.S,s=>s.at<=lim&&s.v===NODATA,'rgba(143,138,123,.75)',2,[1,4]);
-      line(R.S,s=>s.at<=lim&&s.v===DARK,'rgba(200,85,61,.45)',2,[3,3]);
-      for(const d of R.dark)line(d.pts,s=>s.at<=lim,'#c8553d',4,[7,4]);
-      if(st.focus)line(st.focus.pts,()=>true,'#fff1d2',8,null,.3);
-      if(st.beam<1){const s=R.S.find(s=>s.at>=lim)||R.S[R.S.length-1];const [x,y]=P(s.lat,s.lon);glow(x,y,Math.max(40,55/mpp),.5)}
-      if(st.phase==='done'){ctx.font='600 11px '+FONT;
-        for(const i of R.cv){const [x,y]=px(SH.mx[i],SH.my[i]);ctx.strokeStyle='#cfe8d6';ctx.lineWidth=1.5;ctx.strokeRect(x-6,y-6,12,12);
-          if(z>=15){halo('24h',x+9,y+4);ctx.fillStyle='#cfe8d6';ctx.fillText('24h',x+9,y+4)}}}}}
-  // exits: small square lamps with their numbers
-  STATIONS[D.sid][3].forEach(([la,lo,ref],i)=>{const [x,y]=P(la,lo),on=i===st.exit,s=on?8:6;ctx.fillStyle=on?'#f0cf8a':'rgba(240,207,138,.6)';ctx.fillRect(x-s/2,y-s/2,s,s);
-    if(on||z>=15.75){const t=on?`${D.name} 出口${ref&&' '+ref}`:ref;ctx.font=(on?'600 13px ':'11px ')+FONT;halo(t,x+8,y+4);ctx.fillStyle=on?'#f0cf8a':'rgba(221,211,187,.6)';ctx.fillText(t,x+8,y+4)}});
-  if(st.home){const [x,y]=P(st.home.lat,st.home.lng);ctx.fillStyle='#f0cf8a';ctx.fillRect(x-5,y-5,10,10);
-    ctx.font='600 13px '+FONT;halo('家',x+9,y+5);ctx.fillStyle='#f0cf8a';ctx.fillText('家',x+9,y+5)}
-  if(beamOn)glow(st.mouse.x,st.mouse.y,BEAM_PX,.2);
-  function line(arr,f,col,w,dash,alpha){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.setLineDash(dash||[]);if(alpha)ctx.globalAlpha=alpha;
-    ctx.beginPath();let on=false,prev=null;
-    for(const s of arr){const ok=f(s);if(ok){const [x,y]=P(s.lat,s.lon);if(!on){if(prev){const [a,b]=P(prev.lat,prev.lon);ctx.moveTo(a,b);ctx.lineTo(x,y)}else ctx.moveTo(x,y)}else ctx.lineTo(x,y)}on=ok;prev=s}
-    ctx.stroke();ctx.restore()}
-}
-function glow(x,y,r,a=.35){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,241,210,${a})`);g.addColorStop(.55,`rgba(255,241,210,${a*.35})`);g.addColorStop(1,'rgba(255,241,210,0)');
-  ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);ctx.globalCompositeOperation='source-over'}
-function halo(t,x,y){ctx.save();ctx.strokeStyle='rgba(0,0,0,.92)';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.restore()}
+// ================= the map
+const cityLL=CITY.map(([la,lo])=>[lo,la]);
+const cityB=cityLL.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(cityLL[0],cityLL[0]));
+const stnB=STATIONS.reduce((b,s)=>b.extend([s[2],s[1]]),new maplibregl.LngLatBounds([STATIONS[0][2],STATIONS[0][1]],[STATIONS[0][2],STATIONS[0][1]]));
+let map;
+try{map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#030304'}}]},
+  center:[121.545,25.075],zoom:10.9,pitch:0,bearing:0,minZoom:10,maxZoom:19,maxPitch:70,attributionControl:false,
+  maxBounds:[[cityB.getWest()-.15,cityB.getSouth()-.1],[cityB.getEast()+.15,cityB.getNorth()+.1]]})}
+catch(e){document.body.innerHTML='<p style="padding:40px;font-size:18px">這個瀏覽器不支援 WebGL，地圖無法顯示。請改用新版 Chrome、Safari 或 Edge。</p>';throw e}
+map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'路燈、捷運出口 data.taipei｜© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}));
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+const pad=()=>narrow()?{top:96,bottom:Math.min(innerHeight*.5,$('panel').offsetHeight)+12,left:16,right:16}:{top:80,bottom:40,left:440,right:40};
 
-// ---------------- cards: one intertitle at a time, finished steps fold into the slate
-const say=t=>{$('status').textContent=t};
-let toastT;function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';$('door').appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2800)}
-const show=el=>{if(innerWidth<=760&&!st.quiet){const top=el.getBoundingClientRect().top+scrollY-$('door').offsetHeight-10;scrollTo({top,behavior:reduced?'auto':'smooth'})}};
-function step(n,focus){st.step=n;for(let i=1;i<=5;i++)$('c'+i).hidden=i!==n;slate();
-  const mc=map.getContainer();mc.classList.toggle('tap',n>=3);mc.classList.toggle('beam',n===3&&!touch&&!st.route);
-  const c=$('c'+n);if(n>1)show(c);if(focus!==false){const f=c.querySelector('input,button');f&&f.focus({preventScroll:true})}redraw()}
-function slate(){const s=$('slate');s.innerHTML='';const add=(t,n)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>step(n);s.appendChild(b)};
-  if(st.sid<0||st.step===1){s.innerHTML='<span class="ph">還沒開始。</span>';if(st.sid<0)return}
-  if(st.step>1){s.innerHTML='';add(sName(st.sid),1)}
-  if(st.step>2)add(hhmm(st.T)+' 出站',2);if(st.home&&st.step>3)add('家',3)}
-$('dDate').textContent=META.date;
+const LINE=(id,src,filter,paint,layout={})=>({id,type:'line',source:src,...(filter?{filter}:{}),paint,layout:{'line-cap':'round','line-join':'round',...layout}});
+const Z=(...s)=>['interpolate',['exponential',1.6],['zoom'],...s];
+map.on('load',()=>{
+  map.addSource('city',{type:'geojson',data:FC([{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:cityLL}}])});
+  map.addLayer(LINE('city','city',null,{'line-color':'#7a6a52','line-width':1,'line-opacity':.45,'line-dasharray':[2,3]}));
+  map.addLayer(lampLayer);
+  for(const s of ['frame','streets','shops','route','ghost','focus','preview'])map.addSource(s,{type:'geojson',data:FC([])});
+  map.addLayer({id:'mask',type:'fill',source:'frame',filter:['==','k','mask'],paint:{'fill-color':'#000','fill-opacity':0,'fill-opacity-transition':{duration:1400}}});
+  map.addLayer(LINE('ring','frame',['==','k','ring'],{'line-color':'#ffcf8a','line-opacity':0,'line-width':1,'line-dasharray':[1,3],'line-opacity-transition':{duration:1400}}));
+  const fade={duration:1200};
+  map.addLayer(LINE('st-dark','streets',['==','v',0],{'line-color':'#4a4038','line-width':Z(13,.5,17,1.6),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-nodata','streets',['==','v',3],{'line-color':'#3a3a3a','line-width':Z(13,.5,17,1.4),'line-dasharray':[1,2],'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-lamp-glow','streets',['==','v',2],{'line-color':'#ff9a3c','line-width':Z(12,2,17,18),'line-blur':Z(12,2,17,14),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-shop-glow','streets',['==','v',1],{'line-color':'#7fe8b8','line-width':Z(12,2,17,16),'line-blur':Z(12,2,17,12),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-lamp','streets',['==','v',2],{'line-color':'#ffdcaa','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-shop','streets',['==','v',1],{'line-color':'#d8ffea','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer({id:'shops',type:'circle',source:'shops',paint:{'circle-color':'#c9f7df','circle-radius':Z(13,1.2,17,7),'circle-blur':.9,'circle-opacity':0,'circle-opacity-transition':fade}});
+  map.addLayer({id:'cv',type:'circle',source:'shops',filter:['==','cv',1],paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':Z(13,2,17,8),'circle-stroke-color':'#d8ffea','circle-stroke-width':1.2,'circle-stroke-opacity':0,'circle-stroke-opacity-transition':fade}});
+  map.addLayer(LINE('preview-under','preview',null,{'line-color':'#000','line-width':Z(13,5,17,11),'line-opacity':.8}));
+  map.addLayer(LINE('preview','preview',null,{'line-color':'#fff3da','line-width':Z(13,2,17,4),'line-dasharray':[1.5,1.5]}));
+  map.addLayer(LINE('ghost','ghost',null,{'line-color':'#e8dcc2','line-width':2,'line-dasharray':[2,2],'line-opacity':.5}));
+  map.addLayer(LINE('rt-under','route',null,{'line-color':'#000','line-width':Z(13,6,17,14),'line-opacity':.75}));
+  map.addLayer(LINE('rt-glow','route',['in',['get','v'],['literal',[1,2]]],{'line-color':['match',['get','v'],1,'#7fe8b8','#ffb35c'],'line-width':Z(13,10,17,30),'line-blur':Z(13,8,17,22),'line-opacity':.7}));
+  map.addLayer(LINE('rt-lit','route',['in',['get','v'],['literal',[1,2]]],{'line-color':['match',['get','v'],1,'#e6fff2','#fff3da'],'line-width':Z(13,2.2,17,5)}));
+  map.addLayer(LINE('rt-nodata','route',['==','v',3],{'line-color':'#8a857a','line-width':Z(13,1.6,17,3.5),'line-dasharray':[1,1.5]}));
+  map.addLayer(LINE('rt-dim','route',['all',['==','v',0],['==','dk',0]],{'line-color':'#a35a48','line-width':Z(13,1.6,17,3.5),'line-dasharray':[1,1.5]}));
+  map.addLayer(LINE('rt-dark-glow','route',['all',['==','v',0],['==','dk',1]],{'line-color':'#ff3d1f','line-width':Z(13,8,17,22),'line-blur':Z(13,6,17,16),'line-opacity':.35}));
+  map.addLayer(LINE('rt-dark','route',['all',['==','v',0],['==','dk',1]],{'line-color':'#ff5a3c','line-width':Z(13,2.6,17,5.5),'line-dasharray':[1.4,1]}));
+  map.addLayer(LINE('focus','focus',null,{'line-color':'#fff','line-width':Z(13,12,17,26),'line-blur':8,'line-opacity':.35}));
+  boot()});
 
+function streetsOn(on){
+  for(const [id,o] of [['st-dark',.75],['st-nodata',.6],['st-lamp-glow',.3],['st-shop-glow',.38],['st-lamp',.85],['st-shop',.95]])map.setPaintProperty(id,'line-opacity',on?o:0);
+  map.setPaintProperty('shops','circle-opacity',on?.85:0);map.setPaintProperty('cv','circle-stroke-opacity',on?.9:0);
+  map.setPaintProperty('mask','fill-opacity',on?.6:0);map.setPaintProperty('ring','line-opacity',on?.55:0)}
+const setSrc=(id,d)=>map.getSource(id).setData(d);
+
+// ================= markers: districts, stations, exits, home, walker
+const markers={dst:[],stn:[],ex:[]};
+function mkMarker(cls,html,lnglat,onClick,label){const el=document.createElement(onClick?'button':'div');el.className=cls;el.innerHTML=html;
+  if(onClick){el.type='button';el.setAttribute('aria-label',label);el.addEventListener('click',e=>{e.stopPropagation();onClick()})}
+  return new maplibregl.Marker({element:el}).setLngLat(lnglat).addTo(map)}
+DISTRICTS.forEach(([n,la,lo],i)=>markers.dst.push(mkMarker('dst',n,[lo,la],()=>goDistrict(i),`選擇${n}`)));
+STATIONS.forEach(([n,la,lo],i)=>markers.stn.push(mkMarker('stn',`<i></i><span>${n}</span>`,[lo,la],()=>goStation(i),`選擇${n}`)));
+let homeM=null,walkerM=null;
+
+// ================= state and navigation
+const st={scene:'city',di:-1,sid:-1,D:null,step:'time',T:1380,home:null,exit:-1,exitFixed:false,route:null,alt:null,useAlt:false,guess:null,walking:false,focus:null};
+const scene=s=>{st.scene=s;document.body.classList.remove('sc-city','sc-district','sc-station');document.body.classList.add('sc-'+s)};
+function panel(id){for(const p of ['pCity','pDist','pStation'])$(p).hidden=p!==id;$('panel').scrollTop=0}
+function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['臺北市',()=>goCity()]];
+  if(st.di>=0&&st.scene!=='city')items.push([DISTRICTS[st.di][0],()=>goDistrict(st.di)]);
+  if(st.scene==='station'){items.push([sName(st.sid),()=>step('time')],[hhmm(st.T)+' 出站',()=>step('time')]);if(st.home)items.push(['家',()=>step('home')])}
+  items.forEach(([t,f],i)=>{if(i){const s=document.createElement('span');s.className='sep';s.textContent='›';c.appendChild(s)}
+    const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(i===items.length-1)b.setAttribute('aria-current','location');c.appendChild(b)})}
+const fly=o=>reduced?map.jumpTo(o):map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
+
+function clearStation(){st.D=null;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
+  for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
+  markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
+
+function goCity(){clearStation();st.di=-1;scene('city');panel('pCity');crumbs();
+  map.fitBounds(stnB,{padding:pad(),pitch:42,bearing:-14,duration:reduced?0:2400});say('臺北市全圖，選一站或一個行政區。')}
+function goDistrict(di){clearStation();st.di=di;scene('district');panel('pDist');
+  $('dName').textContent=DISTRICTS[di][0];const g=$('sGrid');g.innerHTML='';
+  const ids=STATIONS.map((s,i)=>i).filter(i=>STATIONS[i][7]===di);
+  markers.stn.forEach((mk,i)=>{mk.getElement().classList.toggle('in',STATIONS[i][7]===di);mk.getElement().querySelector('i').style.transform=''});
+  for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=sName(i);b.onclick=()=>goStation(i);
+    b.onmouseenter=b.onfocus=()=>markers.stn[i].getElement().querySelector('i').style.transform='rotate(45deg) scale(1.9)';b.onmouseleave=b.onblur=()=>markers.stn[i].getElement().querySelector('i').style.transform='';g.appendChild(b)}
+  const b=ids.reduce((bb,i)=>bb.extend([STATIONS[i][2],STATIONS[i][1]]),new maplibregl.LngLatBounds([STATIONS[ids[0]][2],STATIONS[ids[0]][1]],[STATIONS[ids[0]][2],STATIONS[ids[0]][1]]));
+  map.fitBounds(b,{padding:{...pad(),top:pad().top+70,bottom:pad().bottom+70,left:pad().left+70,right:pad().right+70},maxZoom:14.2,pitch:50,bearing:-20,duration:reduced?0:2200});
+  crumbs();$('sGrid').querySelector('button')?.focus({preventScroll:true});say(`${DISTRICTS[di][0]}，${ids.length} 個站。`)}
+
+async function goStation(sid,o={}){
+  clearStation();st.sid=sid;st.di=STATIONS[sid][7];scene('station');panel('pStation');
+  const [name,la,lo]=STATIONS[sid];$('sName').textContent=name;$('sLoad').textContent='載入街道中…';step('time',false);
+  fly({center:[lo,la],zoom:narrow()?13.8:14.5,pitch:55,bearing:-24,duration:2800});crumbs();
+  let D;try{D=await loadStation(sid)}catch{toast('這一站的資料載入失敗，請重新整理再試一次。');$('sLoad').textContent='';return}
+  if(st.sid!==sid)return;
+  st.D=D;setHour(D,st.T);$('sLoad').textContent='';
+  setSrc('frame',ringFC(D,META.radius));setSrc('streets',streetsFC(D));setSrc('shops',shopsFC(D));streetsOn(true);$('key').hidden=false;
+  STATIONS[sid][3].forEach(([la,lo,ref],i)=>markers.ex.push(mkMarker('ex',`<i></i><span>${ref?'出口 '+ref:'出口'}</span>`,[lo,la],()=>pickExit(i),`${name}出口${ref}`)));
+  say(`${name}，街道依照明分色。`);o.after&&o.after()}
+
+function step(k,focus=true){
+  if(k!=='time'&&!st.D)return;if(k==='result'&&!st.route)return;
+  st.step=k;for(const [id,s] of [['sTime','time'],['sHome','home'],['sGuess','guess'],['sResult','result']])$(id).hidden=s!==k;
+  document.querySelectorAll('.tabs button').forEach(b=>{const s=b.dataset.step,cur=s===k||(k==='guess'&&s==='result');
+    b.toggleAttribute('aria-current',cur);b.disabled=!cur&&(s==='result'?!st.route:s==='home'?!st.D:false)});
+  $('beam').hidden=k!=='home';crumbs();
+  if(focus){const f=$({time:'sTime',home:'sHome',guess:'sGuess',result:'sResult'}[k]).querySelector('input,button');f&&f.focus({preventScroll:true})}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>step(b.dataset.step));
+$('toDist').onclick=()=>goDistrict(st.di);
+document.querySelector('[data-go=city]').onclick=()=>goCity();
+addEventListener('keydown',e=>{if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
+  if(st.walking){finishWalk();return}if(st.scene==='station')goDistrict(st.di);else if(st.scene==='district')goCity()});
+
+// search + district list
 const norm=s=>s.replace(/臺/g,'台').replace(/站$/,'');
-function hits(){const q=norm($('q').value.trim()),ul=$('hits');ul.innerHTML='';
-  const list=q?STATIONS.map((s,i)=>i).filter(i=>norm(sName(i)).includes(q)).slice(0,12):[];
-  for(const i of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=sName(i);b.onclick=()=>pick(i);
-    b.onmouseenter=b.onfocus=()=>{if(!st.D){st.hover=i;redraw()}};li.appendChild(b);ul.appendChild(li)}
-  if(q&&!list.length)ul.innerHTML='<li class="note">找不到這個站。範圍只有臺北市內的捷運站。</li>'}
+function hits(){const q=norm($('q').value.trim()),ul=$('hits');ul.innerHTML='';if(!q)return;
+  const list=STATIONS.map((s,i)=>i).filter(i=>norm(sName(i)).includes(q)).slice(0,8);
+  for(const i of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML=`${sName(i)}<small class="note">${DISTRICTS[STATIONS[i][7]]?.[0]||''}</small>`;b.onclick=()=>goStation(i);li.appendChild(b);ul.appendChild(li)}
+  if(!list.length)ul.innerHTML='<li class="note">找不到這個站。範圍是臺北市內的 74 個捷運站。</li>'}
 $('q').oninput=hits;
 $('q').onkeydown=e=>{if(e.key==='Enter'){const b=$('hits').querySelector('button');b&&b.click()}};
+DISTRICTS.map((d,i)=>i).sort((a,b)=>DISTRICTS[b][1]-DISTRICTS[a][1]).forEach(i=>{
+  const n=STATIONS.filter(s=>s[7]===i).length,b=document.createElement('button');b.type='button';b.innerHTML=`${DISTRICTS[i][0]}<small>${n} 站</small>`;b.onclick=()=>goDistrict(i);$('dGrid').appendChild(b)});
 
-// the power cut: about 140 ms of black, then the new frame
-function cut(f){if(reduced){f();return}const c=$('cut');c.classList.add('on');setTimeout(()=>{f();requestAnimationFrame(()=>setTimeout(()=>c.classList.remove('on'),40))},140)}
-function frameStation(sid){const [,la,lo]=STATIONS[sid];map.fitBounds(L.latLng(la,lo).toBounds(META.radius*2.1),{animate:false})}
-async function pick(sid,opts={}){
-  st.sid=sid;st.D=null;st.home=null;st.route=st.alt=null;st.exit=-1;st.exitFixed=false;st.focus=null;st.useAlt=false;st.hover=-1;st.lamps=0;st.guess=null;
-  $('q').value=sName(sid);$('hits').innerHTML='';
-  // the frame moves to the station at once; the streets arrive with the data
-  frameStation(sid);$('caption').textContent=sName(sid)+'　載入中…';redraw();
-  let D;try{D=await loadStation(sid)}catch{toast('這個站的資料載入失敗，請重新整理再試一次。');$('caption').textContent='';return}
-  if(st.sid!==sid)return;
-  cut(()=>{st.D=D;setHour(D,st.T);frameStation(sid);
-    $('caption').textContent=`${D.name}　半徑 1.2 公里`;say(`${D.name}，地圖已切到車站周圍。`);
-    if(!opts.quiet)step(2);redraw()})}
-
+// ================= time
 function setT(t,again){st.T=t;for(const k of ['1','2']){$('t'+k).value=t;$('o'+k).textContent=hhmm(t);$('t'+k).setAttribute('aria-valuetext',hhmm(t))}
-  if(st.D)setHour(st.D,t);if(again&&st.home)plan(true);else{slate();redraw()}}
+  if(st.D){setHour(st.D,t);setSrc('streets',streetsFC(st.D));setSrc('shops',shopsFC(st.D));if(again&&st.home)plan(true)}crumbs()}
 $('t1').oninput=e=>setT(+e.target.value,false);
 $('t2').oninput=e=>setT(+e.target.value,true);
-$('g2').onclick=()=>{if(st.route){reveal(false)}else step(3)};
+$('g2').onclick=()=>step(st.route?'result':'home');
 
-// map: hover / click a station in the long shot; in a station frame, click an exit or home
-const nearStation=(p,r)=>{let h=-1,bd=r*r;STATIONS.forEach(([,la,lo],i)=>{const d=map.latLngToContainerPoint([la,lo]).distanceTo(p)**2;if(d<bd){bd=d;h=i}});return h};
-map.on('mousemove',e=>{st.mouse=e.containerPoint;if(!st.D){const h=nearStation(e.containerPoint,14);if(h!==st.hover){st.hover=h;map.getContainer().style.cursor=h>=0?'pointer':''}}redraw()});
-map.on('click',e=>{const p=e.containerPoint;
-  if(!st.D){const h=nearStation(p,18);if(h>=0)pick(h);return}
-  const hit=STATIONS[st.D.sid][3].findIndex(([la,lo])=>map.latLngToContainerPoint([la,lo]).distanceTo(p)<12);
-  if(hit>=0&&st.home){st.exit=hit;st.exitFixed=true;plan(true);return}
-  if(st.step<3)return;
-  if(e.latlng.distanceTo([st.D.cla,st.D.clo])>META.radius+150){toast('這裡超出這個站的範圍了，換一個離家更近的站試試。');return}
-  st.home=e.latlng;plan(false)});
-if(touch)map.on('click',e=>{st.mouse=e.containerPoint});
-$('center').onclick=()=>{const c=map.getCenter();if(c.distanceTo([st.D.cla,st.D.clo])>META.radius+150){toast('地圖中央超出這個站的範圍了。');return}st.home=c;plan(false)};
-
+// ================= home, route
+map.on('mousemove',e=>{if(st.step==='home'&&st.scene==='station'){const b=$('beam');b.style.left=e.originalEvent.clientX+'px';b.style.top=e.originalEvent.clientY+'px'}});
+map.on('click',e=>{if(st.scene!=='station'||!st.D||st.walking)return;setHome(e.lngLat)});
+$('center').onclick=()=>setHome(map.getCenter());
+function setHome(ll){
+  if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){toast('這裡超出這一站的範圍（1.2 公里）了，換一個離家更近的站試試。');return}
+  st.home=ll;homeM&&homeM.remove();homeM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'home',innerHTML:'<i></i>家'})}).setLngLat(ll).addTo(map);
+  plan(false)}
+function pickExit(i){if(!st.home){toast('先在地圖上點你家，再換出口。');return}st.exit=i;st.exitFixed=true;plan(true)}
 function plan(again){
   const D=st.D,ex=STATIONS[D.sid][3],h=D.nearest(...D.toXY(st.home.lat,st.home.lng));
   const T0=tree(D,h,0),exN=ex.map(([la,lo])=>D.nearest(...D.toXY(la,lo)));
   if(!st.exitFixed){let bd=Infinity;ex.forEach((_,i)=>{if(T0.dist[exN[i]]<bd){bd=T0.dist[exN[i]];st.exit=i}})}
   const src=exN[st.exit];
-  if(!isFinite(T0.dist[src])||src===h){toast('這個位置太靠近出口或找不到路，換個地方點點看。');st.route=null;redraw();return}
-  const keepAlt=again&&st.useAlt;st.focus=null;st.useAlt=false;
+  if(!isFinite(T0.dist[src])||src===h){toast('這個位置太靠近出口，或附近找不到路，換個地方點點看。');return}
+  const keepAlt=again&&st.useAlt;st.focus=null;setSrc('focus',FC([]));st.useAlt=false;
   st.route=analyse(D,pathFrom(T0,src));st.alt=analyse(D,pathFrom(tree(D,h,BRIGHT_W),src));
-  if(keepAlt)st.useAlt=true;saveHash();map.getContainer().classList.remove('beam');
-  if(!again)map.fitBounds(L.latLngBounds(st.route.S.map(s=>[s.lat,s.lon])),{padding:[70,70],maxZoom:17.5,animate:false});
-  if(!again&&st.guess===null){st.phase='guess';step(4);say('路線畫好了，先猜猜有幾段暗路。')}
-  else reveal(false)}
-document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.guess=+b.dataset.g;reveal(true)});
+  if(keepAlt)st.useAlt=true;saveHash();
+  markers.ex.forEach((mk,i)=>mk.getElement().classList.toggle('on',i===st.exit));
+  const R=cur();
+  if(!again&&st.guess===null){setSrc('route',FC([]));setSrc('ghost',FC([]));setSrc('preview',routeFC({S:R.S.map(s=>({...s,v:0,dk:0}))}));
+    requestAnimationFrame(()=>map.fitBounds(bounds(R),{padding:padRoute(),pitch:45,bearing:map.getBearing(),maxZoom:17,duration:reduced?0:1400})); // after the map's own click handling
+    step('guess');say('路線畫好了。先猜猜有幾段暗路。');return}
+  setSrc('preview',FC([]));setSrc('route',routeFC(R));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));
+  fill();if(!again){step('result');walk()}}
+const cur=()=>st.useAlt&&st.alt?st.alt:st.route;
+const bounds=R=>R.S.reduce((b,s)=>b.extend([s.lon,s.lat]),new maplibregl.LngLatBounds([R.S[0].lon,R.S[0].lat],[R.S[0].lon,R.S[0].lat]));
+const padRoute=()=>{const p=pad();return{top:p.top+50,bottom:p.bottom+50,left:p.left+50,right:p.right+50}};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.guess=+b.dataset.g;setSrc('preview',FC([]));fill();step('result',false);walk()});
 
-// the flashlight walks the route, then the lamps come on
-function reveal(walk){
-  if(!st.route)return;st.phase='walk';const R=st.route;
-  const done=()=>{st.beam=1;st.phase='done';fill();if(st.step!==5)step(5,false);redraw()};
-  if(!walk||reduced){st.lamps=1;done();return}
-  for(let i=1;i<=5;i++)$('c'+i).hidden=true;
-  const dur=Math.min(3200,Math.max(1600,R.total*2.2)),t0=performance.now();
-  (function tick(t){const k=Math.min(1,(t-t0)/dur);st.beam=k;redraw();
-    if(k<1)requestAnimationFrame(tick);else{done();const t1=performance.now();
-      (function on(t){st.lamps=Math.min(1,(t-t1)/900);redraw();if(st.lamps<1)requestAnimationFrame(on)})(t1)}})(t0)}
+// ================= the walk home: the camera follows one light along the route
+let walkRaf=0;
+function walk(){
+  const R=cur();if(!R)return;
+  if(reduced){setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),duration:0});return}
+  st.walking=true;document.body.classList.add('cine');$('skip').hidden=false;$('cap').hidden=false;
+  walkerM&&walkerM.remove();walkerM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'walker'})}).setLngLat([R.S[0].lon,R.S[0].lat]).addTo(map);
+  setSrc('route',FC([]));
+  const dur=Math.min(11000,Math.max(4500,R.total*7)),t0=performance.now();let j=0,brg=null;
+  const at=d=>{while(j<R.S.length-1&&R.S[j+1].at<d)j++;return R.S[j]};
+  const look=d=>{let k=j;while(k<R.S.length-1&&R.S[k].at<d)k++;return R.S[k]};
+  (function tick(now){if(!st.walking)return;
+    const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2,d=e*R.total,s=at(d),q=look(d+45);
+    const dx=(q.lon-s.lon)*Math.cos(s.lat*Math.PI/180),dy=q.lat-s.lat,tb=(dx||dy)?Math.atan2(dx,dy)*180/Math.PI:(brg??0);
+    if(brg===null)brg=tb;brg+=((tb-brg+540)%360-180)*.05;
+    walkerM.setLngLat([s.lon,s.lat]);setSrc('route',routeFC(R,d));
+    map.jumpTo({center:[s.lon,s.lat],zoom:17.4,pitch:64,bearing:brg,padding:{top:0,bottom:0,left:0,right:0}});
+    $('cap').textContent=`${m(d)} 公尺｜${s.v===LAMP?'路燈下':s.v===SHOP?'店家的光':s.v===NODATA?'無資料':'暗'}`;
+    if(k<1)walkRaf=requestAnimationFrame(tick);else finishWalk()})(t0)}
+function finishWalk(){if(!st.walking)return;st.walking=false;cancelAnimationFrame(walkRaf);
+  document.body.classList.remove('cine');$('skip').hidden=true;$('cap').hidden=true;walkerM&&walkerM.remove();walkerM=null;
+  const R=cur();setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),pitch:48,bearing:-20,maxZoom:17,duration:2200});
+  $('rNum').focus?.();say($('rLine').textContent)}
+$('skip').onclick=finishWalk;$('replay').onclick=()=>walk();
 
+// ================= result
 function fill(){
-  const D=st.D,R=st.useAlt&&st.alt?st.alt:st.route,n=R.dark.length,lng=R.dark.reduce((a,d)=>d.len>a.len?d:a,{len:0}),ref=STATIONS[D.sid][3][st.exit][2];
+  const D=st.D,R=cur(),n=R.dark.length,lng=R.dark.reduce((a,d)=>d.len>a.len?d:a,{len:0}),ref=STATIONS[D.sid][3][st.exit][2];
   const N=$('rNum');N.textContent=n;N.classList.toggle('d',n>0);
   const where=d=>d.from<10?'一出站就是':`出站後 ${m(d.from)} 公尺`;
   $('rLine').textContent=`${hhmm(st.T)} 從${D.name}出口${ref?` ${ref} `:''}出站，走 ${m(R.total)} 公尺、約 ${Math.max(1,Math.round(R.total/WALK))} 分鐘到家。`+
@@ -449,48 +633,56 @@ function fill(){
   $('rGuess').textContent=(g===null||g<0||st.useAlt)?'':(()=>{const ng=Math.min(n,3),gs=g===3?'3 段以上':g+' 段';return g===ng?`你猜 ${gs}，猜對了。`:`你猜 ${gs}，實際是 ${n} 段：${ng>g?'比你想的暗。':'比你想的亮一點。'}`})();
   const k=R.used.filter(D.shKnown).length;
   $('rNote').textContent=[R.used.length?`有 ${R.used.length} 家還開著的店照亮了路段（${k} 家有標營業時間，其餘依類型推估）。`:'',
-    R.cv.length?`沿路 50 公尺內有 ${R.cv.length} 家 24 小時便利商店，地圖上標「24h」，需要時可以進去。`:'沿路 50 公尺內沒有 24 小時便利商店。',
-    x?`有 ${m(R.nodata)} 公尺在臺北市外，沒有路燈資料。`:'','出口是自動選離你家最近的，可以在地圖上點別的出口換。'].filter(Boolean).join('');
+    R.cv.length?`沿路 50 公尺內有 ${R.cv.length} 家 24 小時便利商店（地圖上綠色圓圈），需要時可以進去。`:'沿路 50 公尺內沒有 24 小時便利商店。',
+    x?`有 ${m(R.nodata)} 公尺在臺北市外，沒有路燈資料。`:'','出口自動選離你家最近的，點地圖上別的出口可以換。'].filter(Boolean).join('');
   const ol=$('rList');ol.innerHTML='';
   R.dark.forEach((d,i)=>{const li=document.createElement('li'),bt=document.createElement('button');bt.type='button';
     bt.innerHTML=`<span>第 ${i+1} 段｜${where(d)}</span><span class="m">暗 ${m(d.len)} 公尺</span>`;
-    bt.onclick=()=>{st.focus=d;map.fitBounds(L.latLngBounds(d.pts.map(s=>[s.lat,s.lon])),{padding:[90,90],maxZoom:19,animate:false});redraw()};
+    bt.onclick=()=>{setSrc('focus',FC([{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:d.pts.map(s=>[s.lon,s.lat])}}]));
+      const b=d.pts.reduce((bb,s)=>bb.extend([s.lon,s.lat]),new maplibregl.LngLatBounds([d.pts[0].lon,d.pts[0].lat],[d.pts[0].lon,d.pts[0].lat]));
+      map.fitBounds(b,{padding:{...padRoute(),top:padRoute().top+80,bottom:padRoute().bottom+80},maxZoom:18.5,pitch:60,bearing:map.getBearing(),duration:reduced?0:1600})};
     li.appendChild(bt);ol.appendChild(li)});
   const A=st.alt,same=!A||A.path.length===st.route.path.length&&A.path.every((v,i)=>v===st.route.path[i]);
   $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路':'改走比較亮的路';
-  $('bLine').textContent=same?'這個時間附近找不到更亮的走法，這條已經是最亮的路。':
+  $('bLine').textContent=same?'這個時間找不到更亮的走法，這條已經是最亮的路。':
     st.useAlt?`多走 ${m(A.total-st.route.total)} 公尺，暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。虛線是原本最短的路。`:'';
-  slate();say(`${hhmm(st.T)}，${n} 段暗路，全長 ${m(R.total)} 公尺。`)}
-$('bright').onclick=()=>{st.useAlt=!st.useAlt;st.focus=null;fill();saveHash();redraw()};
+  crumbs()}
+$('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('route',routeFC(cur()));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash()};
 
+// ================= share
 function saveHash(){if(!st.home)return;history.replaceState(null,'',`#s=${encodeURIComponent(sName(st.sid))}&t=${st.T}&h=${st.home.lat.toFixed(5)},${st.home.lng.toFixed(5)}${st.exitFixed?'&e='+st.exit:''}${st.useAlt?'&b=1':''}`)}
-async function loadHash(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('s'))return false;
-  const sid=STATIONS.findIndex(s=>s[0]===h.get('s'));if(sid<0)return false;
-  const t=+h.get('t');if(Number.isInteger(t)&&t>=1260&&t<=1620&&t%30===0)setT(t,false);
-  st.quiet=true;await pick(sid,{quiet:true});await new Promise(r=>setTimeout(r,reduced?0:220));
-  const hh=(h.get('h')||'').split(',').map(Number);
-  if(st.D&&hh.length===2&&hh.every(isFinite)&&L.latLng(hh).distanceTo([st.D.cla,st.D.clo])<=META.radius+150){
-    const e=+h.get('e');if(h.has('e')&&Number.isInteger(e)&&e>=0&&e<STATIONS[sid][3].length){st.exit=e;st.exitFixed=true}
-    st.home=L.latLng(hh);st.guess=-1;st.lamps=1;st.step=3;plan(false);if(h.get('b')==='1'&&!$('bright').disabled)$('bright').click()}
-  else step(st.D?2:1);
-  st.quiet=false;return true}
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('s'))return null;
+  const sid=STATIONS.findIndex(s=>s[0]===h.get('s'));if(sid<0)return null;
+  const t=+h.get('t'),hh=(h.get('h')||'').split(',').map(Number),e=+h.get('e');
+  return{sid,t:Number.isInteger(t)&&t>=1260&&t<=1620&&t%30===0?t:null,home:hh.length===2&&hh.every(isFinite)?new maplibregl.LngLat(hh[1],hh[0]):null,
+    e:h.has('e')&&Number.isInteger(e)&&e>=0&&e<STATIONS[sid][3].length?e:null,b:h.get('b')==='1'}}
 $('copy').onclick=async()=>{saveHash();try{await navigator.clipboard.writeText(location.href);toast('已複製連結：同一站、同一個時間、同一個家。')}catch{prompt('複製這個連結：',location.href)}};
-$('csv').onclick=()=>{const R=st.useAlt&&st.alt?st.alt:st.route;if(!R)return;const D=st.D,ref=STATIONS[D.sid][3][st.exit][2];
+$('csv').onclick=()=>{const R=cur();if(!R)return;const D=st.D,ref=STATIONS[D.sid][3][st.exit][2];
   const rows=[['段次','暗的長度(公尺)','出站後距離(公尺)','起點緯度','起點經度','終點緯度','終點經度','時間','路線','車站','出口','資料日期']];
   R.dark.forEach((d,i)=>{const a=d.pts[0],b=d.pts[d.pts.length-1];rows.push([i+1,m(d.len),m(d.from),a.lat.toFixed(6),a.lon.toFixed(6),b.lat.toFixed(6),b.lon.toFixed(6),hhmm(st.T),st.useAlt?'比較亮的路':'最短的路',D.name,ref,META.date])});
   const csv='﻿'+rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`夜歸暗路_${D.name}_${hhmm(st.T).replace(':','')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('about-btn').onclick=()=>$('about').showModal();
+$('dDate').textContent=META.date;$('tCount').textContent=LAMPS.n.toLocaleString('en-US');
+
+// ================= opening: the city's lamps come on, district by district
+let introDone=false;
+function endIntro(){if(introDone)return;introDone=true;document.body.classList.remove('intro','cine');goCity();if(!narrow())setTimeout(()=>$('q').focus({preventScroll:true}),900)}
+function boot(){
+  const h=readHash();
+  if(h){introDone=true;ign.t0=performance.now()-ign.end*1000;document.body.classList.remove('intro','cine');if(h.t)setT(h.t,false);
+    goStation(h.sid,{after:()=>{if(h.home&&h.home.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){
+      if(h.e!==null){st.exit=h.e;st.exitFixed=true}st.guess=-1;setHome(h.home);if(h.b&&!$('bright').disabled)$('bright').click()}}});return}
+  if(reduced){ign.t0=performance.now()-ign.end*1000;endIntro();return}
+  ign.t0=performance.now();map.triggerRepaint();
+  map.easeTo({center:[121.548,25.06],zoom:11.35,pitch:58,bearing:-22,duration:9000,easing:t=>1-(1-t)**3});
+  const skip=()=>{ign.t0=Math.min(ign.t0,performance.now()-ign.end*1000);map.triggerRepaint();endIntro()};
+  setTimeout(endIntro,7200);addEventListener('pointerdown',skip,{once:true});addEventListener('keydown',skip,{once:true})}
 
 // self-checks on the pure helpers
 {const D={shOpen:()=>0,shClose:()=>1440};console.assert(openAt(D,0,1500),'24h open at 01:00');
   const B={shOpen:()=>1080,shClose:()=>1560};console.assert(openAt(B,0,1500)&&!openAt(B,0,1590),'bar 01:00 open, 02:30 closed');
-  console.assert(hhmm(1500)==='01:00'&&hhmm(1380)==='23:00','hhmm')}
-
-// shot one: the bulb comes on, then the city
-document.body.classList.add('on');
-setT(1380,false);
-loadHash().then(ok=>{if(!ok){step(1,false);if(!touch)setTimeout(()=>$('q').focus({preventScroll:true}),reduced?0:1400)}});
-redraw();
+  console.assert(hhmm(1500)==='01:00'&&hhmm(1380)==='23:00','hhmm');console.assert(norm('臺北車站')==='台北車','norm')}
 </script>
 </body>
 </html>

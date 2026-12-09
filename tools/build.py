@@ -10,10 +10,11 @@ Inputs (see README for download commands):
   tiles/           Overpass tiles from tools/fetch_osm.py (roads + shops)
 
 Writes:
-  data/stations.js   station index, exits, city outline
+  data/stations.js   station index, exits, districts, city outline
+  data/lamps.js      every lamp in the city, packed (for the city-wide night view)
   data/s/<id>.js     one file per station: roads, lamps, shops within RADIUS, loaded on demand
 """
-import csv, glob, json, math, os, re, sys
+import base64, csv, glob, json, math, os, re, statistics, struct, sys
 
 RADIUS = 1200          # metres around a station: a 15-minute walk
 KEEP = RADIUS + 250    # roads are kept a little past the radius so routes don't dead-end at the edge
@@ -103,13 +104,26 @@ def main(lamp_csv, exits_csv, boundary, tiles, date):
     ring = json.load(open(boundary))['features'][0]['geometry']['coordinates'][0]  # [lon, lat]
     assert in_poly(25.0478, 121.5170, ring) and not in_poly(25.0120, 121.4650, ring)  # 臺北車站 in, 板橋 out
 
-    lamps = {}
+    lamps, info, dists = {}, {}, []
     with open(lamp_csv, encoding='utf-8-sig') as f:
         for i, r in enumerate(csv.DictReader(f, skipinitialspace=True)):
             try:
                 lamps[i] = twd97_to_wgs84(float(r['TWD97X']), float(r['TWD97Y']))
             except (ValueError, KeyError):
-                pass
+                continue
+            d = r['Dist'].strip()
+            if d not in dists:
+                dists.append(d)
+            kind = {'LED燈': 0, '鈉光燈': 1}.get(r['LightKind1'].strip(), 2)
+            try:
+                bright = float(r['LightWatt1']) >= 140  # main-road fittings
+            except ValueError:
+                bright = False
+            info[i] = (d, kind, bright)
+    # the 12 districts, biggest first; stray labels ('' / 新店 / 汐止) count as "other"
+    count = {d: sum(1 for v in info.values() if v[0] == d) for d in dists}
+    districts = [d for d in sorted(dists, key=lambda d: -count[d]) if count[d] > 1000]
+    assert len(districts) == 12, districts
 
     nodes, ways, shops = {}, {}, {}
     for p in sorted(glob.glob(f'{tiles}/*.json')):
@@ -190,16 +204,39 @@ def main(lamp_csv, exits_csv, boundary, tiles, date):
                            'T': [[v[1], v[2], k] for k, v in T.items()]}, ensure_ascii=False, separators=(',', ':'))
         open(f'data/s/{sid}.js', 'w', encoding='utf-8').write(f'NW.load({sid},{body});\n')
         total += len(body)
-        index.append([name, round(cla, 6), round(clo, 6), [list(e) for e in ex], len(L) // 2, len(S) // 6, len(X)])
+        near = [info[k][0] for k in gl.near(cla, clo, 400) if dist(*lamps[k]) <= 400 and info[k][0] in districts]
+        di = districts.index(max(set(near), key=near.count)) if near else -1
+        index.append([name, round(cla, 6), round(clo, 6), [list(e) for e in ex], len(L) // 2, len(S) // 6, len(X), di])
         print(f'  {sid:3d} {name:8s} nodes {len(N)//2:6d} lamps {len(L)//2:5d} shops {len(S)//6:4d} outside {len(X):5d} {len(body)//1024} KB', flush=True)
 
     city = [[round(la, 5), round(lo, 5)] for lo, la in ring]
+    dlist = []
+    for d in districts:
+        pts = [lamps[k] for k, v in info.items() if v[0] == d]
+        dlist.append([d + '區', round(statistics.median(p[0] for p in pts), 5), round(statistics.median(p[1] for p in pts), 5)])
+
+    # every lamp, packed: uint16 lat/lon over the bbox (~0.4 m steps) + one attribute byte
+    keys = sorted(lamps)
+    S_, N_ = min(lamps[k][0] for k in keys), max(lamps[k][0] for k in keys)
+    W_, E_ = min(lamps[k][1] for k in keys), max(lamps[k][1] for k in keys)
+    pos, att = bytearray(), bytearray()
+    for k in keys:
+        la, lo = lamps[k]
+        pos += struct.pack('<HH', round((la - S_) / (N_ - S_) * 65535), round((lo - W_) / (E_ - W_) * 65535))
+        d, kind, bright = info[k]
+        att.append((districts.index(d) if d in districts else 12) | kind << 4 | bright << 6)
+    assert len(pos) == 4 * len(att)
+    open('data/lamps.js', 'w', encoding='utf-8').write(
+        '// 臺北市路燈（自動產生）：臺北市政府工務局公園路燈工程管理處〈臺北市路燈位置分布圖〉，政府資料開放授權條款第 1 版\n'
+        f'const LAMPS={json.dumps({"n": len(att), "box": [S_, W_, N_, E_], "pos": base64.b64encode(pos).decode(), "att": base64.b64encode(att).decode()})};\n')
+
     open('data/stations.js', 'w', encoding='utf-8').write(
         '// 夜歸路線亮不亮 站點索引（自動產生，勿手改）\n'
         '// 路燈：臺北市政府工務局公園路燈工程管理處；捷運出口：data.taipei 臺北捷運車站出入口座標；道路、店家、市界：© OpenStreetMap 貢獻者 ODbL\n'
         f'const META={json.dumps({"date": date, "radius": RADIUS}, ensure_ascii=False)};\n'
         f'const STATIONS={json.dumps(index, ensure_ascii=False, separators=(",", ":"))};\n'
-        f'const CITY={json.dumps(city, separators=(",", ":"))};\n')
+        f'const CITY={json.dumps(city, separators=(",", ":"))};\n'
+        f'const DISTRICTS={json.dumps(dlist, ensure_ascii=False, separators=(",", ":"))};\n')
     print(f'{len(index)} stations, {total / 1048576:.1f} MB of station data', flush=True)
 
 
