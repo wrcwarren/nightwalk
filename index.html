@@ -30,19 +30,34 @@ button{cursor:pointer}
 .lb.t{top:0}.lb.b{bottom:0}
 body.cine .lb{height:11vh}
 body.cine #key,body.cine .maplibregl-ctrl-bottom-right{opacity:0;pointer-events:none}
-/* title card, then the masthead */
-#title{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:opacity .8s}
-#title h1{white-space:nowrap;font:900 clamp(34px,6vw,84px)/1.1 var(--serif);letter-spacing:.14em;margin:0;color:var(--beam);text-shadow:0 0 30px rgba(255,170,80,.35)}
-#title p{margin:18px 0 0;font-size:clamp(15px,1.6vw,20px);letter-spacing:.2em;color:var(--dim)}
-#title .count{color:var(--lamp);font-variant-numeric:tabular-nums}
-body:not(.intro) #title{opacity:0}
-.intro #title h1{animation:flick 1.6s steps(1) both}
+body.cine:not(.intro) #top{z-index:45} /* the breadcrumb stays usable on the letterbox during the walk */
+/* cover: lines in the dark, the city switching on, then a poster that holds until the reader enters */
+#cover{position:fixed;inset:0;z-index:50;display:none;cursor:default}
+body.intro #cover{display:block}
+#cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,#000 0,rgba(0,0,0,.9) 30%,rgba(0,0,0,.55) 60%,transparent);pointer-events:none;opacity:0;transition:opacity 2.4s}
+#cover.poster::after{opacity:1}
+#lines{position:absolute;left:0;right:0;top:46%;transform:translateY(-50%);text-align:center;font:400 clamp(17px,2vw,24px)/2.1 var(--serif);letter-spacing:.24em;color:var(--ink);text-shadow:0 0 3px #000,0 0 14px #000,0 0 30px #000,0 0 30px #000;transition:opacity 1.2s}
+#lines p{margin:0;opacity:0;transition:opacity 1.4s}
+#lines p.on{opacity:1}
+#lines .count{color:var(--lamp);font-variant-numeric:tabular-nums}
+#cover.poster #lines{opacity:0}
+#post{position:absolute;z-index:1;left:0;right:0;bottom:calc(11vh + 4vh);text-align:center;padding:0 20px;opacity:0;transition:opacity 1.6s;pointer-events:none}
+#cover.poster #post{opacity:1;pointer-events:auto}
+#post .kick{font:12px var(--sans);letter-spacing:.6em;color:var(--ink);opacity:.75;margin:0 0 20px;text-shadow:0 0 3px #000,0 0 14px #000,0 0 14px #000}
+#post h1{font:900 clamp(40px,7.2vw,104px)/1.05 var(--serif);letter-spacing:.16em;margin:0 0 0 .16em;white-space:nowrap;color:var(--beam);text-shadow:0 0 2px rgba(255,240,215,.9),0 0 28px rgba(255,170,80,.55),0 0 90px rgba(255,140,50,.3)}
+#cover.poster #post h1{animation:flick 1.8s steps(1) both}
+#post .tag{margin:20px 0 0;font-size:clamp(15px,1.5vw,19px);letter-spacing:.24em;color:var(--ink)}
+#enter{margin-top:34px;padding:14px 30px 14px 38px;border:1px solid var(--lamp);color:var(--beam);font:600 17px var(--serif);letter-spacing:.3em;background:rgba(255,207,138,.06);box-shadow:0 0 26px rgba(255,170,80,.22);opacity:0;transition:opacity 1s 1.8s,background .3s,color .3s}
+#cover.poster #enter{opacity:1}
+#enter:hover,#enter:focus-visible{background:var(--lamp);color:#160f05}
+#post .credit{margin:24px 0 0;font:11px var(--sans);letter-spacing:.24em;color:var(--faint)}
 @keyframes flick{0%{opacity:0}14%{opacity:1}20%{opacity:.1}27%{opacity:1}46%{opacity:.3}52%,100%{opacity:1}}
 #top{position:fixed;z-index:30;left:24px;top:20px;right:24px;display:flex;align-items:flex-start;gap:18px;pointer-events:none;transition:opacity .8s}
 .intro .maplibregl-marker{visibility:hidden}
 .intro #top,.intro #panel,.intro .maplibregl-ctrl{opacity:0;pointer-events:none!important}
 #top>*{pointer-events:auto}
-.mast{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.mast{display:flex;align-items:center;gap:12px;white-space:nowrap;padding:0}
+.mast:hover b{color:var(--beam)}
 .mast i{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 6px 2px rgba(255,207,138,.9),0 0 24px 8px rgba(255,154,60,.35)}
 .mast b{font:900 21px var(--serif);letter-spacing:.12em;text-shadow:0 0 12px #000}
 #crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:2px;font-size:15px;text-shadow:0 0 8px #000,0 0 3px #000}
@@ -156,6 +171,9 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 @media (max-width:760px){
   #top{left:14px;right:14px;top:12px;flex-wrap:wrap;gap:4px 10px}
   .mast b{font-size:17px}
+  #post{bottom:calc(11vh + 2vh)}
+  #post .kick{letter-spacing:.3em}
+  #enter{padding:13px 20px 13px 26px;letter-spacing:.2em}
   #crumbs{width:100%;order:3;font-size:14px}
   #crumbs button{padding:2px 4px}
   #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-left:0;border-right:0;border-bottom:0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
@@ -169,8 +187,9 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   #beam{display:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .intro #title h1{animation:none}
-  .lb,#panel,#title,#top{transition:none}
+  #cover.poster #post h1{animation:none}
+  #lines{display:none}
+  .lb,#panel,#post,#enter,#top{transition:none}
 }
 </style>
 </head>
@@ -179,14 +198,20 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 <div id="vig"></div>
 <div class="lb t"></div><div class="lb b"></div>
 
-<div id="title" aria-hidden="true">
-  <h1>夜歸路線亮不亮</h1>
-  <p>臺北 <span class="count" id="tCount">145,919</span> 盞路燈，照得到你回家的路嗎？</p>
-</div>
+<section id="cover" aria-label="封面">
+  <div id="lines" aria-hidden="true"><p>晚上十一點，捷運到站。</p><p>從出口走到家門，還有一段路。</p><p>這座城市有 <span class="count" id="tCount">145,919</span> 盞路燈。</p></div>
+  <div id="post">
+    <p class="kick">臺北　74 個捷運站　夜</p>
+    <h1>夜歸路線亮不亮</h1>
+    <p class="tag">照得到你回家的路嗎？</p>
+    <button id="enter" type="button">進入　找你回家的路</button>
+    <p class="credit">路燈　臺北市政府 data.taipei　／　街道與店家　OpenStreetMap</p>
+  </div>
+</section>
 
 <header id="top">
   <div>
-    <div class="mast"><i aria-hidden="true"></i><b>夜歸路線亮不亮</b></div>
+    <button class="mast" id="home-btn" type="button" title="回到封面"><i aria-hidden="true"></i><b>夜歸路線亮不亮</b></button>
   </div>
   <nav id="crumbs" aria-label="目前位置"></nav>
   <button id="about-btn" type="button">怎麼算的</button>
@@ -403,22 +428,25 @@ const lampBuf=(()=>{
   for(let i=0;i<n;i++){const [x,y]=merc(S+q[2*i]/65535*(N-S),W+q[2*i+1]/65535*(E-W));P[2*i]=x-ox;P[2*i+1]=y-oy;
     const a=att[i];A[4*i]=(a>>4)&3;A[4*i+1]=(a>>6)&1;A[4*i+2]=IGN[a&15]+Math.random()*.9;A[4*i+3]=Math.random()}
   return{n,P,A,ox,oy}})();
-const ign={t0:performance.now(),end:IGN[12]+1.6};
+const ign={t0:performance.now(),end:IGN[12]+1.6,fade:1};
 const lampLayer={id:'lamps',type:'custom',renderingMode:'2d',
   onAdd(map,gl){this.map=map;
-    const vs=`attribute vec2 a_pos;attribute vec4 a_att;uniform mat4 u_m;uniform float u_scale,u_w0,u_time,u_gain,u_min;varying vec3 v_col;varying float v_a;
+    const vs=`attribute vec2 a_pos;attribute vec4 a_att;uniform mat4 u_m;uniform float u_scale,u_w0,u_time,u_core,u_fade;varying vec3 v_col;varying float v_a,v_ps,v_pool,v_core;
       void main(){gl_Position=u_m*vec4(a_pos,0.,1.);
-        float r=mix(19.,30.,a_att.y),s=2.*r*u_scale*u_w0/max(gl_Position.w,1e-6),ps=clamp(s,u_min,300.);gl_PointSize=ps;
+        float r=mix(20.,26.,a_att.y),s=2.*r*u_scale*u_w0/max(gl_Position.w,1e-6),core=u_core*mix(1.,1.35,a_att.y),ps=clamp(max(s,core*8.),1.,512.);
+        gl_PointSize=ps;v_ps=ps;v_pool=s/ps;v_core=core;
         float t=u_time-a_att.z,on=step(0.,t),fl=t<.45?step(.5,fract(sin(a_att.w*91.7+floor(u_time*22.)*12.9898)*43758.5)):1.;
-        v_a=on*fl*u_gain*(.8+.5*a_att.y)*min(1.,s/ps+.25);
+        v_a=on*fl*u_fade*(.85+.4*a_att.y);
         v_col=a_att.x<.5?vec3(1.,.83,.58):(a_att.x<1.5?vec3(1.,.5,.15):vec3(.92,.95,1.));}`;
-    const fs=`precision mediump float;varying vec3 v_col;varying float v_a;
-      void main(){vec2 c=gl_PointCoord*2.-1.;float d=dot(c,c);if(d>1.)discard;
-        float core=exp(-d*30.),halo=exp(-d*3.6)*(1.-d);gl_FragColor=vec4(v_col*(core*1.6+halo*.55)*v_a,1.);}`;
+    const fs=`precision mediump float;uniform float u_cg,u_pg;varying vec3 v_col;varying float v_a,v_ps,v_pool,v_core;
+      void main(){vec2 c=gl_PointCoord*2.-1.;float dn=length(c);if(dn>1.)discard;
+        float dp=dn*v_ps*.5,core=1.-smoothstep(v_core-.75,v_core+.75,dp),glow=exp(-dp*dp/(v_core*v_core*5.));
+        float pd=dn/max(v_pool,1e-3),q=max(0.,1.-pd*pd),pool=q*q;
+        gl_FragColor=vec4(v_col*(core*u_cg+glow*u_cg*.45+pool*u_pg)*v_a,1.);}`;
     const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
     const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);this.p=p;
     this.aP=gl.getAttribLocation(p,'a_pos');this.aA=gl.getAttribLocation(p,'a_att');this.u={};
-    for(const k of ['u_m','u_scale','u_w0','u_time','u_gain','u_min'])this.u[k]=gl.getUniformLocation(p,k);
+    for(const k of ['u_m','u_scale','u_w0','u_time','u_core','u_fade','u_cg','u_pg'])this.u[k]=gl.getUniformLocation(p,k);
     this.bP=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bP);gl.bufferData(gl.ARRAY_BUFFER,lampBuf.P,gl.STATIC_DRAW);
     this.bA=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bA);gl.bufferData(gl.ARRAY_BUFFER,lampBuf.A,gl.STATIC_DRAW)},
   render(gl,arg){
@@ -429,7 +457,8 @@ const lampLayer={id:'lamps',type:'custom',renderingMode:'2d',
     gl.useProgram(this.p);gl.uniformMatrix4fv(this.u.u_m,false,T);
     gl.uniform1f(this.u.u_scale,512*2**z/(40075016.686*Math.cos(c.lat*Math.PI/180))*dpr);
     gl.uniform1f(this.u.u_w0,M[3]*cx+M[7]*cy+M[15]);gl.uniform1f(this.u.u_time,time);
-    gl.uniform1f(this.u.u_gain,z<12.5?.42*1.3**(z-11):.62*.78**(z-12.5));gl.uniform1f(this.u.u_min,2.6*dpr);
+    const cl=(v,a,b)=>Math.min(b,Math.max(a,v));gl.uniform1f(this.u.u_core,dpr*cl(.75+.3*(z-11),.75,2.6));gl.uniform1f(this.u.u_fade,ign.fade);
+    gl.uniform1f(this.u.u_cg,cl(.05*2**(z-11),.03,1)); // far out, thousands of lamps share a pixelgl.uniform1f(this.u.u_pg,cl((z-12)*.1,0,.24));
     gl.bindBuffer(gl.ARRAY_BUFFER,this.bP);gl.enableVertexAttribArray(this.aP);gl.vertexAttribPointer(this.aP,2,gl.FLOAT,false,0,0);
     gl.bindBuffer(gl.ARRAY_BUFFER,this.bA);gl.enableVertexAttribArray(this.aA);gl.vertexAttribPointer(this.aA,4,gl.FLOAT,false,0,0);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.disable(gl.STENCIL_TEST);
@@ -461,15 +490,16 @@ map.on('load',()=>{
   const fade={duration:1200};
   map.addLayer(LINE('st-dark','streets',['==','v',0],{'line-color':'#4a4038','line-width':Z(13,.5,17,1.6),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer(LINE('st-nodata','streets',['==','v',3],{'line-color':'#3a3a3a','line-width':Z(13,.5,17,1.4),'line-dasharray':[1,2],'line-opacity':0,'line-opacity-transition':fade}));
-  map.addLayer(LINE('st-lamp-glow','streets',['==','v',2],{'line-color':'#ff9a3c','line-width':Z(12,2,17,18),'line-blur':Z(12,2,17,14),'line-opacity':0,'line-opacity-transition':fade}));
-  map.addLayer(LINE('st-shop-glow','streets',['==','v',1],{'line-color':'#7fe8b8','line-width':Z(12,2,17,16),'line-blur':Z(12,2,17,12),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-lamp-glow','streets',['==','v',2],{'line-color':'#ff9a3c','line-width':Z(12,2,17,10),'line-blur':Z(12,2,17,8),'line-opacity':0,'line-opacity-transition':fade}));
+  map.addLayer(LINE('st-shop-glow','streets',['==','v',1],{'line-color':'#7fe8b8','line-width':Z(12,2,17,10),'line-blur':Z(12,2,17,8),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer(LINE('st-lamp','streets',['==','v',2],{'line-color':'#ffdcaa','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer(LINE('st-shop','streets',['==','v',1],{'line-color':'#d8ffea','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer({id:'shops',type:'circle',source:'shops',paint:{'circle-color':'#c9f7df','circle-radius':Z(13,1.2,17,7),'circle-blur':.9,'circle-opacity':0,'circle-opacity-transition':fade}});
   map.addLayer({id:'cv',type:'circle',source:'shops',filter:['==','cv',1],paint:{'circle-color':'rgba(0,0,0,0)','circle-radius':Z(13,2,17,8),'circle-stroke-color':'#d8ffea','circle-stroke-width':1.2,'circle-stroke-opacity':0,'circle-stroke-opacity-transition':fade}});
   map.addLayer(LINE('preview-under','preview',null,{'line-color':'#000','line-width':Z(13,5,17,11),'line-opacity':.8}));
   map.addLayer(LINE('preview','preview',null,{'line-color':'#fff3da','line-width':Z(13,2,17,4),'line-dasharray':[1.5,1.5]}));
-  map.addLayer(LINE('ghost','ghost',null,{'line-color':'#e8dcc2','line-width':2,'line-dasharray':[2,2],'line-opacity':.5}));
+  map.addLayer(LINE('ghost-under','ghost',null,{'line-color':'#000','line-width':Z(13,5,17,10),'line-opacity':.7}));
+  map.addLayer(LINE('ghost','ghost',null,{'line-color':'#d9cfbb','line-width':Z(13,1.8,17,3.5),'line-dasharray':[1,1.6],'line-opacity':.8}));
   map.addLayer(LINE('rt-under','route',null,{'line-color':'#000','line-width':Z(13,6,17,14),'line-opacity':.75}));
   map.addLayer(LINE('rt-glow','route',['in',['get','v'],['literal',[1,2]]],{'line-color':['match',['get','v'],1,'#7fe8b8','#ffb35c'],'line-width':Z(13,10,17,30),'line-blur':Z(13,8,17,22),'line-opacity':.7}));
   map.addLayer(LINE('rt-lit','route',['in',['get','v'],['literal',[1,2]]],{'line-color':['match',['get','v'],1,'#e6fff2','#fff3da'],'line-width':Z(13,2.2,17,5)}));
@@ -499,14 +529,14 @@ let homeM=null,walkerM=null;
 const st={scene:'city',di:-1,sid:-1,D:null,step:'time',T:1380,home:null,exit:-1,exitFixed:false,route:null,alt:null,useAlt:false,guess:null,walking:false,focus:null};
 const scene=s=>{st.scene=s;document.body.classList.remove('sc-city','sc-district','sc-station');document.body.classList.add('sc-'+s)};
 function panel(id){for(const p of ['pCity','pDist','pStation'])$(p).hidden=p!==id;$('panel').scrollTop=0}
-function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['臺北市',()=>goCity()]];
+function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['封面',()=>goCover()],['臺北市',()=>goCity()]];
   if(st.di>=0&&st.scene!=='city')items.push([DISTRICTS[st.di][0],()=>goDistrict(st.di)]);
   if(st.scene==='station'){items.push([sName(st.sid),()=>step('time')],[hhmm(st.T)+' 出站',()=>step('time')]);if(st.home)items.push(['家',()=>step('home')])}
   items.forEach(([t,f],i)=>{if(i){const s=document.createElement('span');s.className='sep';s.textContent='›';c.appendChild(s)}
     const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(i===items.length-1)b.setAttribute('aria-current','location');c.appendChild(b)})}
 const fly=o=>reduced?map.jumpTo(o):map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
 
-function clearStation(){st.D=null;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
+function clearStation(){stopWalk();st.D=null;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
   for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
   markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 
@@ -566,7 +596,7 @@ $('g2').onclick=()=>step(st.route?'result':'home');
 
 // ================= home, route
 map.on('mousemove',e=>{if(st.step==='home'&&st.scene==='station'){const b=$('beam');b.style.left=e.originalEvent.clientX+'px';b.style.top=e.originalEvent.clientY+'px'}});
-map.on('click',e=>{if(st.scene!=='station'||!st.D||st.walking)return;setHome(e.lngLat)});
+map.on('click',e=>{if(st.walking){finishWalk();return}if(st.scene!=='station'||!st.D)return;setHome(e.lngLat)});
 $('center').onclick=()=>setHome(map.getCenter());
 function setHome(ll){
   if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){toast('這裡超出這一站的範圍（1.2 公里）了，換一個離家更近的站試試。');return}
@@ -589,6 +619,7 @@ function plan(again){
     step('guess');say('路線畫好了。先猜猜有幾段暗路。');return}
   setSrc('preview',FC([]));setSrc('route',routeFC(R));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));
   fill();if(!again){step('result');walk()}}
+const mins=R=>Math.max(1,Math.round(R.total/WALK));
 const cur=()=>st.useAlt&&st.alt?st.alt:st.route;
 const bounds=R=>R.S.reduce((b,s)=>b.extend([s.lon,s.lat]),new maplibregl.LngLatBounds([R.S[0].lon,R.S[0].lat],[R.S[0].lon,R.S[0].lat]));
 const padRoute=()=>{const p=pad();return{top:p.top+50,bottom:p.bottom+50,left:p.left+50,right:p.right+50}};
@@ -599,7 +630,7 @@ let walkRaf=0;
 function walk(){
   const R=cur();if(!R)return;
   if(reduced){setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),duration:0});return}
-  st.walking=true;document.body.classList.add('cine');$('skip').hidden=false;$('cap').hidden=false;
+  stopWalk();st.walking=true;document.body.classList.add('cine');$('skip').hidden=false;$('cap').hidden=false;
   walkerM&&walkerM.remove();walkerM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'walker'})}).setLngLat([R.S[0].lon,R.S[0].lat]).addTo(map);
   setSrc('route',FC([]));
   const dur=Math.min(11000,Math.max(4500,R.total*7)),t0=performance.now();let j=0,brg=null;
@@ -611,12 +642,13 @@ function walk(){
     if(brg===null)brg=tb;brg+=((tb-brg+540)%360-180)*.05;
     walkerM.setLngLat([s.lon,s.lat]);setSrc('route',routeFC(R,d));
     map.jumpTo({center:[s.lon,s.lat],zoom:17.4,pitch:64,bearing:brg,padding:{top:0,bottom:0,left:0,right:0}});
-    $('cap').textContent=`${m(d)} 公尺｜${s.v===LAMP?'路燈下':s.v===SHOP?'店家的光':s.v===NODATA?'無資料':'暗'}`;
+    const sec=Math.round(d/WALK*60);$('cap').textContent=`${m(d)} 公尺・步行 ${Math.floor(sec/60)} 分 ${String(sec%60).padStart(2,'0')} 秒｜${s.v===LAMP?'路燈下':s.v===SHOP?'店家的光':s.v===NODATA?'無資料':'暗'}`;
     if(k<1)walkRaf=requestAnimationFrame(tick);else finishWalk()})(t0)}
-function finishWalk(){if(!st.walking)return;st.walking=false;cancelAnimationFrame(walkRaf);
-  document.body.classList.remove('cine');$('skip').hidden=true;$('cap').hidden=true;walkerM&&walkerM.remove();walkerM=null;
+function stopWalk(){if(!st.walking)return;st.walking=false;cancelAnimationFrame(walkRaf);
+  document.body.classList.remove('cine');$('skip').hidden=true;$('cap').hidden=true;walkerM&&walkerM.remove();walkerM=null}
+function finishWalk(){if(!st.walking)return;stopWalk();
   const R=cur();setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),pitch:48,bearing:-20,maxZoom:17,duration:2200});
-  $('rNum').focus?.();say($('rLine').textContent)}
+  $('panel').scrollTop=0;say($('rLine').textContent)}
 $('skip').onclick=finishWalk;$('replay').onclick=()=>walk();
 
 // ================= result
@@ -624,7 +656,7 @@ function fill(){
   const D=st.D,R=cur(),n=R.dark.length,lng=R.dark.reduce((a,d)=>d.len>a.len?d:a,{len:0}),ref=STATIONS[D.sid][3][st.exit][2];
   const N=$('rNum');N.textContent=n;N.classList.toggle('d',n>0);
   const where=d=>d.from<10?'一出站就是':`出站後 ${m(d.from)} 公尺`;
-  $('rLine').textContent=`${hhmm(st.T)} 從${D.name}出口${ref?` ${ref} `:''}出站，走 ${m(R.total)} 公尺、約 ${Math.max(1,Math.round(R.total/WALK))} 分鐘到家。`+
+  $('rLine').textContent=`${hhmm(st.T)} 從${D.name}出口${ref?` ${ref} `:''}出站，${st.useAlt?'走比較亮的路，':''}走 ${m(R.total)} 公尺、約 ${mins(R)} 分鐘到家。`+
     (n?`最長一段暗路 ${m(lng.len)} 公尺，${where(lng)}。`:'沿路沒有連續 30 公尺以上的暗路。');
   const a=pct(R.lamp,R.total),b=pct(R.shop,R.total),x=pct(R.nodata,R.total),c=Math.max(0,100-a-b-x);
   $('bL').style.width=a+'%';$('bS').style.width=b+'%';$('bD').style.width=c+'%';$('bX').style.width=x+'%';
@@ -643,11 +675,11 @@ function fill(){
       map.fitBounds(b,{padding:{...padRoute(),top:padRoute().top+80,bottom:padRoute().bottom+80},maxZoom:18.5,pitch:60,bearing:map.getBearing(),duration:reduced?0:1600})};
     li.appendChild(bt);ol.appendChild(li)});
   const A=st.alt,same=!A||A.path.length===st.route.path.length&&A.path.every((v,i)=>v===st.route.path[i]);
-  $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路':'改走比較亮的路';
-  $('bLine').textContent=same?'這個時間找不到更亮的走法，這條已經是最亮的路。':
-    st.useAlt?`多走 ${m(A.total-st.route.total)} 公尺，暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。虛線是原本最短的路。`:'';
+  $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路 ▸':'改走比較亮的路，走一遍 ▸';
+  const diff=`多走 ${m(A.total-st.route.total)} 公尺（約 ${mins(A)} 分鐘，最短的路約 ${mins(st.route)} 分鐘），暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。`;
+  $('bLine').textContent=same?'這個時間找不到更亮的走法，這條已經是最亮的路。':st.useAlt?diff+'灰色虛線是原本最短的路。':'比較亮的走法：'+diff;
   crumbs()}
-$('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('route',routeFC(cur()));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash()};
+$('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash();walk()};
 
 // ================= share
 function saveHash(){if(!st.home)return;history.replaceState(null,'',`#s=${encodeURIComponent(sName(st.sid))}&t=${st.T}&h=${st.home.lat.toFixed(5)},${st.home.lng.toFixed(5)}${st.exitFixed?'&e='+st.exit:''}${st.useAlt?'&b=1':''}`)}
@@ -662,22 +694,41 @@ $('csv').onclick=()=>{const R=cur();if(!R)return;const D=st.D,ref=STATIONS[D.sid
   R.dark.forEach((d,i)=>{const a=d.pts[0],b=d.pts[d.pts.length-1];rows.push([i+1,m(d.len),m(d.from),a.lat.toFixed(6),a.lon.toFixed(6),b.lat.toFixed(6),b.lon.toFixed(6),hhmm(st.T),st.useAlt?'比較亮的路':'最短的路',D.name,ref,META.date])});
   const csv='﻿'+rows.map(r=>r.map(v=>/[",\n]/.test(v)?`"${String(v).replace(/"/g,'""')}"`:v).join(',')).join('\r\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`夜歸暗路_${D.name}_${hhmm(st.T).replace(':','')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('home-btn').onclick=()=>goCover();
 $('about-btn').onclick=()=>$('about').showModal();
 $('dDate').textContent=META.date;$('tCount').textContent=LAMPS.n.toLocaleString('en-US');
 
 // ================= opening: the city's lamps come on, district by district
-let introDone=false;
-function endIntro(){if(introDone)return;introDone=true;document.body.classList.remove('intro','cine');goCity();if(!narrow())setTimeout(()=>$('q').focus({preventScroll:true}),900)}
+const CYCLE=34; // seconds from ignition until the city goes dark and switches on again
+let cover=null;
+function goCover(first=false){
+  clearStation();st.di=-1;scene('city');document.body.classList.add('intro','cine');
+  const C=$('cover'),L=[...$('lines').children],now=performance.now();C.classList.remove('poster');L.forEach(p=>p.classList.remove('on'));
+  if(cover){cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout)}
+  cover={start:now,timers:[],raf:0};ign.fade=1;
+  if(reduced){ign.t0=now-ign.end*1000;map.jumpTo(coverCam(60));showPoster();return}
+  if(first){ign.t0=now+5600;L.forEach((p,i)=>cover.timers.push(setTimeout(()=>p.classList.add('on'),700+i*2400)));cover.timers.push(setTimeout(showPoster,10200))}
+  else{ign.t0=now;showPoster()}
+  cover.raf=requestAnimationFrame(orbit)}
+const coverCam=el=>{const k=Math.min(1,el/14),e=1-(1-k)**3;
+  return{center:[121.545,25.07],zoom:10.85+.5*e+.12*Math.sin(el*.13),pitch:62*e,bearing:-10*e-el*1.1,padding:{top:0,bottom:innerHeight*.3,left:0,right:0}}};
+function orbit(now){if(!cover)return;map.jumpTo(coverCam((now-cover.start)/1000));
+  const tl=(now-ign.t0)/1000;if(tl>CYCLE)ign.t0=now;ign.fade=Math.min(1,Math.max(0,(CYCLE-tl)/2.5));
+  cover.raf=requestAnimationFrame(orbit)}
+function showPoster(){if(!cover)return;const C=$('cover');if(C.classList.contains('poster'))return;
+  ign.t0=Math.min(ign.t0,performance.now());C.classList.add('poster');$('enter').focus({preventScroll:true})}
+function enterSite(){if(!cover)return;cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout);cover=null;
+  ign.t0=Math.min(ign.t0,performance.now()-ign.end*1000);ign.fade=1;map.setPadding({top:0,bottom:0,left:0,right:0});
+  document.body.classList.remove('intro','cine');goCity();if(!narrow())setTimeout(()=>$('q').focus({preventScroll:true}),900)}
+$('enter').onclick=enterSite;
+$('cover').addEventListener('click',()=>showPoster()); // a click during the opening lines jumps to the poster, never into the tool
+addEventListener('keydown',e=>{if(cover&&!$('cover').classList.contains('poster'))showPoster()});
 function boot(){
   const h=readHash();
-  if(h){introDone=true;ign.t0=performance.now()-ign.end*1000;document.body.classList.remove('intro','cine');if(h.t)setT(h.t,false);
+  if(h){ign.t0=performance.now()-ign.end*1000;document.body.classList.remove('intro','cine');if(h.t)setT(h.t,false);
     goStation(h.sid,{after:()=>{if(h.home&&h.home.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){
       if(h.e!==null){st.exit=h.e;st.exitFixed=true}st.guess=-1;setHome(h.home);if(h.b&&!$('bright').disabled)$('bright').click()}}});return}
-  if(reduced){ign.t0=performance.now()-ign.end*1000;endIntro();return}
-  ign.t0=performance.now();map.triggerRepaint();
-  map.easeTo({center:[121.548,25.06],zoom:11.35,pitch:58,bearing:-22,duration:9000,easing:t=>1-(1-t)**3});
-  const skip=()=>{ign.t0=Math.min(ign.t0,performance.now()-ign.end*1000);map.triggerRepaint();endIntro()};
-  setTimeout(endIntro,7200);addEventListener('pointerdown',skip,{once:true});addEventListener('keydown',skip,{once:true})}
+  goCover(true)}
 
 // self-checks on the pure helpers
 {const D={shOpen:()=>0,shClose:()=>1440};console.assert(openAt(D,0,1500),'24h open at 01:00');
