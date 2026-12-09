@@ -44,13 +44,15 @@ Someone who gets off the MRT late at night wants to walk home where there is lig
 
 These are interpretations [I] of night-aerial cinematography, not sourced shot analysis.
 
-1. **The city switches on.**
-   - The first shot is black. The districts' lamps ignite one district at a time, each lamp flickering as it comes on.
-   - Meanwhile the camera eases from a top-down view to a 58° oblique.
-   - The title card holds, then the letterbox opens.
-   - Skippable by any key or tap.
+1. **The city switches on: a cover that loops.**
+   - Black, with three lines of text one after another (晚上十一點，捷運到站。／從出口走到家門，還有一段路。／這座城市有 145,919 盞路燈。).
+   - On the third line, the lamps ignite one district at a time, each flickering as it comes on. The camera eases from top-down to a 62° oblique and keeps orbiting slowly.
+   - The poster then fades in on a dark band at the bottom, laid out like key art: a kicker, the title flickering on like a lamp, the tagline, the 「進入」 button and a credit line.
+   - Every 34 s, the city fades to black and switches on again, until the reader presses 「進入」. A click during the lines jumps to the poster; the cover never enters the tool by itself.
+   - The masthead and 「封面」 in the breadcrumb return to the cover.
 2. **Light is the map.**
    - There are no base tiles. Every street lamp is an additive point of light in its real colour: LED warm white, sodium orange, other cool white. Lamps of 140 W or more are drawn larger.
+   - Each lamp is a crisp core of fixed pixel size plus a faint pool of its real 20 m reach. Zooming in shows sharp lamps and lit pavement instead of fog.
    - Streets are drawn only by the light they get: lamp-lit lines glow warm, shop-lit lines glow green-white, dark lines barely show.
 3. **Aerial descent between scenes.**
    - Each scene change is a camera move, never a cut: city at 42° → district fly-in → station at 55°, which lands on its 1.2 km circle with everything outside dimmed.
@@ -58,7 +60,8 @@ These are interpretations [I] of night-aerial cinematography, not sourced shot a
 4. **The walk.**
    - After the guess, the frame letterboxes and the camera drops to 64° behind a moving light, which walks the route from the exit to home.
    - The route draws itself behind the light. A caption gives metres and the current light (路燈下／店家光／暗).
-   - Then the camera rises to show the whole route. Skippable.
+   - Then the camera rises to show the whole route. The walk is skippable, and the breadcrumb stays usable on the letterbox.
+   - The brighter route walks the same way, with the shortest route left as a grey dashed line.
 5. **Time is a dimmer.** Dragging the hour later switches off shop-lit streets as their shops close.
 
 ## Lead: the light on the walk home

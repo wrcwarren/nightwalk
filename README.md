@@ -15,11 +15,13 @@ It counts the dark stretches and checks whether a slightly longer walk is bright
 
 ## How to use
 
+The page opens on a cover that loops until you press 「進入　找你回家的路」 ("enter"). The title at the top left, or 「封面」 in the breadcrumb, goes back to the cover.
+
 1. Type a station name, or pick a district and then a station. The camera flies down to that station. The breadcrumb, the 「←」 back buttons and Esc go back a level.
 2. Set the time you leave the station (21:00–03:00) and press 「就這個時間」 ("this time").
 3. Tap your home. On a desktop, a torch beam under the mouse shows the streets. You can also press 「用地圖正中央當作我家」 ("use the centre of the map as my home").
 4. Guess how many dark stretches there are, or skip the guess. The camera then follows a light along the route.
-5. Drag 「換個時間看」 ("try another time") to see the same walk at a later hour. Press 「改走比較亮的路」 ("take the brighter route") to compare routes.
+5. Drag 「換個時間看」 ("try another time") to see the same walk at a later hour. Press 「改走比較亮的路，走一遍」 ("take the brighter route") to walk the brighter route and see the extra metres and minutes. The shortest route stays as a grey dashed line.
 6. Copy the link to share the walk, or download the dark stretches as a CSV.
 
 ## How it calculates
