@@ -43,6 +43,8 @@ body.intro #cover{display:block}
 #cover.s1 .tag{opacity:1}
 #cover.s2 #post h1{animation:flick 3.6s steps(1) both}
 /* the way in: a backlit sign, like a stairwell lightbox at night */
+#cvSnd{position:fixed;right:22px;bottom:20px;z-index:2;font:500 12px var(--sans);letter-spacing:.14em;color:var(--dim);background:none;border:0;padding:8px;opacity:.85}
+#cvSnd:hover{color:var(--ink)}
 #enter{visibility:hidden;margin-top:32px;position:relative;display:inline-flex;align-items:center;gap:14px;padding:12px 30px 12px 22px;color:#1b1206;
   background:radial-gradient(ellipse 80% 95% at 50% 42%,#fffaf0 0%,#ffe6b4 55%,#efb55a 100%);border:0;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -10px 22px rgba(170,100,25,.35),0 0 26px 3px rgba(255,190,110,.5),0 0 110px 28px rgba(255,160,70,.2);transition:filter .25s}
@@ -130,17 +132,22 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radiu
 .mx .n small{font-size:14px;margin-left:2px;text-shadow:none}
 .mx.zero{opacity:.4}
 .mx.zero .n{text-shadow:none}
-/* 110: an emergency lightbox, the one red-white sign in the tool */
-.sos{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;margin:6px 0 10px}
-.call110{display:flex;align-items:center;gap:10px;padding:12px 16px 12px 12px;text-decoration:none;color:#3a0700;background:radial-gradient(ellipse 85% 110% at 50% 40%,#fff6f2,#ffc9b8 58%,#ff7a5c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 0 18px 2px rgba(255,110,80,.45),0 0 60px 10px rgba(255,90,60,.15)}
-.call110 .pict{font:900 26px/1 var(--sans)}
-.call110 b{display:block;font:900 20px/1.1 var(--sans);letter-spacing:.06em}
-.call110 small{display:block;font:700 11px/1 var(--sans);margin-top:4px;opacity:.75}
-.call110:hover,.call110:focus-visible{filter:brightness(1.08)}
-.pol-card{border:1px solid #2d2820;background:#0b0a08;padding:8px 12px;font-size:14px;line-height:1.5;min-width:0}
-.pol-card .kicker{margin:0 0 2px}
-.pol-card b{display:block;font:600 15px var(--sans)}
-.pol-card .note{display:block;font-size:12px}
+/* 110: one quiet sign line; the call sits inside, so it is never hit by accident */
+.sos{margin:6px 0 12px;border:1px solid #3d3428;background:linear-gradient(#17150f,#0c0b09);box-shadow:inset 3px 0 0 #ff7a5c}
+.sos summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 14px}
+.sos summary::-webkit-details-marker{display:none}
+.sos summary:hover{background:#1c1913}
+.b110{flex:none;font:900 15px/1 var(--sans);letter-spacing:.04em;color:#ffd9cf;border:1px solid rgba(255,122,92,.7);padding:5px 7px;box-shadow:0 0 10px rgba(255,110,80,.25)}
+.sos .sl{flex:1;min-width:0;font-size:12px;color:var(--dim)}
+.sos .sl b{display:block;font:600 15px/1.35 var(--sans);color:var(--ink)}
+.sos .sl small{font-size:12px;color:var(--dim)}
+.sos .chev{font:400 22px/1 var(--sans);color:var(--dim);transition:transform .2s}
+.sos[open] .chev{transform:rotate(90deg)}
+.sosin{padding:2px 14px 14px;border-top:1px solid #2a251d}
+.sosin .note{margin:10px 0 0}
+.sosin .row2{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 0}
+.call110{display:block;margin-top:12px;padding:11px 14px;text-align:center;text-decoration:none;font:800 16px var(--sans);letter-spacing:.08em;color:#3a0700;background:radial-gradient(ellipse 85% 110% at 50% 40%,#fff6f2,#ffc9b8 60%,#ff8d72);box-shadow:0 0 16px 1px rgba(255,110,80,.35)}
+.call110:hover,.call110:focus-visible{filter:brightness(1.06)}
 #pTel{color:#cfe2ff;font:600 15px var(--sans);font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:3px}
 #svList{list-style:none;margin:8px 0 0;padding:0}
 #svList li{display:flex;align-items:stretch;gap:6px}
@@ -195,6 +202,11 @@ body.sc-station .stn,body.sc-station .dst{display:none}
 .pol span{border-color:rgba(170,200,255,.6);color:#e8f1ff}
 .home i{width:13px;height:13px;background:var(--beam);box-shadow:0 0 0 2px #000,0 0 18px 5px rgba(255,220,170,.8)}
 .walker{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #fff3da,0 0 50px 22px rgba(255,200,130,.55),0 0 120px 60px rgba(255,170,80,.18);pointer-events:none}
+#pin{position:fixed;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;border:1.5px solid var(--beam);border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 14px rgba(255,230,190,.5)}
+#pin::before,#pin::after{content:"";position:absolute;background:var(--beam);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+#pin::before{left:50%;top:-12px;bottom:-12px;width:1.5px;margin-left:-.75px;-webkit-mask:linear-gradient(#000 0 12px,transparent 12px calc(100% - 12px),#000 0)}
+#pin::after{top:50%;left:-12px;right:-12px;height:1.5px;margin-top:-.75px;-webkit-mask:linear-gradient(90deg,#000 0 12px,transparent 12px calc(100% - 12px),#000 0)}
+#pin i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:var(--beam);border-radius:50%}
 #beam{position:fixed;z-index:4;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,240,210,.28),rgba(255,240,210,.08) 45%,transparent 70%)}
 #skip{position:fixed;z-index:45;right:28px;bottom:calc(11vh + 16px);color:var(--dim);border:1px solid var(--rule);padding:8px 14px;background:rgba(0,0,0,.6);font-size:14px}
 #skip:hover{color:var(--ink);border-color:var(--lamp)}
@@ -242,7 +254,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 <div id="vig"></div>
 <div class="lb t"></div><div class="lb b"></div>
 
-<section id="cover" aria-label="Home">
+<section id="cover" aria-label="Home"><button id="cvSnd" type="button" data-snd="own"></button>
   <div id="post">
     <h1>夜歸路線亮不亮</h1>
     <p class="tag">這座城市有 <span class="count" id="tCount">145,919</span> 盞路燈，照得到你回家的路嗎？</p>
@@ -294,9 +306,9 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <button class="go" id="g2" type="button">就這個時間，下一步找你家</button>
     </div>
     <div id="sHome" hidden>
-      <h2>在地圖上點一下你家</h2>
-      <p class="note">範圍是車站周圍 1.2 公里（亮起來的圓圈內）。可以拖曳、縮放地圖找到你家。</p>
-      <button class="plate" id="center" type="button">用地圖正中央當作我家</button>
+      <h2>把準心對到你家</h2>
+      <p class="note">拖曳、縮放地圖，讓準心停在你家，再按下面的按鈕。點地圖也會把那裡移到準心。範圍是車站周圍 1.2 公里（亮起來的圓圈內）。</p>
+      <button class="go" id="center" type="button">家在準心這裡</button>
     </div>
     <div id="sGuess" hidden>
       <h2>先猜猜看</h2>
@@ -311,10 +323,15 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <div class="verdict"><span class="n" id="rNum">0</span><span class="u">段暗路</span></div>
       <p id="rLine" style="margin-top:12px"></p>
       <div class="mix" id="mix"></div>
-      <div class="sos">
-        <a class="call110" href="tel:110" data-snd="own"><span class="pict" aria-hidden="true">☎</span><span><b>110 報案</b><small>緊急時直接撥打</small></span></a>
-        <div class="pol-card"><p class="kicker">離你家最近的派出所</p><b id="pName"></b><span class="note" id="pWhere"></span><a id="pTel" href="#"></a></div>
-      </div>
+      <details class="sos" id="sos">
+        <summary><span class="b110">110</span><span class="sl">離你最近的派出所<b id="pName"></b><small id="pDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
+        <div class="sosin">
+          <p class="note" id="pAddr"></p>
+          <p class="row2"><span class="note">派出所電話</span><a id="pTel" href="#"></a></p>
+          <a class="call110" href="tel:110" data-snd="own">撥打 110 報案</a>
+          <p class="note">遇到危險、被跟蹤或需要協助時撥打。手機上按下才會撥號。</p>
+        </div>
+      </details>
       <p id="rGuess"></p>
       <p class="note" id="rNote"></p>
       <ol id="rList" aria-label="暗路清單，點一段看位置"></ol>
@@ -354,6 +371,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <div><i style="background:repeating-linear-gradient(90deg,var(--dark) 0 6px,transparent 6px 10px)"></i>路線上的暗路</div>
 </div>
 <div id="beam" hidden></div>
+<div id="pin" hidden aria-hidden="true"><i></i></div>
 <button id="skip" type="button" hidden>跳過 ▸</button>
 <div id="cap" hidden></div>
 <div id="toast" hidden role="status"></div>
@@ -387,9 +405,9 @@ const hhmm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).pad
 const sName=i=>STATIONS[i][0];
 const say=t=>{$('status').textContent=t};
 // ================= sound: small synthesized cues (Web Audio), soft and short; starts with the first click, toggle in the top bar
-const SND=(()=>{let ctx=null,out=null,wet=null,on=localStorage.getItem('nightwalk.sound')!=='off';
+const SND=(()=>{let ctx=null,out=null,wet=null,comp=null,mus=null,mt=null,next=0,ci=0,lvl=0,on=localStorage.getItem('nightwalk.sound')!=='off';
   function init(){if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();
-    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;comp.connect(ctx.destination);
+    comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;comp.connect(ctx.destination);
     out=ctx.createGain();out.gain.value=.55;out.connect(comp);
     const len=ctx.sampleRate*1.3|0,ir=ctx.createBuffer(2,len,ctx.sampleRate); // a small room: decaying stereo noise as the reverb impulse
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.5)}
@@ -403,8 +421,35 @@ const SND=(()=>{let ctx=null,out=null,wet=null,on=localStorage.getItem('nightwal
     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
     src.connect(bp);bp.connect(g);g.connect(out);g.connect(wet);src.start(t0)}
   const play=f=>{if(!on||!init())return;if(ctx.state==='suspended')ctx.resume();f(ctx.currentTime+.01)};
-  return{get on(){return on},
-    set(v){on=v;localStorage.setItem('nightwalk.sound',v?'on':'off');if(v)this.pop()},
+  // ---- night music: open triads D – Bm – G – Asus4, ~10 s each, a soft pad, a few music-box notes, distant air
+  const mtof=n=>440*2**((n-69)/12);
+  const CH=[[38,45,50,54,57],[35,42,47,50,54],[31,38,43,47,50],[33,40,45,50,52]];
+  const MEL=[[66,69,74,76,78,81],[66,71,74,78,83],[67,71,74,79,83],[69,74,76,81]];
+  function mInit(){if(mus)return;mus=ctx.createGain();mus.gain.value=0;
+    const len=ctx.sampleRate*3.8|0,ir=ctx.createBuffer(2,len,ctx.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4)}
+    const cv=ctx.createConvolver();cv.buffer=ir;const dry=ctx.createGain(),wt=ctx.createGain();dry.gain.value=.5;wt.gain.value=.65;
+    mus.connect(dry);dry.connect(comp);mus.connect(wt);wt.connect(cv);cv.connect(comp);
+    const nb=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate),nd=nb.getChannelData(0);let l=0;
+    for(let i=0;i<nd.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;nd[i]=l*3} // brown noise: the city far off
+    const ns=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),ng=ctx.createGain();ns.buffer=nb;ns.loop=true;lp.type='lowpass';lp.frequency.value=320;ng.gain.value=.05;
+    ns.connect(lp);lp.connect(ng);ng.connect(mus);ns.start()}
+  function padv(t,notes,dur){notes.forEach((n,k)=>[-6,6].forEach(dt=>{const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    o.type='triangle';o.frequency.value=mtof(n);o.detune.value=dt;f.type='lowpass';f.frequency.setValueAtTime(450,t);f.frequency.linearRampToValueAtTime(1000,t+dur*.5);f.frequency.linearRampToValueAtTime(450,t+dur+3);
+    const v=.02/(1+k*.3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+3.2);g.gain.setValueAtTime(v,t+dur-.4);g.gain.linearRampToValueAtTime(0,t+dur+3.6);
+    o.connect(f);f.connect(g);g.connect(mus);o.start(t);o.stop(t+dur+4)}))}
+  function bell(t,n,v){[[1,1,3.4],[2,.16,1.5],[3.01,.04,.7]].forEach(([h,a,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=mtof(n)*h;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mus);o.start(t);o.stop(t+d+.1)})}
+  function sched(){while(next<ctx.currentTime+1.5){const C=CH[ci%4],M=MEL[ci%4],dur=10;padv(next,C,dur);
+      let t=next+.9+Math.random()*1.4;const k=2+(Math.random()*4|0);   // a short, unhurried phrase, then space
+      for(let i=0;i<k&&t<next+dur-1.5;i++){bell(t,M[Math.random()*M.length|0],.045+Math.random()*.025);t+=[.9,1.3,1.8,2.6][Math.random()*4|0]}
+      next+=dur;ci++}}
+  function music(level){lvl=level;if(!ctx&&!level)return;if(!init())return;if(ctx.state==='suspended')ctx.resume();mInit();
+    const t=ctx.currentTime,want=on?level:0;mus.gain.cancelScheduledValues(t);mus.gain.setValueAtTime(mus.gain.value,t);mus.gain.linearRampToValueAtTime(want,t+(want?3:1.2));
+    if(want&&!mt){next=Math.max(next,t+.1);sched();mt=setInterval(sched,400)}
+    if(!want&&mt){const id=mt;mt=null;setTimeout(()=>{if(!mt)clearInterval(id)},1500)}}
+  return{get on(){return on},get playing(){return !!mt},music,
+    set(v){on=v;localStorage.setItem('nightwalk.sound',v?'on':'off');if(v)this.pop();music(lvl)},
     tap:()=>play(t=>{noise(t,.028,.1,4200,2800,4);tone(t,1900,.045,.035)}),                         // keyboard-like tick
     pop:()=>play(t=>{tone(t,880,.18,.13);tone(t+.004,1320,.12,.045)}),                                // soft selection
     tick:()=>play(t=>tone(t,2600,.022,.04,'triangle',.001)),                                          // slider detent
@@ -623,7 +668,7 @@ function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['Home',()=>go
     const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(i===items.length-1)b.setAttribute('aria-current','location');c.appendChild(b)})}
 const fly=o=>reduced?map.jumpTo(o):SND.whoosh(2.2)||map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
 
-function clearStation(){stopWalk();st.D=null;st.exit=-1;st.exitFixed=false;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
+function clearStation(){stopWalk();$('pin').hidden=true;st.D=null;st.exit=-1;st.exitFixed=false;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
   for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
   markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;polM&&polM.remove();polM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 
@@ -655,7 +700,7 @@ function step(k,focus=true){
   st.step=k;for(const [id,s] of [['sTime','time'],['sHome','home'],['sGuess','guess'],['sResult','result']])$(id).hidden=s!==k;
   document.querySelectorAll('.tabs button').forEach(b=>{const s=b.dataset.step,cur=s===k||(k==='guess'&&s==='result');
     b.toggleAttribute('aria-current',cur);b.disabled=!cur&&(s==='result'?!st.route:s==='home'?!st.D:false)});
-  $('beam').hidden=k!=='home';crumbs();
+  $('beam').hidden=k!=='home';$('pin').hidden=k!=='home';placePin();crumbs();
   if(focus){const f=$({time:'sTime',home:'sHome',guess:'sGuess',result:'sResult'}[k]).querySelector('input,button');f&&f.focus({preventScroll:true})}}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>step(b.dataset.step));
 $('toDist').onclick=()=>goDistrict(st.di);
@@ -683,7 +728,11 @@ $('g2').onclick=()=>step(st.route?'result':'home');
 
 // ================= home, route
 map.on('mousemove',e=>{if(st.step==='home'&&st.scene==='station'){const b=$('beam');b.style.left=e.originalEvent.clientX+'px';b.style.top=e.originalEvent.clientY+'px'}});
-map.on('click',e=>{if(st.walking){finishWalk();return}if(st.scene!=='station'||!st.D)return;setHome(e.lngLat)});
+map.on('click',e=>{if(st.walking){finishWalk();return}if(st.scene!=='station'||!st.D)return;
+  if(st.step==='home'&&!$('pin').hidden){map.easeTo({center:e.lngLat,duration:reduced?0:450});SND.tick();return} // a tap aims; the button confirms
+  setHome(e.lngLat)});
+function placePin(){const p=$('pin');if(p.hidden)return;const c=map.project(map.getCenter());p.style.left=c.x+'px';p.style.top=c.y+'px'}
+map.on('move',placePin);addEventListener('resize',placePin);
 $('center').onclick=()=>setHome(map.getCenter());
 function setHome(ll){
   if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){toast('這裡超出這一站的範圍（1.2 公里）了，換一個離家更近的站試試。');return}
@@ -770,7 +819,7 @@ function fill(){
 // nearest police station to home, straight-line (NPA station list)
 function nearestPolice(ll){let best=null,bd=Infinity;for(const p of POLICE){const d=ll.distanceTo(new maplibregl.LngLat(p[2],p[1]));if(d<bd){bd=d;best=p}}return best&&{p:best,d:bd}}
 function showPolice(){const n=nearestPolice(st.home);if(!n)return;const [name,la,lo,tel,addr]=n.p;
-  $('pName').textContent=name;$('pWhere').textContent=`直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}・${addr}`;
+  $('pName').textContent=name;$('pDist').textContent=`直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}`;$('pAddr').textContent=addr;
   $('pTel').textContent=tel;$('pTel').href='tel:'+tel.replace(/[^0-9+]/g,'');
   polM&&polM.remove();polM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'pol',innerHTML:`<i></i><span>${esc(name)}</span>`}),anchor:'bottom',offset:[0,6]}).setLngLat([lo,la]).addTo(map)}
 $('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash();walk()};
@@ -810,13 +859,13 @@ function restore(h){if(h.t)setT(h.t,false);
 $('home-btn').onclick=()=>goCover();
 $('about-btn').onclick=()=>$('about').showModal();
 $('dDate').textContent=META.date;$('tCount').textContent=$('tCountEn').textContent=LAMPS.n.toLocaleString('en-US');savedCount();
-{const b=$('snd'),sync=()=>{b.setAttribute('aria-pressed',SND.on);b.title=SND.on?'音效：開（按一下關掉）':'音效：關（按一下打開）'};sync();b.onclick=()=>{SND.set(!SND.on);sync()}}
+{const b=$('snd'),sync=()=>{b.setAttribute('aria-pressed',SND.on);b.title=SND.on?'音效：開（按一下關掉）':'音效：關（按一下打開）'};sync();b.onclick=()=>{SND.set(!SND.on);sync();window.syncAll&&syncAll()}}
 
 // ================= opening: the city's lamps come on, district by district
 const CYCLE=34; // seconds from ignition until the city goes dark and switches on again
 let cover=null;
 function goCover(first=false){
-  clearStation();st.di=-1;scene('city');document.body.classList.add('intro','cine');
+  clearStation();st.di=-1;scene('city');document.body.classList.add('intro','cine');if(!first)SND.music(.5);
   const C=$('cover'),now=performance.now();C.classList.remove('s1','s2','s3');
   if(cover){cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout)}
   cover={start:now,timers:[],raf:0};ign.fade=1;
@@ -831,12 +880,18 @@ function orbit(now){if(!cover)return;map.jumpTo(coverCam((now-cover.start)/1000)
   cover.raf=requestAnimationFrame(orbit)}
 function showPoster(){if(!cover)return;const C=$('cover');if(C.classList.contains('s3'))return;cover.timers.forEach(clearTimeout);
   ign.t0=Math.min(ign.t0,performance.now());C.classList.add('s1','s2','s3')}
-function enterSite(){if(!cover)return;SND.enter();cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout);cover=null;
+function enterSite(){if(!cover)return;SND.enter();SND.music(.13);cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout);cover=null;
   ign.t0=Math.min(ign.t0,performance.now()-ign.end*1000);ign.fade=1;map.setPadding({top:0,bottom:0,left:0,right:0});
   document.body.classList.remove('intro','cine');goCity();if(!narrow())setTimeout(()=>$('q').focus({preventScroll:true}),900)}
 $('enter').onclick=enterSite;
-document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.dataset.snd==='own'||b.id==='enter'||b.matches('[data-g],#save,#snd'))return;SND.tap()},true);
-$('cover').addEventListener('click',()=>showPoster()); // a click during the opening lines jumps to the poster, never into the tool
+document.addEventListener('click',e=>{const b=e.target.closest('button,a,summary');if(!b||b.dataset.snd==='own'||b.id==='enter'||b.matches('[data-g],#save,#snd'))return;SND.tap()},true);
+$('cover').addEventListener('click',()=>showPoster());
+{const cs=$('cvSnd'),sync=()=>cs.textContent=SND.on&&SND.playing?'♪ 聲音 開':'♪ 打開夜晚的聲音';sync();
+  // browsers allow sound only after a gesture: the first click or key starts the music
+  const first=e=>{if(e.target.closest&&e.target.closest('#cvSnd,#snd'))return;removeEventListener('click',first,true);removeEventListener('keydown',first,true);SND.music(cover?.5:.13);setTimeout(syncAll,50)};
+  addEventListener('click',first,true);addEventListener('keydown',first,true);
+  cs.onclick=e=>{e.stopPropagation();if(!SND.playing){if(!SND.on)SND.set(true);SND.music(.5)}else SND.set(false);removeEventListener('click',first,true);setTimeout(syncAll,50)};
+  window.syncAll=()=>{sync();$('snd').setAttribute('aria-pressed',SND.on)}} // a click during the opening lines jumps to the poster, never into the tool
 addEventListener('keydown',e=>{if(!cover||e.target.closest?.('button'))return;if(!$('cover').classList.contains('s3'))showPoster();else if(e.key==='Enter')enterSite()});
 function boot(){
   const h=readHash();

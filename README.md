@@ -24,9 +24,11 @@ The page opens on a cover that loops until you press the lit 「進入 ENTER」 
 5. Drag 「換個時間看」 ("try another time") to see the same walk at a later hour. Press 「改走比較亮的路，走一遍」 ("take the brighter route") to walk the brighter route and see the extra metres and minutes. The shortest route stays as a grey dashed line.
 6. Press 「將這條路線記起來」 ("remember this route"). The route is kept in this browser. 「已存路線」 ("saved routes") at the top right lists the saved routes. Pick one to walk it again, or delete it.
 
-Below the light mix: a 110 call button and the police station nearest your home (straight-line), with its phone number.
+Below the light mix: one line naming the police station nearest your home (straight-line). Open it for the address, the station's phone number and a button that calls 110.
 
-Sound: soft synthesized cues for clicks, camera moves and the result; the speaker button at the top right turns them off.
+To set your home, drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
+
+Sound: soft night music generated in the browser (open chords, a few music-box notes, a distant city hum), loud on the cover and a quiet bed inside, plus small cues for clicks, camera moves and the result. Browsers only allow sound after a first click; 「打開夜晚的聲音」 on the cover starts it. The speaker button at the top right turns all sound off.
 
 「怎麼算的・資料來源」 ("how it's calculated, data sources") is at the bottom of the side panel.
 
