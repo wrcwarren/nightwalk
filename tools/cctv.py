@@ -94,7 +94,7 @@ def crossing(pts, d, a, b):
 
 def main(cctv_csv, addr_csv, date):
     idx, pts = load_addr(addr_csv)
-    out, miss = [], 0
+    out, meta, miss = [], [], 0
     with open(cctv_csv, encoding='utf-8-sig') as f:
         rows = list(csv.DictReader(f))
     for r in rows:
@@ -125,13 +125,16 @@ def main(cctv_csv, addr_csv, date):
             continue
         lat, lon = twd97_to_wgs84(*hit)
         out += [round(lat * 1e5) - 2490000, round(lon * 1e5) - 12140000]
+        meta.append('|'.join([r['安裝地址'].strip().replace('|', ' '), r['攝影方向'].strip(), r['所屬單位'].split()[-1]]))
     n = len(out) // 2
     print(n, 'placed,', miss, 'not placed of', len(rows))
     assert n > 0.75 * len(rows), 'geocoding rate too low'
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, '..', 'data', 'cctv.js'), 'w', encoding='utf-8') as f:
         f.write('// 臺北市政府警察局錄影監視系統設置區位 (data.gov.tw 130094), placed with 臺北市門牌位置數值資料 (155472), downloaded %s\n' % date)
-        f.write('// pairs of (lat*1e5-2490000, lon*1e5-12140000)\nconst CCTV=' + json.dumps(out, separators=(',', ':')) + ';\n')
+        f.write('// pairs of (lat*1e5-2490000, lon*1e5-12140000); CCTV_M: "address|direction|police station" per camera\nconst CCTV=' + json.dumps(out, separators=(',', ':')) + ';\n')
+    with open(os.path.join(here, '..', 'data', 'cctvinfo.js'), 'w', encoding='utf-8') as f:  # loaded on the first camera tap
+        f.write('const CCTV_M=' + json.dumps(meta, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 
 if __name__ == '__main__':

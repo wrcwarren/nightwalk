@@ -95,6 +95,18 @@ input[type=search]::placeholder{color:var(--faint)}
 .plate small{display:block;font:400 12px/1.4 var(--sans);color:var(--faint);margin-top:2px}
 .plate.share{box-shadow:inset 3px 0 0 #9fe3c0,inset 0 1px 0 rgba(255,236,200,.09),0 2px 6px rgba(0,0,0,.6)}
 /* change home: a small inset sign with the crosshair as its pictogram */
+.addr{margin-top:14px}
+.af{display:flex;border:1px solid #4a3f2e;background:#0b0a08;box-shadow:inset 3px 0 0 var(--lamp);transition:border-color .2s,box-shadow .2s}
+.af:focus-within{border-color:var(--lamp);box-shadow:inset 3px 0 0 var(--beam),0 0 16px rgba(255,190,110,.25)}
+.af input{flex:1;min-width:0;padding:12px 12px 12px 16px;background:none;border:0;color:var(--ink);font:16px var(--sans);outline:none}
+.af input::placeholder{color:var(--faint)}
+.af button{flex:none;padding:0 20px;font:800 16px var(--sans);letter-spacing:.2em;color:#1b1206;background:radial-gradient(ellipse 90% 120% at 50% 40%,#fffaf0,#ffe6b4 60%,#efb55a);box-shadow:0 0 14px rgba(255,190,110,.35)}
+.af button:hover{filter:brightness(1.08)}
+#addrMsg{margin:6px 0 0}
+#addrMsg.err{color:#ffb39f}
+#addrMsg.ok{color:var(--ink)}
+.or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font:12px var(--sans);letter-spacing:.2em;color:var(--faint)}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#2d2820}
 .relo{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px 10px 10px;text-align:left;font:400 14px/1.4 var(--sans);color:var(--dim);background:rgba(255,220,170,.035);border:1px dashed #5a4a33;transition:background .2s,color .2s,border-color .2s}
 .relo b{color:var(--ink);font-weight:600;margin-right:4px}
 .relo .ico{flex:none;position:relative;width:30px;height:30px;border:1.5px solid var(--beam);border-radius:50%;box-shadow:0 0 10px rgba(255,220,170,.35)}
@@ -163,10 +175,16 @@ button.gd[aria-pressed=true] .gs{color:var(--faint)}
 .mx.zero{opacity:.4}
 .mx.zero .n{text-shadow:none}
 /* 110: one quiet sign line; the call sits inside, so it is never hit by accident */
-.sos{margin:6px 0 12px;border:1px solid #3d3428;background:linear-gradient(#17150f,#0c0b09);box-shadow:inset 3px 0 0 #ff7a5c}
+.sos{margin:6px 0 12px;background:linear-gradient(90deg,rgba(255,80,50,.2),rgba(255,80,50,.06) 55%,rgba(255,80,50,0));box-shadow:inset 3px 0 0 #ff6a4a}
 .sos summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 14px 10px 14px}
 .sos summary::-webkit-details-marker{display:none}
-.sos summary:hover{background:#1c1913}
+.sos summary:hover{background:rgba(255,90,60,.08)}
+.sig110{flex:none;display:grid;place-items:center;align-content:center;width:54px;height:54px;border-radius:50%;color:#3a0700;background:radial-gradient(circle at 50% 38%,#fff6f2,#ffad94 52%,#e5482a);box-shadow:0 0 0 2px rgba(255,200,185,.25),0 0 22px 4px rgba(255,90,60,.55)}
+.sig110 i{font:700 11px/1 var(--sans);font-style:normal}
+.sig110 b{font:900 19px/1 var(--sans);letter-spacing:.02em}
+.sos .sl .t{display:block;font:800 16px/1.3 var(--sans);letter-spacing:.14em;color:#ffd6cc}
+.sos .sl .pl{display:block;font-size:13px;color:var(--ink);margin-top:2px}
+.sos .sl .pl b{display:inline;font:600 13px var(--sans)}
 .b110{flex:none;font:900 15px/1 var(--sans);letter-spacing:.04em;color:#ffd9cf;border:1px solid rgba(255,122,92,.7);padding:5px 7px;box-shadow:0 0 10px rgba(255,110,80,.25)}
 .sos .sl{flex:1;min-width:0;font-size:12px;color:var(--dim)}
 .sos .sl b{display:block;font:600 15px/1.35 var(--sans);color:var(--ink)}
@@ -179,6 +197,15 @@ button.gd[aria-pressed=true] .gs{color:var(--faint)}
 .call110{display:block;margin-top:12px;padding:11px 14px;text-align:center;text-decoration:none;font:800 16px var(--sans);letter-spacing:.08em;color:#3a0700;background:radial-gradient(ellipse 85% 110% at 50% 40%,#fff6f2,#ffc9b8 60%,#ff8d72);box-shadow:0 0 16px 1px rgba(255,110,80,.35)}
 .call110:hover,.call110:focus-visible{filter:brightness(1.06)}
 #pTel{color:#cfe2ff;font:600 15px var(--sans);font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:3px}
+/* map popups are small sign plates */
+.sign-pop .maplibregl-popup-content{background:linear-gradient(#1d1a13,#0c0b09);color:var(--ink);border:1px solid #4a3f2e;border-radius:0;padding:12px 30px 12px 18px;font:13px/1.6 var(--sans);box-shadow:inset 3px 0 0 var(--lamp),0 10px 30px rgba(0,0,0,.7)}
+.sign-pop .maplibregl-popup-tip{display:none}
+.sign-pop .maplibregl-popup-close-button{color:var(--dim);font-size:20px;width:28px;height:28px;right:0;top:0}
+.sign-pop .maplibregl-popup-close-button:hover{color:var(--ink);background:none}
+.sign-pop .k{margin:0 0 3px;font:600 11px var(--sans);letter-spacing:.2em;color:var(--faint)}
+.sign-pop b{display:block;font:600 15px/1.4 var(--sans)}
+.sign-pop span{display:block;color:var(--dim)}
+.sign-pop a{display:inline-block;margin-top:4px;color:#cfe2ff;font:600 15px var(--sans);text-underline-offset:3px}
 #svList{list-style:none;margin:8px 0 0;padding:0}
 #svList li{display:flex;align-items:stretch;gap:6px}
 #svList .plate b{display:block;font:600 17px var(--serif)}
@@ -365,7 +392,13 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <button class="go" id="g2" type="button">就這個時間，下一步找你家</button>
     </div>
     <div id="sHome" hidden>
-      <h2>把準心對到你家</h2>
+      <h2>你家在哪裡？</h2>
+      <form class="addr" id="addrF" autocomplete="off">
+        <label class="kicker" for="addr">輸入地址</label>
+        <div class="af"><input id="addr" type="text" enterkeyhint="search" placeholder="例：羅斯福路四段 113 巷 13 號"><button type="submit" aria-label="找這個地址">找</button></div>
+        <p class="note" id="addrMsg">只在你的瀏覽器裡比對門牌，地址不會傳出去。</p>
+      </form>
+      <p class="or"><span>或在地圖上找</span></p>
       <p class="note">拖曳、縮放地圖，讓準心停在你家，再按下面的按鈕。點地圖也會把那裡移到準心。範圍是車站周圍 1.2 公里（亮起來的圓圈內）。</p>
       <button class="go" id="center" type="button">家在準心這裡</button>
     </div>
@@ -388,7 +421,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
         <div class="gd" id="gHelp"><span class="ic help" aria-hidden="true"></span><span class="gl">可以求助的地方<small>路線兩側 60 公尺內，這個時間開著</small></span><span class="gn" id="gHelpN"></span></div>
         <ol class="hp" id="hpList"></ol>
         <details class="sos" id="sos">
-          <summary><span class="b110">110</span><span class="sl">離你最近的派出所<b id="pName"></b><small id="pDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
+          <summary><span class="sig110" aria-hidden="true"><i>☎</i><b>110</b></span><span class="sl"><b class="t">緊急報案</b><span class="pl">最近的派出所 <b id="pName"></b></span><small id="polDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
           <div class="sosin">
             <p class="note" id="pAddr"></p>
             <p class="row2"><span class="note">派出所電話</span><a id="pTel" href="#"></a></p>
@@ -456,7 +489,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選走路離你家最近的那個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。「比較亮的路」把每公尺暗路當成多走 4 公尺來找路。</p>
   <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
   <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。每盞燈旁淡淡的光圈，是本工具判斷「有亮」用的 20 公尺範圍。</p>
-  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算；監視器為臺北市政府警察局〈<a href="https://data.gov.tw/dataset/130094" target="_blank" rel="noopener">錄影監視系統設置區位</a>〉，原始資料只有地址，用民政局〈<a href="https://data.gov.tw/dataset/155472" target="_blank" rel="noopener">臺北市門牌位置數值資料</a>〉對到門牌或巷口、路口定位，約八成三能定位，其餘未畫出；捷運末班車各站不同，請以臺北捷運官網為準</p>
+  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算；監視器為臺北市政府警察局〈<a href="https://data.gov.tw/dataset/130094" target="_blank" rel="noopener">錄影監視系統設置區位</a>〉，原始資料只有地址，用民政局〈<a href="https://data.gov.tw/dataset/155472" target="_blank" rel="noopener">臺北市門牌位置數值資料</a>〉對到門牌或巷口、路口定位，約八成三能定位，其餘未畫出；輸入地址時，也是用同一份門牌資料在你的瀏覽器裡比對，地址不會傳出去；捷運末班車各站不同，請以臺北捷運官網為準</p>
   <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓、校園與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
 </dialog>
 
@@ -685,7 +718,7 @@ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-r
 const pad=()=>narrow()?{top:96,bottom:Math.min(innerHeight*.5,$('panel').offsetHeight)+12,left:16,right:16}:{top:80,bottom:40,left:440,right:40};
 
 const LINE=(id,src,filter,paint,layout={})=>({id,type:'line',source:src,...(filter?{filter}:{}),paint,layout:{'line-cap':'round','line-join':'round',...layout}});
-const camPts=[];for(let i=0;i<CCTV.length;i+=2)camPts.push([(CCTV[i]+2490000)/1e5,(CCTV[i+1]+12140000)/1e5]);
+const camPts=[];for(let i=0;i<CCTV.length;i+=2)camPts.push([(CCTV[i]+2490000)/1e5,(CCTV[i+1]+12140000)/1e5,i/2]);
 const Z=(...s)=>['interpolate',['exponential',1.6],['zoom'],...s];
 map.on('load',()=>{
   map.addSource('city',{type:'geojson',data:FC([{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:cityLL}}])});
@@ -702,9 +735,9 @@ map.on('load',()=>{
   map.addLayer(LINE('st-lamp','streets',['==','v',2],{'line-color':'#ffdcaa','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer(LINE('st-shop','streets',['==','v',1],{'line-color':'#d8ffea','line-width':Z(12,.4,17,2),'line-opacity':0,'line-opacity-transition':fade}));
   map.addLayer({id:'shops',type:'circle',source:'shops',paint:{'circle-color':'#c9f7df','circle-radius':Z(13,1.2,17,7),'circle-blur':.9,'circle-opacity':0,'circle-opacity-transition':fade}});
-  map.addSource('cams',{type:'geojson',data:FC(camPts.map(([la,lo])=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[lo,la]}})))});
+  map.addSource('cams',{type:'geojson',data:FC(camPts.map(([la,lo,i])=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[lo,la]}})))});
   map.addSource('camsOn',{type:'geojson',data:FC([])});
-  map.addSource('pols',{type:'geojson',data:FC(POLICE.map(p=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[p[2],p[1]]}})))});
+  map.addSource('pols',{type:'geojson',data:FC(POLICE.map((p,i)=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[p[2],p[1]]}})))});
   map.addLayer({id:'cams',type:'circle',source:'cams',minzoom:12,layout:{visibility:'none'},paint:{'circle-color':'#bcd8ff','circle-radius':Z(12,1.2,17,3.5),'circle-opacity':.75,'circle-stroke-color':'#05070a','circle-stroke-width':Z(12,0,16,1.5)}});
   map.addLayer({id:'camsOn',type:'circle',source:'camsOn',layout:{visibility:'none'},paint:{'circle-color':'#e8f2ff','circle-radius':Z(12,2.5,17,6),'circle-stroke-color':'rgba(160,200,255,.55)','circle-stroke-width':Z(12,2,17,5),'circle-blur':.15}});
   map.addLayer({id:'pols',type:'circle',source:'pols',minzoom:13,paint:{'circle-color':'#dfeeff','circle-radius':Z(11,2.5,17,7),'circle-stroke-color':'rgba(150,190,255,.5)','circle-stroke-width':Z(11,2,17,6)}});
@@ -818,9 +851,46 @@ $('g2').onclick=()=>step(st.route?'result':'home');
 
 // ================= home, route
 map.on('mousemove',e=>{if(st.step==='home'&&st.scene==='station'){const b=$('beam');b.style.left=e.originalEvent.clientX+'px';b.style.top=e.originalEvent.clientY+'px'}});
-map.on('click',e=>{if(st.walking){finishWalk();return}if(st.scene!=='station'||!st.D)return;
+map.on('click',e=>{if(st.walking){finishWalk();return}if(pickFeature(e))return;if(st.scene!=='station'||!st.D)return;
   if(st.step==='home'&&!$('pin').hidden){map.easeTo({center:e.lngLat,duration:reduced?0:450});SND.tick();return} // a tap aims; the button confirms
   setHome(e.lngLat)});
+const loadJS=(()=>{const seen={};return src=>seen[src]||(seen[src]=new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>{delete seen[src];no()};document.head.appendChild(t)}))})();
+let pop=null;
+function signPop(ll,html){pop&&pop.remove();pop=new maplibregl.Popup({className:'sign-pop',maxWidth:'270px',offset:14,focusAfterOpen:false}).setLngLat(ll).setHTML(html).addTo(map);SND.pop()}
+const POPL=['camsOn','cams','pols','cv'];
+function pickFeature(e){const ids=POPL.filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none');if(!ids.length)return false;
+  const f=map.queryRenderedFeatures([[e.point.x-12,e.point.y-12],[e.point.x+12,e.point.y+12]],{layers:ids})[0];if(!f)return false;
+  const ll=f.geometry.coordinates,i=f.properties.i;
+  if(f.layer.id==='pols'){const P=POLICE[i];signPop(ll,`<p class="k">派出所</p><b>${esc(P[0])}</b><span>${esc(P[4])}</span><a href="tel:${P[3].replace(/[^0-9]/g,'')}">${esc(P[3])}</a>`)}
+  else if(f.layer.id==='cv')signPop(ll,'<p class="k">24 小時便利商店</p><b>這個時間開著</b><span>有人、有燈，需要時可以進去求助或等人來接。</span>');
+  else loadJS('data/cctvinfo.js?v=1').then(()=>{const [a,d,u]=CCTV_M[i].split('|');
+    signPop(ll,`<p class="k">監視器</p><b>${esc(a)}</b><span>拍攝方向：${esc(d)||'未標示'}</span><span>管理單位：${esc(u)}</span>`)}).catch(()=>toast('監視器資料載入失敗，請稍後再試。'));
+  return true}
+POPL.forEach(id=>{map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')});
+// typed address -> a house-number point; same parsing rules as tools/cctv.py
+const DCODE={松山:10,信義:20,大安:30,中山:40,中正:50,大同:60,萬華:70,文山:80,南港:90,內湖:100,士林:110,北投:120};
+function parseAddr(q){q=q.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\s+/g,'').replace(/台/g,'臺').replace(/^臺北市/,'').replace(/^\d{3,6}/,'');
+  let dist=0;const dm=q.match(/^(..)區/);if(dm&&DCODE[dm[1]]){dist=DCODE[dm[1]];q=q.slice(3)}
+  q=q.replace(/(\d+)段/,(_,d)=>'〇一二三四五六七八九十'[+d]+'段').replace(/[0-9]+鄰/,'').replace(/^.{1,4}里(?=.+(路|街))/,'');
+  const r=q.match(/^(.+?(?:路|街|大道)(?:[一二三四五六七八九十]段)?)(?:(\d+)巷)?(?:(\d+)弄)?(?:(\d+)(?:之\d+)?號)?/);
+  return r&&{dist,road:r[1],lane:+r[2]||0,alley:+r[3]||0,no:+r[4]||0}}
+function findAddr(a){const rows=ADDR[a.road];if(!rows)return{err:`找不到「${a.road}」，請確認路名，例如「羅斯福路四段」。`};
+  if(!a.no&&!a.lane)return{err:`請加上門牌號碼，例如「${a.road} 100 號」。`};
+  const [L,A,want]=a.no?[a.lane,a.alley,a.no]:a.alley?[a.lane,0,a.alley]:[0,0,a.lane];  // no number: the mouth of the lane or alley
+  const c=st.D?new maplibregl.LngLat(st.D.clo,st.D.cla):null;let best=null;
+  for(const r of rows){if(r[1]!==L||r[2]!==A)continue;let n=0,la=0,lo=0;
+    for(let k=3;k<r.length;k+=3){n+=r[k];la+=r[k+1];lo+=r[k+2];const ll=new maplibregl.LngLat(lo/1e5,la/1e5);
+      const score=Math.abs(n-want)*1000+(a.dist&&r[0]!==a.dist?5e6:0)+(c?ll.distanceTo(c):0);if(!best||score<best.score)best={score,n,ll}}}
+  if(!best)return{err:`${a.road}找不到${L?L+' 巷':''}${A?A+' 弄':''}，請確認巷弄。`};
+  const lab=`${a.road}${L?L+'巷':''}${A?A+'弄':''}${a.no?best.n+'號':(a.alley?'弄口':'巷口')}`;
+  return{ll:best.ll,lab,exact:!a.no||best.n===want}}
+$('addrF').onsubmit=async e=>{e.preventDefault();const q=$('addr').value.trim(),M=$('addrMsg');if(!q)return;M.className='note';M.textContent='比對門牌中…';
+  try{await loadJS('data/addr.js?v=1')}catch(_){M.className='note err';M.textContent='門牌資料載入失敗，請改在地圖上找。';return}
+  const a=parseAddr(q);if(!a){M.className='note err';M.textContent='看不懂這個地址，請寫成「路名＋門牌」，例如「羅斯福路四段 113 巷 13 號」。';SND.warn();return}
+  const r=findAddr(a);if(r.err){M.className='note err';M.textContent=r.err;SND.warn();return}
+  if(r.ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){M.className='note err';M.textContent=`${r.lab}離這一站超過 1.2 公里，換一個離家更近的站試試。`;SND.warn();return}
+  M.className='note ok';M.textContent=r.exact?`找到了：${r.lab}`:`沒有這個門牌，用最接近的：${r.lab}`;$('addr').blur();setHome(r.ll)};
+$('addr').addEventListener('focus',()=>loadJS('data/addr.js?v=1').catch(()=>{}),{once:true});
 function placePin(){const p=$('pin');if(p.hidden)return;const c=map.project(map.getCenter());p.style.left=c.x+'px';p.style.top=c.y+'px'}
 map.on('move',placePin);addEventListener('resize',placePin);
 $('center').onclick=()=>setHome(map.getCenter());
@@ -917,7 +987,7 @@ function fill(){
 function guards(R){const D=st.D,kx=101000,ky=111000,near=(la,lo,r)=>{let best=null;for(const s of R.S){const d=((lo-s.lon)*kx)**2+((la-s.lat)*ky)**2;if(d<r*r&&(!best||d<best.d))best={d,at:s.at}}return best};
   const c=[D.cla,D.clo],R2=(META.radius+300)**2,inArea=([la,lo])=>((lo-c[1])*kx)**2+((la-c[0])*ky)**2<R2;
   const on=camPts.filter(p=>inArea(p)&&near(p[0],p[1],25));
-  setSrc('camsOn',FC(on.map(([la,lo])=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[lo,la]}}))));
+  setSrc('camsOn',FC(on.map(([la,lo,i])=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[lo,la]}}))));
   $('gCamN').innerHTML=`${on.length}<small>支</small>`;camHint();
   const hp=[];R.cv.forEach(i=>{const [lo,la]=D.ll(D.SH.x[i],D.SH.y[i]),n=near(la,lo,60);n&&hp.push({at:n.at,t:'24 小時便利商店',k:''})});
   POLICE.forEach(p=>{if(!inArea([p[1],p[2]]))return;const n=near(p[1],p[2],60);n&&hp.push({at:n.at,t:p[0],k:'po'})});
@@ -926,9 +996,9 @@ function guards(R){const D=st.D,kx=101000,ky=111000,near=(la,lo,r)=>{let best=nu
 $('gCam').onclick=()=>{SND.pop();setLayer('cam',!lay.cam);if(lay.cam)map.fitBounds(bounds(cur()),{padding:padRoute(),pitch:40,maxZoom:17.5,duration:reduced?0:1400})};
 function nearestPolice(ll){let best=null,bd=Infinity;for(const p of POLICE){const d=ll.distanceTo(new maplibregl.LngLat(p[2],p[1]));if(d<bd){bd=d;best=p}}return best&&{p:best,d:bd}}
 function showPolice(){const n=nearestPolice(st.home);if(!n)return;const [name,la,lo,tel,addr]=n.p;
-  $('pName').textContent=name;$('pDist').textContent=`從你家直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}`;$('pAddr').textContent=addr;
+  $('pName').textContent=name;$('polDist').textContent=`從你家直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}`;$('pAddr').textContent=addr;
   $('pTel').textContent=tel;$('pTel').href='tel:'+tel.replace(/[^0-9+]/g,'');
-  polM&&polM.remove();polM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'pol',innerHTML:`<i></i><span>${esc(name)}</span>`}),anchor:'bottom',offset:[0,6]}).setLngLat([lo,la]).addTo(map)}
+  polM&&polM.remove();polM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'pol',innerHTML:n.d<150?'<i></i>':`<i></i><span>${esc(name)}</span>`}),anchor:'bottom',offset:[0,6]}).setLngLat([lo,la]).addTo(map)}
 $('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash();walk()};
 
 // ================= share

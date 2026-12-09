@@ -26,13 +26,13 @@ The page opens on a cover that loops until you press the lit 「進入 ENTER」 
 
 Below the light mix: one line naming the police station nearest your home (straight-line). Open it for the address, the station's phone number and a button that calls 110.
 
-Under 「沿路的守護」 ("guardians along the way"): police cameras within 25 m of the route, 24-hour shops and police stations within 60 m (listed by how far along the route they are), and the nearest police station with a 110 call inside. 「地圖圖層」 ("map layers") at the bottom right turns cameras and help points on and off; on a phone it folds into one button.
+Under 「沿路的守護」 ("guardians along the way"): police cameras within 25 m of the route, 24-hour shops and police stations within 60 m (listed by how far along the route they are), and the nearest police station with a 110 call inside. Tap a camera, a 24-hour shop or a police station on the map for what it is (camera address, direction and owning police station; police address and phone). 「地圖圖層」 ("map layers") at the bottom right turns cameras and help points on and off; on a phone it folds into one button.
 
 「傳給家人：我要回家了」 shares a message with the route link and your expected arrival time (the phone's share sheet, or copied to the clipboard). The link contains your home position.
 
 The time step notes that last trains pass each station around midnight and links to Taipei Metro for the exact time; per-station last-train data is only published as PDFs or behind an API key.
 
-To set your home, drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
+To set your home, type its address (matched in the browser against Taipei's house-number points in `data/addr.js`, built with `python3 -I tools/addr.py addr.csv 2026-12-09`; nothing is sent anywhere), or drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
 
 Sound: soft night music generated in the browser (open chords, a few music-box notes, a distant city hum), loud on the cover and a quiet bed inside, plus small cues for clicks, camera moves and the result. Browsers only allow sound after a first click; 「打開夜晚的聲音」 on the cover starts it. The speaker button at the top right turns all sound off.
 
