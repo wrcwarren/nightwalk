@@ -64,11 +64,12 @@ body.intro #cover{display:block}
 .mast:hover b{color:var(--beam)}
 .mast i{width:10px;height:10px;border-radius:50%;background:var(--lamp);box-shadow:0 0 6px 2px rgba(255,207,138,.9),0 0 24px 8px rgba(255,154,60,.35)}
 .mast b{font:900 21px var(--serif);letter-spacing:.12em;text-shadow:0 0 12px #000}
-#crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-top:2px;font-size:15px;text-shadow:0 0 8px #000,0 0 3px #000}
-#crumbs button{padding:3px 6px;color:var(--dim);border-bottom:1px solid transparent}
-#crumbs button:hover{color:var(--ink);border-bottom-color:var(--lamp)}
-#crumbs button[aria-current]{color:var(--ink)}
-#crumbs .sep{color:var(--faint)}
+/* breadcrumb as a row of small sign plates: the one you are on is lit, the rest glow when touched */
+#crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;margin-top:2px;font-size:14px}
+#crumbs button{padding:5px 11px 5px 12px;font:500 14px/1.2 var(--sans);letter-spacing:.04em;color:var(--ink);background:linear-gradient(#1d1a13,#0e0d0a);border:1px solid #4a3f2e;box-shadow:inset 2px 0 0 var(--lamp),inset 0 1px 0 rgba(255,236,200,.1),0 2px 6px rgba(0,0,0,.6);transition:background .2s,color .2s,box-shadow .2s}
+#crumbs button:hover,#crumbs button:focus-visible{background:linear-gradient(#fff1d4,#f2c57a);color:#1b1206;box-shadow:0 0 16px 1px rgba(255,190,110,.45),inset 0 0 0 1px rgba(255,255,255,.6)}
+#crumbs button[aria-current]{background:radial-gradient(ellipse 90% 120% at 50% 40%,#fffaf0,#ffe6b4 60%,#efb55a);color:#1b1206;font-weight:700;border-color:transparent;box-shadow:0 0 18px 2px rgba(255,190,110,.4),inset 0 0 0 1px rgba(255,255,255,.7)}
+#crumbs .sep{color:var(--lamp);opacity:.7;font:400 16px/1 var(--sans)}
 #snd{margin-left:auto;display:grid;place-items:center;width:34px;height:32px;color:var(--dim);border:1px solid #3d3428;background:#0e0d0b}
 #snd:hover{color:var(--ink);border-color:var(--lamp)}
 #snd .x{display:none}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}
@@ -91,6 +92,15 @@ input[type=search]::placeholder{color:var(--faint)}
 .plate{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 14px 12px 18px;text-align:left;margin-top:8px;font-size:16px}
 .plate::after{content:"›";font:400 22px/1 var(--sans);opacity:.7}
 .plate:disabled{opacity:.4;cursor:default}
+/* change home: a small inset sign with the crosshair as its pictogram */
+.relo{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px 10px 10px;text-align:left;font:400 14px/1.4 var(--sans);color:var(--dim);background:rgba(255,220,170,.035);border:1px dashed #5a4a33;transition:background .2s,color .2s,border-color .2s}
+.relo b{color:var(--ink);font-weight:600;margin-right:4px}
+.relo .ico{flex:none;position:relative;width:30px;height:30px;border:1.5px solid var(--beam);border-radius:50%;box-shadow:0 0 10px rgba(255,220,170,.35)}
+.relo .ico i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--beam)}
+.relo .ico::before,.relo .ico::after{content:"";position:absolute;background:var(--beam)}
+.relo .ico::before{left:50%;top:-5px;width:1.5px;height:7px;margin-left:-.75px;box-shadow:0 33px 0 var(--beam)}
+.relo .ico::after{top:50%;left:-5px;height:1.5px;width:7px;margin-top:-.75px;box-shadow:33px 0 0 var(--beam)}
+.relo:hover,.relo:focus-visible{color:var(--ink);border-color:var(--lamp);border-style:solid;background:rgba(255,220,170,.08)}
 .plate:disabled:hover{background:linear-gradient(#17150f,#0c0b09);color:var(--ink);box-shadow:none}
 #saved-btn{font-size:14px;padding:6px 14px 6px 16px;white-space:nowrap}
 .grid small{color:var(--faint);font:12px var(--sans)}
@@ -232,7 +242,8 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   #post .tag{font-size:min(19px,3.35vw);letter-spacing:.02em}
   #post .tag.en{font-size:min(13px,2.45vw);letter-spacing:0}
   #crumbs{width:100%;order:3;font-size:14px}
-  #crumbs button{padding:2px 4px}
+  #crumbs{gap:5px 4px}
+  #crumbs button{padding:4px 8px;font-size:13px}
   #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-left:0;border-right:0;border-bottom:0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
   body.cine #panel{transform:translateY(30px)}
   #panel h2{font-size:21px}
@@ -347,7 +358,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
         <button class="plate" id="save" type="button">將這條路線記起來</button>
         <button class="plate" id="openSaved" type="button">已存路線</button>
       </div>
-      <p class="note" style="margin-top:12px">想換一個家？直接在地圖上點新的位置。</p>
+      <button class="relo" id="relo" type="button"><span class="ico" aria-hidden="true"><i></i></span><span><b>換地點？</b>直接在地圖上點新位置</span></button>
     </div>
   </section>
   <!-- saved routes -->
@@ -785,7 +796,7 @@ function stopWalk(){if(!st.walking)return;st.walking=false;cancelAnimationFrame(
 function finishWalk(){if(!st.walking)return;stopWalk();SND.chime();
   const R=cur();setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),pitch:48,bearing:-20,maxZoom:17,duration:2200});
   $('panel').scrollTop=0;say($('rLine').textContent)}
-$('skip').onclick=finishWalk;$('replay').onclick=()=>walk();
+$('relo').onclick=()=>step('home');$('skip').onclick=finishWalk;$('replay').onclick=()=>walk();
 
 // ================= result
 function fill(){
@@ -819,7 +830,7 @@ function fill(){
 // nearest police station to home, straight-line (NPA station list)
 function nearestPolice(ll){let best=null,bd=Infinity;for(const p of POLICE){const d=ll.distanceTo(new maplibregl.LngLat(p[2],p[1]));if(d<bd){bd=d;best=p}}return best&&{p:best,d:bd}}
 function showPolice(){const n=nearestPolice(st.home);if(!n)return;const [name,la,lo,tel,addr]=n.p;
-  $('pName').textContent=name;$('pDist').textContent=`直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}`;$('pAddr').textContent=addr;
+  $('pName').textContent=name;$('pDist').textContent=`從你家直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}`;$('pAddr').textContent=addr;
   $('pTel').textContent=tel;$('pTel').href='tel:'+tel.replace(/[^0-9+]/g,'');
   polM&&polM.remove();polM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'pol',innerHTML:`<i></i><span>${esc(name)}</span>`}),anchor:'bottom',offset:[0,6]}).setLngLat([lo,la]).addTo(map)}
 $('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash();walk()};
