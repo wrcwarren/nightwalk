@@ -24,6 +24,10 @@ The page opens on a cover that loops until you press the lit 「進入 ENTER」 
 5. Drag 「換個時間看」 ("try another time") to see the same walk at a later hour. Press 「改走比較亮的路，走一遍」 ("take the brighter route") to walk the brighter route and see the extra metres and minutes. The shortest route stays as a grey dashed line.
 6. Press 「將這條路線記起來」 ("remember this route"). The route is kept in this browser. 「已存路線」 ("saved routes") at the top right lists the saved routes. Pick one to walk it again, or delete it.
 
+Below the light mix: a 110 call button and the police station nearest your home (straight-line), with its phone number.
+
+Sound: soft synthesized cues for clicks, camera moves and the result; the speaker button at the top right turns them off.
+
 「怎麼算的・資料來源」 ("how it's calculated, data sources") is at the bottom of the side panel.
 
 ## How it calculates
@@ -46,6 +50,7 @@ The page opens on a cover that loops until you press the lit 「進入 ENTER」 
 | Street lamps, converted from TWD97 to WGS84 | [臺北市路燈位置分布圖](https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616) (Taipei City street lamp locations), Taipei City Park and Street Lights Office | Open Government Data License v1 |
 | MRT exits | [臺北捷運車站出入口座標](https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b) (Taipei MRT station exit coordinates) | Open Government Data License v1 |
 | Walkable roads, shops, opening hours | © OpenStreetMap contributors (Overpass API) | ODbL |
+| Police stations, converted from TWD97 to WGS84 | [各縣(市)警察(分)局暨所屬分駐(派出)所地址資料](https://data.gov.tw/dataset/5958) (National Police Agency), downloaded 2026-12-09; built with `python3 -I tools/police.py PoliceAddress1_XXXXXXX.csv 2026-12-09` into `data/police.js` | Open Government Data License v1 |
 | Taipei City boundary | © OpenStreetMap contributors (Nominatim) | ODbL |
 
 All data was downloaded on 2026-12-08.

@@ -36,20 +36,20 @@ body.cine:not(.intro) #top{z-index:45} /* the breadcrumb stays usable on the let
 body.intro #cover{display:block}
 #cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:64%;background:linear-gradient(to top,#000 0,rgba(0,0,0,.92) 34%,rgba(0,0,0,.55) 64%,transparent);pointer-events:none}
 #post{position:absolute;z-index:1;left:0;right:0;bottom:calc(11vh + 4vh);text-align:center;padding:0 20px}
-#post .tag{margin:0;font:400 clamp(15px,1.6vw,20px)/1.8 var(--serif);letter-spacing:.2em;color:var(--ink);text-shadow:0 0 3px #000,0 0 16px #000;opacity:0;transition:opacity 1.6s}
-#post .tag.en{margin-top:6px;font:400 clamp(11px,1vw,13px)/1.7 var(--sans);letter-spacing:.24em;color:var(--dim)}
+#post .tag{margin:0;white-space:nowrap;font:500 clamp(12px,1.5vw,19px)/1.8 var(--sans);letter-spacing:.16em;color:var(--ink);text-shadow:0 0 3px #000,0 0 16px #000;opacity:0;transition:opacity 1.6s}
+#post .tag.en{margin-top:4px;font:400 clamp(9px,1vw,13px)/1.7 var(--sans);letter-spacing:.2em;color:var(--dim)}
 #post .count{color:var(--lamp);font-variant-numeric:tabular-nums}
 #post h1{font:900 clamp(40px,7.2vw,104px)/1.05 var(--serif);letter-spacing:.16em;margin:0 0 22px .16em;white-space:nowrap;opacity:0;color:var(--beam);text-shadow:0 0 2px rgba(255,240,215,.9),0 0 28px rgba(255,170,80,.55),0 0 90px rgba(255,140,50,.3)}
 #cover.s1 .tag{opacity:1}
 #cover.s2 #post h1{animation:flick 3.6s steps(1) both}
 /* the way in: a backlit sign, like a stairwell lightbox at night */
-#enter{visibility:hidden;margin-top:32px;position:relative;display:inline-flex;align-items:center;gap:16px;padding:12px 30px 12px 12px;color:#1b1206;
-  background:radial-gradient(ellipse 80% 95% at 50% 42%,#fffaf0 0%,#ffe6b4 55%,#efb55a 100%);border:5px solid #15120d;outline:1px solid #4a3f2c;
+#enter{visibility:hidden;margin-top:32px;position:relative;display:inline-flex;align-items:center;gap:14px;padding:12px 30px 12px 22px;color:#1b1206;
+  background:radial-gradient(ellipse 80% 95% at 50% 42%,#fffaf0 0%,#ffe6b4 55%,#efb55a 100%);border:0;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),inset 0 -10px 22px rgba(170,100,25,.35),0 0 26px 3px rgba(255,190,110,.5),0 0 110px 28px rgba(255,160,70,.2);transition:filter .25s}
 #enter::after{content:"";position:absolute;left:-40%;right:-40%;top:calc(100% + 5px);height:70px;background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,200,130,.3),transparent 70%);pointer-events:none}
-#enter .pict{width:44px;height:44px;display:grid;place-items:center;background:#1b1206;color:#ffeac4;font:700 26px/1 var(--sans)}
-#enter b{display:block;font:900 26px/1.1 var(--serif);letter-spacing:.35em;text-align:left}
-#enter small{display:block;font:700 11px/1 var(--sans);letter-spacing:.55em;margin-top:7px;text-align:left}
+#enter .pict{font:900 40px/1 var(--sans);color:#1b1206}
+#enter b{display:block;font:900 34px/1 var(--sans);letter-spacing:.2em;text-align:left}
+#enter small{display:block;font:800 13px/1 var(--sans);letter-spacing:.46em;margin-top:6px;text-align:left}
 #enter:hover,#enter:focus-visible{filter:brightness(1.12) saturate(1.1)}
 #cover.s3 #enter{visibility:visible;animation:tube 1.3s steps(1) both}
 @keyframes tube{0%{opacity:0}9%{opacity:.75}13%{opacity:0}27%{opacity:1}31%{opacity:.25}40%,100%{opacity:1}}
@@ -67,7 +67,9 @@ body.intro #cover{display:block}
 #crumbs button:hover{color:var(--ink);border-bottom-color:var(--lamp)}
 #crumbs button[aria-current]{color:var(--ink)}
 #crumbs .sep{color:var(--faint)}
-#saved-btn{margin-left:auto}
+#snd{margin-left:auto;display:grid;place-items:center;width:34px;height:32px;color:var(--dim);border:1px solid #3d3428;background:#0e0d0b}
+#snd:hover{color:var(--ink);border-color:var(--lamp)}
+#snd .x{display:none}#snd[aria-pressed=false] .x{display:inline}#snd[aria-pressed=false] .w{display:none}
 /* the panel: one step at a time */
 #panel{position:fixed;z-index:20;left:24px;top:76px;width:384px;max-height:calc(100% - 96px);overflow-y:auto;background:var(--panel);border:1px solid var(--rule);padding:22px 24px 24px;transition:opacity .6s,transform .6s}
 body.cine #panel{opacity:0;transform:translateX(-24px);pointer-events:none}
@@ -108,8 +110,8 @@ input[type=range]::-moz-range-track{height:2px;background:linear-gradient(90deg,
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:26px;margin-top:-12px;background:var(--lamp);box-shadow:0 0 16px rgba(255,170,80,.8)}
 input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radius:0;background:var(--lamp)}
 .ticks{display:flex;justify-content:space-between;color:var(--faint);font:11px var(--sans)}
-.go{margin-top:20px;width:100%;display:flex;align-items:center;gap:14px;padding:9px 16px 9px 9px;text-align:left;font:700 17px var(--serif);color:#1b1206;background:radial-gradient(ellipse 90% 130% at 50% 40%,#fff8ea,#ffe0a6 60%,#eeb65c);border:4px solid #15120d;outline:1px solid #4a3f2c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 0 18px 2px rgba(255,190,110,.4),0 0 60px 10px rgba(255,160,70,.12)}
-.go::before{content:"→";display:grid;place-items:center;flex:none;width:34px;height:34px;background:#1b1206;color:#ffeac4;font:700 20px var(--sans)}
+.go{margin-top:20px;width:100%;display:flex;align-items:center;gap:14px;padding:13px 16px 13px 14px;text-align:left;font:800 17px var(--sans);color:#1b1206;background:radial-gradient(ellipse 90% 130% at 50% 40%,#fff8ea,#ffe0a6 60%,#eeb65c);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),0 0 18px 2px rgba(255,190,110,.4),0 0 60px 10px rgba(255,160,70,.12)}
+.go::before{content:"→";flex:none;color:#1b1206;font:900 24px/1 var(--sans)}
 .go:hover{filter:brightness(1.1)}
 .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 12px}
 .opts button{padding:14px 0;font:700 20px var(--serif)}
@@ -128,6 +130,18 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radiu
 .mx .n small{font-size:14px;margin-left:2px;text-shadow:none}
 .mx.zero{opacity:.4}
 .mx.zero .n{text-shadow:none}
+/* 110: an emergency lightbox, the one red-white sign in the tool */
+.sos{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch;margin:6px 0 10px}
+.call110{display:flex;align-items:center;gap:10px;padding:12px 16px 12px 12px;text-decoration:none;color:#3a0700;background:radial-gradient(ellipse 85% 110% at 50% 40%,#fff6f2,#ffc9b8 58%,#ff7a5c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 0 18px 2px rgba(255,110,80,.45),0 0 60px 10px rgba(255,90,60,.15)}
+.call110 .pict{font:900 26px/1 var(--sans)}
+.call110 b{display:block;font:900 20px/1.1 var(--sans);letter-spacing:.06em}
+.call110 small{display:block;font:700 11px/1 var(--sans);margin-top:4px;opacity:.75}
+.call110:hover,.call110:focus-visible{filter:brightness(1.08)}
+.pol-card{border:1px solid #2d2820;background:#0b0a08;padding:8px 12px;font-size:14px;line-height:1.5;min-width:0}
+.pol-card .kicker{margin:0 0 2px}
+.pol-card b{display:block;font:600 15px var(--sans)}
+.pol-card .note{display:block;font-size:12px}
+#pTel{color:#cfe2ff;font:600 15px var(--sans);font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:3px}
 #svList{list-style:none;margin:8px 0 0;padding:0}
 #svList li{display:flex;align-items:stretch;gap:6px}
 #svList .plate b{display:block;font:600 17px var(--serif)}
@@ -157,7 +171,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:26px;border:0;border-radiu
 .dst:hover{color:var(--beam);text-shadow:0 0 14px rgba(255,170,80,.9),0 0 3px #000}
 .stn{display:flex;align-items:center;gap:8px;padding:10px;white-space:nowrap;transition:opacity .5s}
 .stn i{width:7px;height:7px;background:var(--beam);box-shadow:0 0 0 2px rgba(0,0,0,.7),0 0 10px 3px rgba(255,190,110,.75);transform:rotate(45deg);transition:transform .3s}
-.stn span{display:none;font:600 15px var(--serif);color:var(--beam);text-shadow:0 0 8px #000,0 0 3px #000,0 0 14px #000}
+.stn span,.ex span,.home span,.pol span{font:600 13px/1 var(--sans);letter-spacing:.06em;color:#fff6e4;background:rgba(8,7,6,.86);border:1px solid rgba(255,207,138,.45);padding:5px 9px;box-shadow:0 2px 10px rgba(0,0,0,.75);text-shadow:none;white-space:nowrap}
+.stn span{display:none}
 .stn:hover i,.stn:focus-visible i{transform:rotate(45deg) scale(1.5)}
 .stn:hover span,.stn:focus-visible span{display:inline}
 body.sc-city .stn{opacity:.7}
@@ -165,14 +180,19 @@ body.sc-city .stn i{width:5px;height:5px;box-shadow:0 0 0 1.5px rgba(0,0,0,.8),0
 body.sc-district .dst{opacity:.35;font-size:16px}
 body.sc-district .stn{opacity:.25;pointer-events:none}
 body.sc-district .stn.in{opacity:1;pointer-events:auto}
-body.sc-district .stn.in span{display:inline;font-size:17px}
+body.sc-district .stn.in span{display:inline;font-size:14px}
 body.sc-district .stn.in i{width:12px;height:12px}
 body.sc-station .stn,body.sc-station .dst{display:none}
-.ex{display:flex;align-items:center;gap:6px;padding:8px;font:600 12px var(--sans);color:var(--lamp);text-shadow:0 0 6px #000,0 0 2px #000}
+.ex{display:flex;align-items:center;gap:6px;padding:8px}
+.ex span{font-size:12px;padding:4px 7px;color:var(--lamp);border-color:rgba(255,207,138,.3)}
 .ex i{width:8px;height:8px;background:var(--lamp);box-shadow:0 0 0 2px #000,0 0 8px var(--lamp)}
-.ex.on{font:600 14px var(--serif);color:var(--beam)}
+.ex.on span{font-size:13px;color:#fff6e4;border-color:var(--lamp)}
 .ex.on i{width:11px;height:11px;background:var(--beam)}
-.home{display:flex;align-items:center;gap:8px;font:600 15px var(--serif);color:var(--beam);text-shadow:0 0 8px #000;pointer-events:none}
+.home{display:flex;align-items:center;gap:8px;pointer-events:none}
+.home span{font-size:14px;border-color:var(--beam)}
+.pol{display:flex;flex-direction:column-reverse;align-items:center;gap:5px;pointer-events:none}
+.pol i{width:12px;height:12px;border-radius:50%;background:#dfeeff;box-shadow:0 0 0 2px #000,0 0 14px 4px rgba(150,190,255,.8)}
+.pol span{border-color:rgba(170,200,255,.6);color:#e8f1ff}
 .home i{width:13px;height:13px;background:var(--beam);box-shadow:0 0 0 2px #000,0 0 18px 5px rgba(255,220,170,.8)}
 .walker{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px #fff3da,0 0 50px 22px rgba(255,200,130,.55),0 0 120px 60px rgba(255,170,80,.18);pointer-events:none}
 #beam{position:fixed;z-index:4;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,240,210,.28),rgba(255,240,210,.08) 45%,transparent 70%)}
@@ -196,8 +216,9 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 @media (max-width:760px){
   #top{padding:9px 14px 8px;flex-wrap:wrap;gap:4px 10px}
   .mast b{font-size:17px}
-  #post{bottom:calc(11vh + 2vh)}
-  #post .tag{letter-spacing:.08em}
+  #post{bottom:calc(11vh + 2vh);padding:0 10px}
+  #post .tag{font-size:min(19px,3.35vw);letter-spacing:.02em}
+  #post .tag.en{font-size:min(13px,2.45vw);letter-spacing:0}
   #crumbs{width:100%;order:3;font-size:14px}
   #crumbs button{padding:2px 4px}
   #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50vh;border-left:0;border-right:0;border-bottom:0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
@@ -224,7 +245,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
 <section id="cover" aria-label="Home">
   <div id="post">
     <h1>夜歸路線亮不亮</h1>
-    <p class="tag">這座城市有 <span class="count" id="tCount">145,919</span> 盞路燈，<br>照得到你回家的路嗎？</p>
+    <p class="tag">這座城市有 <span class="count" id="tCount">145,919</span> 盞路燈，照得到你回家的路嗎？</p>
     <p class="tag en">This city has <span class="count" id="tCountEn">145,919</span> street lamps. Will they light your way home?</p>
     <button id="enter" type="button"><span class="pict" aria-hidden="true">→</span><span><b>進入</b><small>ENTER</small></span></button>
   </div>
@@ -235,6 +256,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
     <button class="mast" id="home-btn" type="button" title="回到 Home"><i aria-hidden="true"></i><b>夜歸路線亮不亮</b></button>
   </div>
   <nav id="crumbs" aria-label="目前位置"></nav>
+  <button id="snd" type="button" data-snd="own" aria-pressed="true" title="音效"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="x" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sr">音效</span></button>
   <button id="saved-btn" type="button">已存路線</button>
 </header>
 
@@ -289,6 +311,10 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
       <div class="verdict"><span class="n" id="rNum">0</span><span class="u">段暗路</span></div>
       <p id="rLine" style="margin-top:12px"></p>
       <div class="mix" id="mix"></div>
+      <div class="sos">
+        <a class="call110" href="tel:110" data-snd="own"><span class="pict" aria-hidden="true">☎</span><span><b>110 報案</b><small>緊急時直接撥打</small></span></a>
+        <div class="pol-card"><p class="kicker">離你家最近的派出所</p><b id="pName"></b><span class="note" id="pWhere"></span><a id="pTel" href="#"></a></div>
+      </div>
       <p id="rGuess"></p>
       <p class="note" id="rNote"></p>
       <ol id="rList" aria-label="暗路清單，點一段看位置"></ol>
@@ -317,7 +343,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   </section>
   <footer class="pfoot">
     <button id="about-btn" type="button">怎麼算的・資料來源</button>
-    <p>製作　wrcwarren　｜　<a href="https://github.com/wrcwarren/nightwalk" target="_blank" rel="noopener">GitHub 原始碼</a></p>
+    <p>製作　wrcwarren</p>
   </footer>
 </aside>
 
@@ -339,13 +365,14 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選走路離你家最近的那個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。「比較亮的路」把每公尺暗路當成多走 4 公尺來找路。</p>
   <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
   <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。每盞燈旁淡淡的光圈，是本工具判斷「有亮」用的 20 公尺範圍。</p>
-  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。</p>
+  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算</p>
   <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓、校園與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
 </dialog>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="data/stations.js?v=3"></script>
 <script src="data/lamps.js?v=3"></script>
+<script src="data/police.js?v=1"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -359,7 +386,35 @@ const m=x=>Math.round(x),pct=(a,t)=>t?Math.round(a/t*100):0;
 const hhmm=t=>`${String(Math.floor(t/60)%24).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
 const sName=i=>STATIONS[i][0];
 const say=t=>{$('status').textContent=t};
-let toastT;const toast=t=>{const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3000)};
+// ================= sound: small synthesized cues (Web Audio), soft and short; starts with the first click, toggle in the top bar
+const SND=(()=>{let ctx=null,out=null,wet=null,on=localStorage.getItem('nightwalk.sound')!=='off';
+  function init(){if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=3;comp.connect(ctx.destination);
+    out=ctx.createGain();out.gain.value=.55;out.connect(comp);
+    const len=ctx.sampleRate*1.3|0,ir=ctx.createBuffer(2,len,ctx.sampleRate); // a small room: decaying stereo noise as the reverb impulse
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.5)}
+    const cv=ctx.createConvolver();cv.buffer=ir;wet=ctx.createGain();wet.gain.value=.2;wet.connect(cv);cv.connect(comp);return ctx}
+  function tone(t0,f,dur,vol,type='sine',att=.004){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+att);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g);g.connect(out);g.connect(wet);o.start(t0);o.stop(t0+dur+.05)}
+  function noise(t0,dur,vol,f0,f1,q=1){const b=ctx.createBuffer(1,Math.max(1,ctx.sampleRate*dur|0),ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=q;
+    bp.frequency.setValueAtTime(f0,t0);bp.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    src.connect(bp);bp.connect(g);g.connect(out);g.connect(wet);src.start(t0)}
+  const play=f=>{if(!on||!init())return;if(ctx.state==='suspended')ctx.resume();f(ctx.currentTime+.01)};
+  return{get on(){return on},
+    set(v){on=v;localStorage.setItem('nightwalk.sound',v?'on':'off');if(v)this.pop()},
+    tap:()=>play(t=>{noise(t,.028,.1,4200,2800,4);tone(t,1900,.045,.035)}),                         // keyboard-like tick
+    pop:()=>play(t=>{tone(t,880,.18,.13);tone(t+.004,1320,.12,.045)}),                                // soft selection
+    tick:()=>play(t=>tone(t,2600,.022,.04,'triangle',.001)),                                          // slider detent
+    whoosh:(d=1.8)=>play(t=>noise(t,d,.07,240,1300,.7)),                                              // camera flight
+    chime:()=>play(t=>[659.25,987.77].forEach((f,i)=>{tone(t+i*.12,f,1.2,.12);tone(t+i*.12,f*2,.45,.025)})), // result
+    save:()=>play(t=>{tone(t,1174.66,.2,.11);tone(t+.085,1567.98,.4,.11)}),                           // confirmation
+    warn:()=>play(t=>{tone(t,329.63,.32,.12,'sine',.01);tone(t+.13,246.94,.45,.12,'sine',.01)}),      // gentle error
+    dark:()=>play(t=>{tone(t,130.81,.7,.18,'sine',.02);tone(t,196,.45,.05)}),                         // the light steps into a dark stretch
+    enter:()=>play(t=>{[261.63,329.63,392,523.25,659.25].forEach((f,i)=>tone(t+i*.045,f,2.8,.065,'sine',.3));noise(t,1.6,.03,400,2400,.6)})}})();
+let toastT;const toast=(t,quiet)=>{if(!quiet)SND.warn();const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,3000)};
 
 // ================= station data: one file per station, loaded on pick (works on file:// too)
 const cache=new Map(),waiting=new Map();
@@ -555,7 +610,7 @@ function mkMarker(cls,html,lnglat,onClick,label){const el=document.createElement
   return new maplibregl.Marker({element:el}).setLngLat(lnglat).addTo(map)}
 DISTRICTS.forEach(([n,la,lo],i)=>markers.dst.push(mkMarker('dst',n,[lo,la],()=>goDistrict(i),`選擇${n}`)));
 STATIONS.forEach(([n,la,lo],i)=>markers.stn.push(mkMarker('stn',`<i></i><span>${n}</span>`,[lo,la],()=>goStation(i),`選擇${n}`)));
-let homeM=null,walkerM=null;
+let homeM=null,walkerM=null,polM=null;
 
 // ================= state and navigation
 const st={scene:'city',di:-1,sid:-1,D:null,step:'time',T:1380,home:null,exit:-1,exitFixed:false,route:null,alt:null,useAlt:false,guess:null,walking:false,focus:null};
@@ -566,13 +621,13 @@ function crumbs(){const c=$('crumbs');c.innerHTML='';const items=[['Home',()=>go
   if(st.scene==='station'){items.push([sName(st.sid),()=>step('time')],[hhmm(st.T)+' 出站',()=>step('time')]);if(st.home)items.push(['家',()=>step('home')])}
   items.forEach(([t,f],i)=>{if(i){const s=document.createElement('span');s.className='sep';s.textContent='›';c.appendChild(s)}
     const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;if(i===items.length-1)b.setAttribute('aria-current','location');c.appendChild(b)})}
-const fly=o=>reduced?map.jumpTo(o):map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
+const fly=o=>reduced?map.jumpTo(o):SND.whoosh(2.2)||map.flyTo({duration:2400,curve:1.5,essential:true,...o,padding:pad()});
 
 function clearStation(){stopWalk();st.D=null;st.exit=-1;st.exitFixed=false;st.sid=-1;st.home=null;st.route=st.alt=null;st.focus=null;st.useAlt=false;st.guess=null;
   for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
-  markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
+  markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;polM&&polM.remove();polM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 
-function goCity(){clearStation();st.di=-1;scene('city');panel('pCity');crumbs();
+function goCity(){clearStation();st.di=-1;scene('city');panel('pCity');crumbs();SND.whoosh(2);
   map.fitBounds(stnB,{padding:pad(),pitch:42,bearing:-14,duration:reduced?0:2400});say('臺北市全圖，選一站或一個行政區。')}
 function goDistrict(di){clearStation();st.di=di;scene('district');panel('pDist');
   $('dName').textContent=DISTRICTS[di][0];const g=$('sGrid');g.innerHTML='';
@@ -581,7 +636,7 @@ function goDistrict(di){clearStation();st.di=di;scene('district');panel('pDist')
   for(const i of ids){const b=document.createElement('button');b.type='button';b.textContent=sName(i);b.onclick=()=>goStation(i);
     b.onmouseenter=b.onfocus=()=>markers.stn[i].getElement().querySelector('i').style.transform='rotate(45deg) scale(1.9)';b.onmouseleave=b.onblur=()=>markers.stn[i].getElement().querySelector('i').style.transform='';g.appendChild(b)}
   const b=ids.reduce((bb,i)=>bb.extend([STATIONS[i][2],STATIONS[i][1]]),new maplibregl.LngLatBounds([STATIONS[ids[0]][2],STATIONS[ids[0]][1]],[STATIONS[ids[0]][2],STATIONS[ids[0]][1]]));
-  map.fitBounds(b,{padding:{...pad(),top:pad().top+70,bottom:pad().bottom+70,left:pad().left+70,right:pad().right+70},maxZoom:14.2,pitch:50,bearing:-20,duration:reduced?0:2200});
+  SND.whoosh(1.9);map.fitBounds(b,{padding:{...pad(),top:pad().top+70,bottom:pad().bottom+70,left:pad().left+70,right:pad().right+70},maxZoom:14.2,pitch:50,bearing:-20,duration:reduced?0:2200});
   crumbs();$('sGrid').querySelector('button')?.focus({preventScroll:true});say(`${DISTRICTS[di][0]}，${ids.length} 個站。`)}
 
 async function goStation(sid,o={}){
@@ -622,8 +677,8 @@ DISTRICTS.map((d,i)=>i).sort((a,b)=>DISTRICTS[b][1]-DISTRICTS[a][1]).forEach(i=>
 // ================= time
 function setT(t,again){st.T=t;for(const k of ['1','2']){$('t'+k).value=t;$('o'+k).textContent=hhmm(t);$('t'+k).setAttribute('aria-valuetext',hhmm(t))}
   if(st.D){setHour(st.D,t);setSrc('streets',streetsFC(st.D));setSrc('shops',shopsFC(st.D));if(again&&st.home)plan(true)}crumbs()}
-$('t1').oninput=e=>setT(+e.target.value,false);
-$('t2').oninput=e=>setT(+e.target.value,true);
+$('t1').oninput=e=>{SND.tick();setT(+e.target.value,false)};
+$('t2').oninput=e=>{SND.tick();setT(+e.target.value,true)};
 $('g2').onclick=()=>step(st.route?'result':'home');
 
 // ================= home, route
@@ -632,7 +687,7 @@ map.on('click',e=>{if(st.walking){finishWalk();return}if(st.scene!=='station'||!
 $('center').onclick=()=>setHome(map.getCenter());
 function setHome(ll){
   if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){toast('這裡超出這一站的範圍（1.2 公里）了，換一個離家更近的站試試。');return}
-  st.home=ll;homeM&&homeM.remove();homeM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'home',innerHTML:'<i></i>家'})}).setLngLat(ll).addTo(map);
+  st.home=ll;homeM&&homeM.remove();homeM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'home',innerHTML:'<i></i><span>家</span>'})}).setLngLat(ll).addTo(map);
   plan(false)}
 function pickExit(i){if(!st.home){toast('先在地圖上點你家，再換出口。');return}st.exit=i;st.exitFixed=true;plan(true)}
 function plan(again){
@@ -655,7 +710,7 @@ const mins=R=>Math.max(1,Math.round(R.total/WALK));
 const cur=()=>st.useAlt&&st.alt?st.alt:st.route;
 const bounds=R=>R.S.reduce((b,s)=>b.extend([s.lon,s.lat]),new maplibregl.LngLatBounds([R.S[0].lon,R.S[0].lat],[R.S[0].lon,R.S[0].lat]));
 const padRoute=()=>{const p=pad();return{top:p.top+50,bottom:p.bottom+50,left:p.left+50,right:p.right+50}};
-document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.guess=+b.dataset.g;setSrc('preview',FC([]));fill();step('result',false);walk()});
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SND.pop();st.guess=+b.dataset.g;setSrc('preview',FC([]));fill();step('result',false);walk()});
 
 // ================= the walk home: the camera follows one light along the route
 let walkRaf=0;
@@ -664,7 +719,7 @@ function walk(){
   if(reduced){setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),duration:0});return}
   stopWalk();st.walking=true;document.body.classList.add('cine');$('skip').hidden=false;$('cap').hidden=false;
   walkerM&&walkerM.remove();walkerM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'walker'})}).setLngLat([R.S[0].lon,R.S[0].lat]).addTo(map);
-  setSrc('route',FC([]));
+  setSrc('route',FC([]));SND.whoosh(1.2);let wasDark=false;
   const dur=Math.min(11000,Math.max(4500,R.total*7)),t0=performance.now();let j=0,brg=null;
   const at=d=>{while(j<R.S.length-1&&R.S[j+1].at<d)j++;return R.S[j]};
   const look=d=>{let k=j;while(k<R.S.length-1&&R.S[k].at<d)k++;return R.S[k]};
@@ -672,13 +727,13 @@ function walk(){
     const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-(-2*k+2)**2/2,d=e*R.total,s=at(d),q=look(d+45);
     const dx=(q.lon-s.lon)*Math.cos(s.lat*Math.PI/180),dy=q.lat-s.lat,tb=(dx||dy)?Math.atan2(dx,dy)*180/Math.PI:(brg??0);
     if(brg===null)brg=tb;brg+=((tb-brg+540)%360-180)*.05;
-    walkerM.setLngLat([s.lon,s.lat]);setSrc('route',routeFC(R,d));
+    walkerM.setLngLat([s.lon,s.lat]);setSrc('route',routeFC(R,d));if(s.dk&&!wasDark)SND.dark();wasDark=!!s.dk;
     map.jumpTo({center:[s.lon,s.lat],zoom:17.4,pitch:64,bearing:brg,padding:{top:0,bottom:0,left:0,right:0}});
     const sec=Math.round(d/WALK*60);$('cap').textContent=`${m(d)} 公尺・步行 ${Math.floor(sec/60)} 分 ${String(sec%60).padStart(2,'0')} 秒｜${s.v===LAMP?'路燈下':s.v===SHOP?'店家的光':s.v===NODATA?'無資料':'暗'}`;
     if(k<1)walkRaf=requestAnimationFrame(tick);else finishWalk()})(t0)}
 function stopWalk(){if(!st.walking)return;st.walking=false;cancelAnimationFrame(walkRaf);
   document.body.classList.remove('cine');$('skip').hidden=true;$('cap').hidden=true;walkerM&&walkerM.remove();walkerM=null}
-function finishWalk(){if(!st.walking)return;stopWalk();
+function finishWalk(){if(!st.walking)return;stopWalk();SND.chime();
   const R=cur();setSrc('route',routeFC(R));map.fitBounds(bounds(R),{padding:padRoute(),pitch:48,bearing:-20,maxZoom:17,duration:2200});
   $('panel').scrollTop=0;say($('rLine').textContent)}
 $('skip').onclick=finishWalk;$('replay').onclick=()=>walk();
@@ -710,7 +765,14 @@ function fill(){
   $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路 ▸':'改走比較亮的路，走一遍 ▸';
   const diff=`多走 ${m(A.total-st.route.total)} 公尺（約 ${mins(A)} 分鐘，最短的路約 ${mins(st.route)} 分鐘），暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。`;
   $('bLine').textContent=same?'這個時間找不到更亮的走法，這條已經是最亮的路。':st.useAlt?diff+'灰色虛線是原本最短的路。':'比較亮的走法：'+diff;
+  showPolice();
   crumbs()}
+// nearest police station to home, straight-line (NPA station list)
+function nearestPolice(ll){let best=null,bd=Infinity;for(const p of POLICE){const d=ll.distanceTo(new maplibregl.LngLat(p[2],p[1]));if(d<bd){bd=d;best=p}}return best&&{p:best,d:bd}}
+function showPolice(){const n=nearestPolice(st.home);if(!n)return;const [name,la,lo,tel,addr]=n.p;
+  $('pName').textContent=name;$('pWhere').textContent=`直線約 ${n.d<1000?m(n.d)+' 公尺':(n.d/1000).toFixed(1)+' 公里'}・${addr}`;
+  $('pTel').textContent=tel;$('pTel').href='tel:'+tel.replace(/[^0-9+]/g,'');
+  polM&&polM.remove();polM=new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'pol',innerHTML:`<i></i><span>${esc(name)}</span>`}),anchor:'bottom',offset:[0,6]}).setLngLat([lo,la]).addTo(map)}
 $('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('ghost',st.useAlt?routeFC({S:st.route.S.map(s=>({...s,v:9}))}):FC([]));fill();saveHash();walk()};
 
 // ================= share
@@ -728,7 +790,7 @@ const esc=v=>String(v).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const savedCount=()=>{const n=loadSaved().length;$('saved-btn').textContent=n?`已存路線 ${n}`:'已存路線';$('openSaved').textContent=n?`已存路線（${n} 條）`:'已存路線'};
 $('save').onclick=()=>{if(!st.home)return;const R=cur(),it={s:STATIONS[st.sid][0],t:st.T,h:[+st.home.lat.toFixed(5),+st.home.lng.toFixed(5)],e:st.exitFixed?st.exit:null,b:st.useAlt,n:R.dark.length,len:Math.round(R.total)};
   const a=loadSaved().filter(x=>!(x.s===it.s&&x.t===it.t&&x.h?.[0]===it.h[0]&&x.h?.[1]===it.h[1]&&x.b===it.b));a.unshift(it);
-  toast(storeSaved(a.slice(0,30))?'記起來了。在「已存路線」可以再走一次。':'這個瀏覽器不能儲存（可能是無痕模式）。');savedCount()};
+  const ok=storeSaved(a.slice(0,30));if(ok)SND.save();toast(ok?'記起來了。在「已存路線」可以再走一次。':'這個瀏覽器不能儲存（可能是無痕模式）。',ok);savedCount()};
 let prevPanel='pCity';
 function openSaved(){if(st.walking)finishWalk();const c=['pCity','pDist','pStation'].find(p=>!$(p).hidden);if(c)prevPanel=c;panel('pSaved');renderSaved();$('svBack').focus({preventScroll:true})}
 function renderSaved(){const a=loadSaved(),ol=$('svList');ol.innerHTML='';$('svEmpty').hidden=a.length>0;
@@ -748,6 +810,7 @@ function restore(h){if(h.t)setT(h.t,false);
 $('home-btn').onclick=()=>goCover();
 $('about-btn').onclick=()=>$('about').showModal();
 $('dDate').textContent=META.date;$('tCount').textContent=$('tCountEn').textContent=LAMPS.n.toLocaleString('en-US');savedCount();
+{const b=$('snd'),sync=()=>{b.setAttribute('aria-pressed',SND.on);b.title=SND.on?'音效：開（按一下關掉）':'音效：關（按一下打開）'};sync();b.onclick=()=>{SND.set(!SND.on);sync()}}
 
 // ================= opening: the city's lamps come on, district by district
 const CYCLE=34; // seconds from ignition until the city goes dark and switches on again
@@ -768,10 +831,11 @@ function orbit(now){if(!cover)return;map.jumpTo(coverCam((now-cover.start)/1000)
   cover.raf=requestAnimationFrame(orbit)}
 function showPoster(){if(!cover)return;const C=$('cover');if(C.classList.contains('s3'))return;cover.timers.forEach(clearTimeout);
   ign.t0=Math.min(ign.t0,performance.now());C.classList.add('s1','s2','s3')}
-function enterSite(){if(!cover)return;cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout);cover=null;
+function enterSite(){if(!cover)return;SND.enter();cancelAnimationFrame(cover.raf);cover.timers.forEach(clearTimeout);cover=null;
   ign.t0=Math.min(ign.t0,performance.now()-ign.end*1000);ign.fade=1;map.setPadding({top:0,bottom:0,left:0,right:0});
   document.body.classList.remove('intro','cine');goCity();if(!narrow())setTimeout(()=>$('q').focus({preventScroll:true}),900)}
 $('enter').onclick=enterSite;
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.dataset.snd==='own'||b.id==='enter'||b.matches('[data-g],#save,#snd'))return;SND.tap()},true);
 $('cover').addEventListener('click',()=>showPoster()); // a click during the opening lines jumps to the poster, never into the tool
 addEventListener('keydown',e=>{if(!cover||e.target.closest?.('button'))return;if(!$('cover').classList.contains('s3'))showPoster();else if(e.key==='Enter')enterSite()});
 function boot(){
