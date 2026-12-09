@@ -106,6 +106,10 @@ input[type=search]::placeholder{color:var(--faint)}
 #addrMsg{margin:6px 0 0}
 #addrMsg.err{color:#ffb39f}
 #addrMsg.ok{color:var(--ink)}
+#addrMsg .jump{display:block;margin-top:8px;padding:9px 14px;border-radius:10px;font:400 15px var(--sans);letter-spacing:.06em;color:#1b1206;background:radial-gradient(ellipse 90% 120% at 50% 40%,#fffaf0,#ffe6b4 60%,#efb55a);box-shadow:0 0 14px rgba(255,190,110,.3)}
+#addrMsg .alts{margin-top:8px;color:var(--faint);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#addrMsg .alts button{padding:5px 10px;border-radius:8px;font:300 13px var(--sans);color:var(--ink);background:#15130f;border:1px solid #3d3428}
+#addrMsg .alts button:hover{border-color:var(--lamp);color:var(--beam)}
 .or{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font:12px var(--sans);letter-spacing:.2em;color:var(--faint)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:#2d2820}
 .relo{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px 10px 10px;text-align:left;font:400 14px/1.4 var(--sans);color:var(--dim);background:rgba(255,220,170,.035);border:1px dashed #5a4a33;transition:background .2s,color .2s,border-color .2s}
@@ -432,8 +436,8 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
     <div id="sHome" hidden>
       <h2>你家在哪裡？</h2>
       <form class="addr" id="addrF" autocomplete="off">
-        <label class="kicker" for="addr">輸入地址</label>
-        <div class="af"><input id="addr" type="text" enterkeyhint="search" placeholder="例：羅斯福路四段 113 巷 13 號"><button type="submit" aria-label="找這個地址">找</button></div>
+        <label class="kicker" for="addr">輸入地標或地址</label>
+        <div class="af"><input id="addr" type="text" enterkeyhint="search" placeholder="地標或地址，例：台大醫院"><button type="submit" aria-label="找這個地址">找</button></div>
         <p class="note" id="addrMsg">只在你的瀏覽器裡比對門牌，地址不會傳出去。</p>
       </form>
       <p class="or"><span>或在地圖上找</span></p>
@@ -527,7 +531,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
   <p><strong>怎麼算：</strong>路上任一點 20 公尺內有路燈，算「路燈照亮」；沒有路燈、但 15 公尺內有那個時間還開著的店，算「店家照亮」；都沒有就是「暗」。連續 30 公尺以上都暗，算一段暗路。出站口自動選走路離你家最近的那個，也可以在地圖上點別的出口。走路以每分鐘 80 公尺估算。「比較亮的路」把每公尺暗路當成多走 4 公尺來找路。</p>
   <p><strong>營業時間：</strong>有在 OpenStreetMap 標營業時間的照實際；沒標的依類型推估：便利商店、警察局 24 小時，餐廳到 21:00，速食與飲料店到 22:00，酒吧到隔天 02:00，其他商店到 21:30。</p>
   <p><strong>地圖上的光：</strong>每一個光點是一盞真實的路燈，位置、燈種（LED 或鈉光燈）和瓦數都來自市府資料；橘色較深的是鈉光燈，較大較亮的是 140 瓦以上的幹道燈。每盞燈旁淡淡的光圈，是本工具判斷「有亮」用的 20 公尺範圍。</p>
-  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算；監視器為臺北市政府警察局〈<a href="https://data.gov.tw/dataset/130094" target="_blank" rel="noopener">錄影監視系統設置區位</a>〉，原始資料只有地址，用民政局〈<a href="https://data.gov.tw/dataset/155472" target="_blank" rel="noopener">臺北市門牌位置數值資料</a>〉對到門牌或巷口、路口定位，約八成三能定位，其餘未畫出；輸入地址時，也是用同一份門牌資料在你的瀏覽器裡比對，地址不會傳出去；捷運末班車各站不同，請以臺北捷運官網為準</p>
+  <p><strong>資料：</strong>路燈為臺北市政府工務局公園路燈工程管理處〈<a href="https://data.taipei/dataset/detail?id=262e80cf-579c-4bfb-ba73-31621bc84616" target="_blank" rel="noopener">臺北市路燈位置分布圖</a>〉；捷運出口為〈<a href="https://data.taipei/dataset/detail?id=cfa4778c-62c1-497b-b704-756231de348b" target="_blank" rel="noopener">臺北捷運車站出入口座標</a>〉（皆為政府資料開放授權條款第 1 版）；道路、店家與市界為 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 貢獻者（ODbL）。下載日期 <span id="dDate"></span>。；派出所位置與電話為內政部警政署〈<a href="https://data.gov.tw/dataset/5958" target="_blank" rel="noopener">各縣(市)警察(分)局暨所屬分駐(派出)所地址資料</a>〉，「最近」以直線距離計算；監視器為臺北市政府警察局〈<a href="https://data.gov.tw/dataset/130094" target="_blank" rel="noopener">錄影監視系統設置區位</a>〉，原始資料只有地址，用民政局〈<a href="https://data.gov.tw/dataset/155472" target="_blank" rel="noopener">臺北市門牌位置數值資料</a>〉對到門牌或巷口、路口定位，約八成三能定位，其餘未畫出；輸入地址時，也是用同一份門牌資料在你的瀏覽器裡比對，地址不會傳出去。輸入地標時，比對的是 OpenStreetMap 上有名字的地標（醫院、學校、廟宇、公園、車站等，約一萬三千處），同樣只在你的瀏覽器裡；捷運末班車各站不同，請以臺北捷運官網為準</p>
   <p><strong>限制：</strong>路燈資料只有臺北市，跨到新北市的路段標為「無資料」。OpenStreetMap 沒收錄的店家、住家門燈、大樓、校園與捷運站體的燈都不在資料裡；店家今天有沒有開、路燈有沒有壞也看不出來。</p>
 </dialog>
 
@@ -708,22 +712,22 @@ const lampBuf=(()=>{
 const ign={t0:performance.now(),end:IGN[12]+1.6,fade:1};
 const lampLayer={id:'lamps',type:'custom',renderingMode:'2d',
   onAdd(map,gl){this.map=map;
-    const vs=`attribute vec2 a_pos;attribute vec4 a_att;uniform mat4 u_m;uniform float u_scale,u_w0,u_time,u_core,u_fade;varying vec3 v_col;varying float v_a,v_ps,v_pool,v_core;
+    const vs=`attribute vec2 a_pos;attribute vec4 a_att;uniform mat4 u_m;uniform float u_scale,u_w0,u_time,u_core,u_fade,u_sp;varying vec3 v_col;varying float v_a,v_ps,v_pool,v_core,v_sp;
       void main(){gl_Position=u_m*vec4(a_pos,0.,1.);
-        float r=mix(20.,26.,a_att.y),s=2.*r*u_scale*u_w0/max(gl_Position.w,1e-6),core=u_core*mix(1.,1.35,a_att.y),ps=clamp(max(s,core*8.),1.,512.);
-        gl_PointSize=ps;v_ps=ps;v_pool=s/ps;v_core=core;
+        float r=mix(20.,26.,a_att.y),s=2.*r*u_scale*u_w0/max(gl_Position.w,1e-6),core=u_core*mix(1.,1.35,a_att.y),ps=clamp(max(s,core*u_sp),1.,512.);
+        gl_PointSize=ps;v_ps=ps;v_sp=u_sp;v_pool=s/ps;v_core=core;
         float t=u_time-a_att.z,on=step(0.,t),fl=t<.45?step(.5,fract(sin(a_att.w*91.7+floor(u_time*22.)*12.9898)*43758.5)):1.;
         v_a=on*fl*u_fade*(.85+.4*a_att.y);
         v_col=a_att.x<.5?vec3(1.,.83,.58):(a_att.x<1.5?vec3(1.,.5,.15):vec3(.92,.95,1.));}`;
-    const fs=`precision mediump float;uniform float u_cg,u_pg;varying vec3 v_col;varying float v_a,v_ps,v_pool,v_core;
+    const fs=`precision mediump float;uniform float u_cg,u_pg;varying vec3 v_col;varying float v_a,v_ps,v_pool,v_core,v_sp;
       void main(){vec2 c=gl_PointCoord*2.-1.;float dn=length(c);if(dn>1.)discard;
-        float dp=dn*v_ps*.5,core=1.-smoothstep(v_core-.75,v_core+.75,dp),glow=exp(-dp*dp/(v_core*v_core*5.));
+        float dp=dn*v_ps*.5,core=1.-smoothstep(v_core-.75,v_core+.75,dp),glow=exp(-dp*dp/(v_core*v_core*v_sp*.62));
         float pd=dn/max(v_pool,1e-3),q=max(0.,1.-pd*pd),pool=q*q;
         gl_FragColor=vec4(v_col*(core*u_cg+glow*u_cg*.45+pool*u_pg)*v_a,1.);}`;
     const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
-    const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);this.p=p;
+    const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));this.p=p;
     this.aP=gl.getAttribLocation(p,'a_pos');this.aA=gl.getAttribLocation(p,'a_att');this.u={};
-    for(const k of ['u_m','u_scale','u_w0','u_time','u_core','u_fade','u_cg','u_pg'])this.u[k]=gl.getUniformLocation(p,k);
+    for(const k of ['u_m','u_scale','u_w0','u_time','u_core','u_fade','u_cg','u_pg','u_sp'])this.u[k]=gl.getUniformLocation(p,k);
     this.bP=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bP);gl.bufferData(gl.ARRAY_BUFFER,lampBuf.P,gl.STATIC_DRAW);
     this.bA=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,this.bA);gl.bufferData(gl.ARRAY_BUFFER,lampBuf.A,gl.STATIC_DRAW)},
   render(gl,arg){
@@ -734,8 +738,9 @@ const lampLayer={id:'lamps',type:'custom',renderingMode:'2d',
     gl.useProgram(this.p);gl.uniformMatrix4fv(this.u.u_m,false,T);
     gl.uniform1f(this.u.u_scale,512*2**z/(40075016.686*Math.cos(c.lat*Math.PI/180))*dpr);
     gl.uniform1f(this.u.u_w0,M[3]*cx+M[7]*cy+M[15]);gl.uniform1f(this.u.u_time,time);
-    const cl=(v,a,b)=>Math.min(b,Math.max(a,v));gl.uniform1f(this.u.u_core,dpr*cl(.75+.3*(z-11),.75,2.6));gl.uniform1f(this.u.u_fade,ign.fade);
-    gl.uniform1f(this.u.u_cg,cl(.05*2**(z-11),.03,1)); // far out, thousands of lamps share a pixelgl.uniform1f(this.u.u_pg,cl((z-12)*.1,0,.24));
+    const cl=(v,a,b)=>Math.min(b,Math.max(a,v));gl.uniform1f(this.u.u_core,dpr*cl(.75+.3*(z-11),.75,2.6));gl.uniform1f(this.u.u_fade,ign.fade);gl.uniform1f(this.u.u_sp,cl(3+(z-12)*1.7,3,8)); // far out the halo shrinks, or 146k overlapping halos blur the city into tubes
+    
+    gl.uniform1f(this.u.u_cg,cl(.05*2**(z-11),.03,1)*(1+.5*cl(13-z,0,1))); // far out, thousands of lamps share a pixelgl.uniform1f(this.u.u_pg,cl((z-12)*.1,0,.24));
     gl.bindBuffer(gl.ARRAY_BUFFER,this.bP);gl.enableVertexAttribArray(this.aP);gl.vertexAttribPointer(this.aP,2,gl.FLOAT,false,0,0);
     gl.bindBuffer(gl.ARRAY_BUFFER,this.bA);gl.enableVertexAttribArray(this.aA);gl.vertexAttribPointer(this.aA,4,gl.FLOAT,false,0,0);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.disable(gl.DEPTH_TEST);gl.disable(gl.STENCIL_TEST);
@@ -931,13 +936,36 @@ function findAddr(a){const rows=ADDR[a.road];if(!rows)return{err:`找不到「${
   if(!best)return{err:`${a.road}找不到${L?L+' 巷':''}${A?A+' 弄':''}，請確認巷弄。`};
   const lab=`${a.road}${L?L+'巷':''}${A?A+'弄':''}${a.no?best.n+'號':(a.alley?'弄口':'巷口')}`;
   return{ll:best.ll,lab,exact:!a.no||best.n===want}}
-$('addrF').onsubmit=async e=>{e.preventDefault();const q=$('addr').value.trim(),M=$('addrMsg');if(!q||!st.D)return;M.className='note';M.textContent='比對門牌中…';
-  try{await loadJS('data/addr.js?v=1')}catch(_){M.className='note err';M.textContent='門牌資料載入失敗，請改在地圖上找。';return}
-  const a=parseAddr(q);if(!a){M.className='note err';M.textContent='看不懂這個地址，請寫成「路名＋門牌」，例如「羅斯福路四段 113 巷 13 號」。';SND.warn();return}
-  const r=findAddr(a);if(r.err){M.className='note err';M.textContent=r.err;SND.warn();return}
-  if(!st.D)return;if(r.ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))>META.radius+150){M.className='note err';M.textContent=`${r.lab}離這一站超過 1.2 公里，換一個離家更近的站試試。`;SND.warn();return}
-  M.className='note ok';M.textContent=r.exact?`找到了：${r.lab}`:`沒有這個門牌，用最接近的：${r.lab}`;$('addr').blur();setHome(r.ll)};
-$('addr').addEventListener('focus',()=>loadJS('data/addr.js?v=1').catch(()=>{}),{once:true});
+// landmarks: a bare name such as 台大醫院 or 關渡宮, matched in the browser like the house numbers
+let PL=null;const pn=x=>x.replace(/臺/g,'台').replace(/[\s（）()・·．.\-]/g,'').toLowerCase();
+function findPlace(q){
+  if(!PL)PL=PLACES.map((v,i)=>({i,r:+v[0],n:v.slice(1).split('|')})).map(p=>({...p,k:p.n.map(pn)}));
+  const k=pn(q).replace(/^台北市/,''),c=new maplibregl.LngLat(st.D.clo,st.D.cla),hits=[];if(k.length<2)return[];
+  for(const p of PL){let sc=9;for(const n of p.k)sc=Math.min(sc,n===k?0:n.startsWith(k)?1:n.includes(k)?2:k.length>2&&n.length>2&&k.includes(n)?3:9);
+    if(sc<9){const ll=new maplibregl.LngLat((PLACE_LL[2*p.i+1]+12140000)/1e5,(PLACE_LL[2*p.i]+2490000)/1e5);hits.push({sc,r:p.r,d:ll.distanceTo(c),ll,lab:p.n[0]})}}
+  hits.sort((a,b)=>a.sc-b.sc||a.r-b.r||a.d-b.d);
+  const out=[];for(const h of hits)if(!out.some(o=>o.lab===h.lab&&o.ll.distanceTo(h.ll)<300)){out.push(h);if(out.length===4)break}
+  return out}
+// a place outside this station's circle: offer the station whose circle holds it
+function nearestStation(ll){let b=-1,bd=Infinity;STATIONS.forEach((s,i)=>{const d=ll.distanceTo(new maplibregl.LngLat(s[2],s[1]));if(d<bd){bd=d;b=i}});return{sid:b,d:bd}}
+function useSpot(ll,lab,exact=true){const M=$('addrMsg'),here=sName(st.sid);M.innerHTML='';
+  if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){M.className='note ok';M.textContent=exact?`找到了：${lab}`:`沒有這個門牌，用最接近的：${lab}`;$('addr').blur();setHome(ll);return}
+  const n=nearestStation(ll);M.className='note err';SND.warn();
+  if(n.d>META.radius+150){M.textContent=`${lab}離每個捷運站都超過 1.2 公里，這個工具還照不到那裡。`;return}
+  M.append(`${lab}離${here}超過 1.2 公里。離它最近的是${sName(n.sid)}，約 ${Math.round(n.d/10)*10} 公尺。`);
+  const b=Object.assign(document.createElement('button'),{type:'button',className:'jump',textContent:`改從${sName(n.sid)}出站 ›`});
+  b.onclick=()=>goStation(n.sid,{after:()=>setHome(ll)});M.append(b)}
+$('addrF').onsubmit=async e=>{e.preventDefault();const q=$('addr').value.trim(),M=$('addrMsg');if(!q||!st.D)return;M.className='note';M.textContent='比對中…';
+  try{await Promise.all([loadJS('data/addr.js?v=1'),loadJS('data/places.js?v=1')])}catch(_){M.className='note err';M.textContent='資料載入失敗，請改在地圖上找。';return}
+  if(!st.D)return;
+  const a=parseAddr(q),r=a&&findAddr(a);if(r&&!r.err){useSpot(r.ll,r.lab,r.exact);return}
+  const h=findPlace(q);
+  if(!h.length){M.className='note err';M.textContent=r?.err||'找不到這個地方。可以寫地標（例如「台大醫院」）或「路名＋門牌」（例如「羅斯福路四段 113 巷 13 號」）。';SND.warn();return}
+  useSpot(h[0].ll,h[0].lab);
+  if(h.length>1){const w=document.createElement('div');w.className='alts';w.append('不是這個？');
+    for(const o of h.slice(1)){const b=Object.assign(document.createElement('button'),{type:'button',textContent:o.lab});b.onclick=()=>useSpot(o.ll,o.lab);w.append(b)}
+    M.append(w)}};
+$('addr').addEventListener('focus',()=>{loadJS('data/addr.js?v=1').catch(()=>{});loadJS('data/places.js?v=1').catch(()=>{})},{once:true});
 function placePin(){const p=$('pin');if(p.hidden)return;const c=map.project(map.getCenter());p.style.left=c.x+'px';p.style.top=c.y+'px'}
 map.on('move',placePin);addEventListener('resize',placePin);
 $('center').onclick=()=>setHome(map.getCenter());

@@ -32,7 +32,7 @@ Under 「沿路的守護」 ("guardians along the way"): police cameras within 2
 
 The time step notes that last trains pass each station around midnight and links to Taipei Metro for the exact time; per-station last-train data is only published as PDFs or behind an API key.
 
-To set your home, type its address (matched in the browser against Taipei's house-number points in `data/addr.js`, built with `python3 -I tools/addr.py addr.csv 2026-12-09`; nothing is sent anywhere), or drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
+To set your home, type a landmark such as 台大醫院 or 關渡宮 (matched in the browser against `data/places.js`; if it lies outside this station's circle the page offers the nearest station instead) or its address (matched in the browser against Taipei's house-number points in `data/addr.js`, built with `python3 -I tools/addr.py addr.csv 2026-12-09`; nothing is sent anywhere), or drag the map until the crosshair sits on it and press 「家在準心這裡」 ("home is at the crosshair"). Tapping the map only moves that spot under the crosshair, which makes it easy on a phone.
 
 Sound: soft night music generated in the browser (open chords, a few music-box notes, a distant city hum), loud on the cover and a quiet bed inside, plus small cues for clicks, camera moves and the result. Browsers only allow sound after a first click; 「打開夜晚的聲音」 on the cover starts it. The speaker button at the top right turns all sound off.
 
@@ -60,6 +60,7 @@ Sound: soft night music generated in the browser (open chords, a few music-box n
 | Walkable roads, shops, opening hours | © OpenStreetMap contributors (Overpass API) | ODbL |
 | Police stations, converted from TWD97 to WGS84 | [各縣(市)警察(分)局暨所屬分駐(派出)所地址資料](https://data.gov.tw/dataset/5958) (National Police Agency), downloaded 2026-12-09; built with `python3 -I tools/police.py PoliceAddress1_XXXXXXX.csv 2026-12-09` into `data/police.js` | Open Government Data License v1 |
 | Police CCTV (12,802 of 15,416 placed) | [臺北市政府警察局錄影監視系統設置區位](https://data.gov.tw/dataset/130094), addresses only; placed by house number, lane mouth or road crossing against [臺北市門牌位置數值資料](https://data.gov.tw/dataset/155472) with `python3 -I tools/cctv.py cctv.csv addr.csv 2026-12-09` into `data/cctv.js` (points and facing) and `data/cctvinfo.js` (address, facing and police station, loaded on the first tap) | Open Government Data License v1 |
+| Landmarks (13,121 named places) | [OpenStreetMap](https://www.openstreetmap.org/copyright) via Overpass: named hospitals, schools, temples, parks, stations, museums, malls and the like in the Taipei bbox; `python3 -I tools/places.py places.json 2026-12-09` writes `data/places.js`, loaded on the first lookup | ODbL |
 | Taipei City boundary | © OpenStreetMap contributors (Nominatim) | ODbL |
 
 All data was downloaded on 2026-12-08.
