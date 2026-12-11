@@ -510,7 +510,7 @@ dialog .close{position:absolute;right:14px;top:10px;font-size:22px;color:var(--d
         <div class="gd" id="gHelp"><span class="ic help" aria-hidden="true"></span><span class="gl">可以求助的地方<small>路線兩側 60 公尺內，這個時間開著</small></span><span class="gn" id="gHelpN"></span></div>
         <ol class="hp" id="hpList"></ol>
         <details class="sos" id="sos">
-          <summary><span class="sig110" aria-hidden="true"><i>☎</i><b>110</b></span><span class="sl"><b class="t">緊急報案</b><span class="pl">最近的派出所 <b id="pName"></b></span><small id="polDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
+          <summary><span class="sig110" aria-hidden="true"><i>☎</i><b>110</b></span><span class="sl"><b class="t">緊急報案</b><span class="pl">最近的警察局所 <b id="pName"></b></span><small id="polDist"></small></span><span class="chev" aria-hidden="true">›</span></summary>
           <div class="sosin">
             <p class="note" id="pAddr"></p>
             <p class="row2"><span class="note">派出所電話</span><a id="pTel" href="#"></a></p>
@@ -820,7 +820,7 @@ try{map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[
 catch(e){document.body.innerHTML='<p style="padding:40px;font-size:18px">這個瀏覽器不支援 WebGL，地圖無法顯示。請改用新版 Chrome、Safari 或 Edge。</p>';throw e}
 map.addControl(new maplibregl.AttributionControl({compact:true,customAttribution:'路燈、捷運出口 data.taipei｜© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>'}));
 map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
-const pad=()=>narrow()?{top:$('top').offsetHeight+12,bottom:sheet.h+12,left:16,right:16}:{top:80,bottom:40,left:440,right:40};
+const pad=()=>narrow()?{top:$('top').offsetHeight+12,bottom:sheet.h+12,left:16,right:16}:{top:80,bottom:40,left:440,right:$('key').hidden?40:$('key').offsetWidth+40};
 
 const LINE=(id,src,filter,paint,layout={})=>({id,type:'line',source:src,...(filter?{filter}:{}),paint,layout:{'line-cap':'round','line-join':'round',...layout}});
 const camPts=[];for(let i=0;i<CCTV.length;i+=2)camPts.push([(CCTV[i]+2490000)/1e5,(CCTV[i+1]+12140000)/1e5,i/2]);
@@ -907,7 +907,7 @@ function clearStation(){stopWalk();$('pin').hidden=true;pop&&pop.remove();pop=nu
   for(const s of ['frame','streets','shops','route','ghost','focus','preview'])setSrc(s,FC([]));streetsOn(false);
   markers.ex.forEach(x=>x.remove());markers.ex=[];homeM&&homeM.remove();homeM=null;polM&&polM.remove();polM=null;$('key').hidden=true;$('beam').hidden=true;history.replaceState(null,'',location.pathname+location.search)}
 
-function goCity(){clearStation();st.di=-1;scene('city');panel('pCity');crumbs();SND.whoosh(2);
+function goCity(){clearStation();$('q').value='';$('hits').innerHTML='';st.di=-1;scene('city');panel('pCity');crumbs();SND.whoosh(2);
   map.fitBounds(stnB,{padding:pad(),pitch:42,bearing:-14,duration:reduced?0:2400});say('臺北市全圖，選一站或一個行政區。')}
 function goDistrict(di){clearStation();st.di=di;scene('district');panel('pDist');
   $('dName').textContent=DISTRICTS[di][0];const g=$('sGrid');g.innerHTML='';
@@ -1023,6 +1023,7 @@ function nearestStation(ll){let b=-1,bd=Infinity;STATIONS.forEach((s,i)=>{const 
 function useSpot(ll,lab,exact=true){const M=$('addrMsg'),here=sName(st.sid);M.innerHTML='';
   if(ll.distanceTo(new maplibregl.LngLat(st.D.clo,st.D.cla))<=META.radius+150){M.className='note ok';M.textContent=exact?`找到了：${lab}`:`沒有這個門牌，用最接近的：${lab}`;$('addr').blur();setHome(ll);return}
   const n=nearestStation(ll);M.className='note err';SND.warn();
+  if(!exact)lab=`${lab}（沒有你輸入的門牌，這是最接近的）`;
   if(n.d>META.radius+150){M.textContent=`${lab}離最近的捷運站（${sName(n.sid)}）約 ${(n.d/1000).toFixed(1)} 公里。這個工具目前只算捷運出口 1.2 公里內的路，那裡還算不到。`;return}
   M.append(`${lab}離${here}超過 1.2 公里。離它最近的是${sName(n.sid)}，約 ${Math.round(n.d/10)*10} 公尺。`);
   const b=Object.assign(document.createElement('button'),{type:'button',className:'jump',textContent:`改從${sName(n.sid)}出站 ›`});
@@ -1124,10 +1125,11 @@ function fill(){
       map.fitBounds(b,{padding:{...padRoute(),top:padRoute().top+80,bottom:padRoute().bottom+80},maxZoom:18.5,pitch:60,bearing:map.getBearing(),duration:reduced?0:1600})};
     li.appendChild(bt);ol.appendChild(li)});
   const A=st.alt,same=!A||A.path.length===st.route.path.length&&A.path.every((v,i)=>v===st.route.path[i]);
-  $('bright').disabled=same;$('bright').textContent=st.useAlt?'回到最短的路 ▸':'改走比較亮的路，走一遍 ▸';
+  const none=!st.useAlt&&st.route.dark.length===0;
+  $('bright').disabled=same||none;$('bright').textContent=st.useAlt?'回到最短的路 ▸':'改走比較亮的路，走一遍 ▸';
   const diff=`多走 ${m(A.total-st.route.total)} 公尺（約 ${mins(A)} 分鐘，最短的路約 ${mins(st.route)} 分鐘），暗路從 ${st.route.dark.length} 段（${m(st.route.darkLen)} 公尺）變成 ${A.dark.length} 段（${m(A.darkLen)} 公尺）。`;
-  $('bLine').textContent=same?'這個時間找不到更亮的走法，這條已經是最亮的路。':st.useAlt?diff+'灰色虛線是原本最短的路。':'比較亮的走法：'+diff;
-  showPolice();guards(R);
+  $('bLine').textContent=none?'這條路沒有暗路，不必繞。':same?'這個時間找不到更亮的走法，這條已經是最亮的路。':st.useAlt?diff+'灰色虛線是原本最短的路。':'比較亮的走法：'+diff;
+  showPolice();guards(R);if(!st.walking&&st.step==='result')say($('rLine').textContent);
   crumbs()}
 // nearest police station to home, straight-line (NPA station list)
 // guardians along the route: police cameras within 25 m, 24-hour shops and police stations within 60 m
@@ -1150,6 +1152,7 @@ $('bright').onclick=()=>{st.useAlt=!st.useAlt;setSrc('focus',FC([]));setSrc('gho
 
 // ================= share
 function saveHash(){if(!st.home)return;history.replaceState(null,'',`#s=${encodeURIComponent(sName(st.sid))}&t=${st.T}&h=${st.home.lat.toFixed(5)},${st.home.lng.toFixed(5)}${st.exitFixed?'&e='+st.exit:''}${st.useAlt?'&b=1':''}`)}
+addEventListener('hashchange',()=>location.reload());
 function readHash(){const h=new URLSearchParams(location.hash.slice(1));if(!h.has('s'))return null;
   const sid=STATIONS.findIndex(s=>s[0]===h.get('s'));if(sid<0)return null;
   const t=+h.get('t'),hh=(h.get('h')||'').split(',').map(Number),e=+h.get('e');
